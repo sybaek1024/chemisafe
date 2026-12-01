@@ -330,10 +330,69 @@
       margin: 14px 0 10px;
     }
 
+    .structure-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .structure-box img {
+      display: block;
+      width: min(300px, 100%);
+      height: auto;
+      margin: 0 auto 10px;
+    }
+
+    .structure-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .info-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    .sources-panel {
+      margin: 28px 0 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sources-panel summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 14px 18px;
+      font-weight: 800;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .sources-panel summary::-webkit-details-marker { display: none; }
+    .sources-panel summary::before { content: "▸ "; color: var(--sky); }
+    .sources-panel[open] summary::before { content: "▾ "; }
+
+    .sources-panel .sources-body {
+      padding: 0 18px 16px;
+      border-top: 1px solid #eef4f7;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .sources-panel .sources-body ul {
+      padding-left: 18px;
+      margin-top: 10px;
+    }
+
+    .sources-panel .sources-body li {
+      margin: 8px 0;
     }
 
     .info-item {
@@ -352,6 +411,28 @@
     .info-item .value {
       font-weight: 700;
       word-break: break-word;
+    }
+
+    .info-item .hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .phys-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .phys-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      margin: 16px 0 10px;
+      color: var(--text);
     }
 
     .signal-badge {
@@ -570,6 +651,13 @@
       border-color: var(--mint);
     }
 
+    .catalog-en {
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
     .equip-list { display: grid; gap: 12px; margin-top: 16px; }
 
     .equip-card summary {
@@ -728,6 +816,178 @@
       padding: 24px 10px;
     }
 
+    .glance-box {
+      margin: 16px 24px 8px;
+      background: #f7fbfd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .glance-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sky);
+      margin-bottom: -2px;
+    }
+
+    .glance-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .glance-row .signal-badge { margin-bottom: 0; }
+
+    .glance-pics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .glance-pics img {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 2px;
+    }
+
+    .glance-incompat {
+      border: none;
+      background: none;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .glance-aqueous {
+      color: #2f6f93;
+      font-weight: 700;
+    }
+
+    .result-fold {
+      border-bottom: 1px solid #eef4f7;
+    }
+
+    .result-fold > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 24px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--sky);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+
+    .result-fold > summary::-webkit-details-marker { display: none; }
+    .result-fold > summary::after {
+      content: "▸";
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .result-fold[open] > summary::after { content: "▾"; }
+
+    .result-fold .fold-body {
+      padding: 0 24px 20px;
+    }
+
+    .result-fold .fold-body .section-title { display: none; }
+
+    .re-search-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 60;
+      min-height: 48px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--mint), var(--sky));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 20px rgba(45, 120, 140, 0.28);
+      display: none;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .re-search-btn.show { display: inline-flex; }
+
+    .equip-cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0 14px;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .equip-cat-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .equip-cat-btn.active {
+      background: linear-gradient(135deg, var(--mint), var(--sky));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .equip-cat-count {
+      font-size: 0.78em;
+      opacity: 0.85;
+      margin-left: 2px;
+    }
+
+    .equip-group-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--mint-dark);
+      margin: 18px 0 8px;
+    }
+
+    .accuracy-panel summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .accuracy-panel summary::-webkit-details-marker { display: none; }
+    .accuracy-panel summary::after { content: "▸"; color: var(--muted); }
+    .accuracy-panel[open] summary::after { content: "▾"; }
+    .accuracy-panel .accuracy-body { margin-top: 10px; }
+    .accuracy-panel.hidden { display: none; }
+
     footer.page-foot {
       text-align: center;
       margin-top: 28px;
@@ -740,11 +1000,19 @@
       .search-row { flex-direction: column; }
       .primary-btn { padding: 14px 18px; }
       .info-grid { grid-template-columns: 1fr; }
-      .section, .card-head, .footer-note, .aqueous-alert {
+      .section, .card-head, .footer-note, .glance-box {
         margin-left: 0; margin-right: 0; padding-left: 16px; padding-right: 16px;
       }
-      .aqueous-alert {
-        margin-top: 14px; border-radius: 0; border-left: none; border-right: none;
+      .glance-box {
+        margin-top: 14px;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+      }
+      .result-fold > summary,
+      .result-fold .fold-body {
+        padding-left: 16px;
+        padding-right: 16px;
       }
       .pictogram-item img { width: 56px; height: 56px; }
     }
@@ -758,7 +1026,7 @@
         <h1>케미<span>세이프</span></h1>
       </div>
       <p class="subtitle">
-        실험실 시약을 쓰기 전에 위험성과 폐기 방법을 빠르게 확인하세요.
+        실험실 시약을 쓰기 전에 위험성과 폐기 방법을 빠르게 확인하세요.<br>
         공개 화학 데이터베이스를 바탕으로 안전·환경 정보를 보여줍니다.
       </p>
     </header>
@@ -800,7 +1068,6 @@
 
     <section id="tab-equipment" class="tab-panel">
       <div class="equip-panel">
-        <div id="accuracyPanel" class="accuracy-panel"></div>
         <div class="search-wrap">
           <input
             id="equipSearchInput"
@@ -810,9 +1077,25 @@
             autocomplete="off"
           />
         </div>
+        <div id="equipCategoryBar" class="equip-cat-bar" aria-label="기구 분류"></div>
+        <div id="accuracyPanel"></div>
         <div id="equipList" class="equip-list"></div>
       </div>
     </section>
+
+    <button id="reSearchBtn" class="re-search-btn" type="button" aria-label="다시 검색">🔍 다시 검색</button>
+
+    <details class="sources-panel">
+      <summary>📚 정보 출처</summary>
+      <div class="sources-body">
+        <ul>
+          <li>위험 표시 정보(그림문자, 신호어, 유해·위험 문구), 화학식, 분자량, CAS 번호, 분자 구조: PubChem (미국 국립보건원 산하 국립생물공학정보센터 운영 공개 화학 데이터베이스)</li>
+          <li>유해·위험 문구 한국어 번역: 국내 GHS 한국어 표현(고용노동부 고시 「화학물질의 분류·표시 및 물질안전보건자료에 관한 기준」)을 참고하여 작성</li>
+          <li>폐액 분류 및 섞으면 위험한 조합: 일반 실험실 안전 기준과 대학 실험실 폐액 처리 기준을 참고하여 제작자가 정리</li>
+          <li>실험기구 부피 오차: Class A 유리기구 허용오차 대표값</li>
+        </ul>
+      </div>
+    </details>
 
     <footer class="page-foot">케미세이프 · 대학 실험실 안전 참고용 | 제작: 제주대학교 화학코스메틱스학과 백수연</footer>
   </div>
@@ -876,6 +1159,38 @@
     const DISPOSAL_INFO = Object.fromEntries(REAGENTS.map((r) => [r.ko, { type: r.disposal, tip: r.tip }]));
     const AQUEOUS_REAGENTS = new Set(REAGENTS.filter((r) => r.aqueous).map((r) => r.ko));
     const ENGLISH_TO_KOREAN = Object.fromEntries(REAGENTS.map((r) => [r.en.toLowerCase(), r.ko]));
+
+    const SUBSCRIPT_TO_DIGIT = {
+      "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4",
+      "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9"
+    };
+
+    function normalizeFormulaKey(text) {
+      return String(text || "")
+        .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) => SUBSCRIPT_TO_DIGIT[ch] || ch)
+        .replace(/[·•\s]/g, "")
+        .replace(/[（]/g, "(")
+        .replace(/[）]/g, ")")
+        .toLowerCase();
+    }
+
+    const FORMULA_TO_KOREAN = {};
+    for (const reagent of REAGENTS) {
+      const key = normalizeFormulaKey(reagent.formula);
+      if (key) FORMULA_TO_KOREAN[key] = reagent.ko;
+      const stripped = key.replace(/\(aq\)/g, "");
+      if (stripped && stripped !== key) FORMULA_TO_KOREAN[stripped] = reagent.ko;
+    }
+
+    function looksLikeFormulaQuery(query) {
+      if (/[가-힣]/.test(query)) return false;
+      const trimmed = normalizeQuery(query);
+      if (!trimmed || /\s/.test(trimmed)) return false;
+      const key = normalizeFormulaKey(trimmed);
+      if (!key || !/^[a-z0-9()]+$/.test(key)) return false;
+      if (/\d/.test(key) || /[()]/.test(key)) return true;
+      return /[A-Z]/.test(trimmed.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, ""));
+    }
 
     const ALIAS_TO_KOREAN = {
       "hcl": "염산", "hydrochloric acid": "염산",
@@ -1014,6 +1329,34 @@
       "정밀": "fine",
       "매우 정밀": "best"
     };
+
+    const EQUIP_CATEGORIES = [
+      {
+        id: "all",
+        label: "전체",
+        names: null
+      },
+      {
+        id: "volume",
+        label: "📏 부피 측정",
+        names: ["비커", "삼각플라스크", "메스실린더", "메스피펫", "홀피펫", "뷰렛", "부피플라스크", "마이크로피펫"]
+      },
+      {
+        id: "measure",
+        label: "🔬 측정·분석",
+        names: ["전자저울", "pH 미터", "자외선-가시광선 분광광도계"]
+      },
+      {
+        id: "heat",
+        label: "🔥 가열·분리",
+        names: ["핫플레이트·자석 교반기", "원심분리기", "분별깔때기"]
+      },
+      {
+        id: "safety",
+        label: "🛡️ 안전 작업대",
+        names: ["흄후드", "클린벤치"]
+      }
+    ];
 
     const EQUIPMENT = [
       {
@@ -1339,7 +1682,8 @@
         cautions: [
           "흄후드를 보관장처럼 가득 채우지 마세요. 공기 흐름이 막혀요.",
           "머리를 후드 안으로 넣지 마세요.",
-          "경보가 울리거나 배기가 약하면 작업을 중단하세요."
+          "경보가 울리거나 배기가 약하면 작업을 중단하세요.",
+          "흄후드와 클린벤치는 다른 장비예요. 흄후드는 작업자를, 클린벤치는 시료를 보호합니다."
         ],
         mistakes: [
           "창을 너무 높게 올린 채 작업하는 실수",
@@ -1350,6 +1694,34 @@
           "작업면에 흘린 시약은 성질에 맞는 방법으로 즉시 처리합니다.",
           "작업면을 젖은 천으로 닦고 마른 천으로 마무리합니다.",
           "창을 닫아 둡니다."
+        ]
+      },
+      {
+        name: "클린벤치",
+        icon: "🧫",
+        hint: "시료를 오염 없이 다루는 무균 작업대",
+        use: "미생물 배양, 세포 실험, 화장품 미생물 시험처럼 시료가 오염되지 않도록 깨끗한 공기 속에서 작업할 때 사용합니다.",
+        steps: [
+          "작업 전 자외선(UV) 램프를 15~30분 켜서 내부를 살균합니다.",
+          "UV 램프를 끄고 송풍 팬을 켜서 5~10분 정도 공기를 안정시킵니다.",
+          "70% 에탄올로 작업면과 장갑 낀 손을 닦습니다.",
+          "필요한 물품만 넣고, 공기 흐름을 막지 않도록 안쪽에서 작업합니다.",
+          "작업이 끝나면 물품을 꺼내고 70% 에탄올로 작업면을 닦은 뒤 팬을 끕니다."
+        ],
+        cautions: [
+          "클린벤치는 시료를 보호하는 장비이며, 작업자를 보호하지 않습니다. 유해하거나 휘발성이 있는 화학물질은 클린벤치가 아닌 흄후드에서 다루세요.",
+          "UV 램프가 켜진 상태에서는 작업하거나 내부를 들여다보지 마세요. 눈과 피부가 손상될 수 있어요.",
+          "알코올램프 등 불꽃을 쓸 때는 주변의 에탄올에 불이 붙지 않도록 주의하세요."
+        ],
+        mistakes: [
+          "흄후드 대신 클린벤치에서 유해 화학물질을 다루는 실수",
+          "UV 램프를 끄지 않고 작업을 시작하는 경우"
+        ],
+        wash: [
+          "사용한 물품과 폐기물을 모두 꺼냅니다.",
+          "70% 에탄올을 묻힌 천으로 작업면과 내부 벽을 닦습니다.",
+          "흘린 시료가 있으면 즉시 닦고 소독합니다.",
+          "필터 교체 등 정기 관리는 실험실 관리자에게 요청합니다."
         ]
       },
       {
@@ -1444,9 +1816,25 @@
     const catalogPanel = document.getElementById("catalogPanel");
     const equipSearchInput = document.getElementById("equipSearchInput");
     const equipList = document.getElementById("equipList");
+    const equipCategoryBar = document.getElementById("equipCategoryBar");
+    const reSearchBtn = document.getElementById("reSearchBtn");
 
     let suggestIndex = -1;
     let searchSeq = 0;
+    let equipCategory = "all";
+
+    function isMobileLayout() {
+      return window.matchMedia("(max-width: 640px)").matches;
+    }
+
+    function isReagentTabActive() {
+      return document.getElementById("tab-reagent")?.classList.contains("active");
+    }
+
+    function updateReSearchButton() {
+      const show = isReagentTabActive() && window.scrollY >= 300;
+      reSearchBtn.classList.toggle("show", show);
+    }
 
     function escapeHtml(text) {
       return String(text)
@@ -1477,11 +1865,13 @@
         panel.classList.toggle("active", panel.id === `tab-${tabName}`);
       });
       hideSuggest();
+      updateReSearchButton();
     }
 
     function resolveSearchName(query) {
       const trimmed = normalizeQuery(query);
       const lower = trimmed.toLowerCase();
+      const formulaKey = normalizeFormulaKey(trimmed);
 
       if (KOREAN_TO_ENGLISH[trimmed]) {
         return {
@@ -1500,11 +1890,29 @@
         };
       }
 
+      if (FORMULA_TO_KOREAN[formulaKey]) {
+        const koreanName = FORMULA_TO_KOREAN[formulaKey];
+        return {
+          apiName: KOREAN_TO_ENGLISH[koreanName],
+          koreanName,
+          displayEnglish: KOREAN_TO_ENGLISH[koreanName]
+        };
+      }
+
       return {
         apiName: trimmed,
         koreanName: ENGLISH_TO_KOREAN[lower] || null,
-        displayEnglish: trimmed
+        displayEnglish: trimmed,
+        formulaOnlyMiss: looksLikeFormulaQuery(trimmed)
       };
+    }
+
+    function scrollToResults() {
+      searchInput.blur();
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function showLoading() {
@@ -1514,6 +1922,7 @@
           <p>안전 정보를 불러오는 중이에요…</p>
         </div>
       `;
+      scrollToResults();
     }
 
     function showMessage(title, body) {
@@ -1755,6 +2164,74 @@
       }
     }
 
+    function collectPhysicalInfoValues(node, bag = []) {
+      if (node == null) return bag;
+      if (Array.isArray(node)) {
+        node.forEach((item) => collectPhysicalInfoValues(item, bag));
+        return bag;
+      }
+      if (typeof node !== "object") return bag;
+
+      if (Array.isArray(node.Information)) {
+        for (const info of node.Information) {
+          const value = info?.Value;
+          if (!value) continue;
+          if (Array.isArray(value.StringWithMarkup)) {
+            value.StringWithMarkup.forEach((entry) => {
+              if (entry?.String && String(entry.String).trim()) {
+                bag.push(String(entry.String).trim());
+              }
+            });
+          }
+          if (Array.isArray(value.Number)) {
+            value.Number.forEach((num) => {
+              if (num != null && String(num).trim()) bag.push(String(num).trim());
+            });
+          } else if (typeof value.Number === "number") {
+            bag.push(String(value.Number));
+          }
+        }
+      }
+
+      if (Array.isArray(node.Section)) {
+        node.Section.forEach((section) => collectPhysicalInfoValues(section, bag));
+      }
+      return bag;
+    }
+
+    function pickPhysicalValue(values) {
+      const cleaned = values
+        .map((value) => String(value).replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .filter((value) => !/^https?:\/\//i.test(value));
+
+      if (!cleaned.length) return null;
+      const withCelsius = cleaned.find((value) => /°\s*C|℃/i.test(value));
+      let chosen = withCelsius || cleaned[0];
+      if (chosen.length > 40) chosen = chosen.slice(0, 40).trim() + "…";
+      return chosen;
+    }
+
+    async function getPhysicalProperty(cid, heading) {
+      const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/${cid}/JSON?heading=${encodeURIComponent(heading)}`;
+      try {
+        const data = await fetchJson(url);
+        return pickPhysicalValue(collectPhysicalInfoValues(data?.Record || data)) || "정보 없음";
+      } catch (error) {
+        return "정보 없음";
+      }
+    }
+
+    async function getPhysicalProperties(cid) {
+      const [boilingPoint, meltingPoint, density, flashPoint] = await Promise.all([
+        getPhysicalProperty(cid, "Boiling Point"),
+        getPhysicalProperty(cid, "Melting Point"),
+        getPhysicalProperty(cid, "Density"),
+        getPhysicalProperty(cid, "Flash Point")
+      ]);
+      return { boilingPoint, meltingPoint, density, flashPoint };
+    }
+
     function getDisposalBlock(koreanName) {
       if (koreanName && DISPOSAL_INFO[koreanName]) {
         const info = DISPOSAL_INFO[koreanName];
@@ -1833,7 +2310,7 @@
       }));
     }
 
-    function renderIncompatibilitySection(koreanName) {
+    function renderIncompatibilitySection(koreanName, openAttr = "") {
       const groups = getIncompatibilityGroups(koreanName);
       const body = groups.length
         ? `<div class="incompat-list">${groups.map((group) => `
@@ -1848,11 +2325,13 @@
         : `<p class="incompat-empty">등록된 위험 조합이 없습니다. 그래도 서로 다른 폐액은 섞지 마세요.</p>`;
 
       return `
-        <section class="section">
-          <h2 class="section-title">⚠️ 섞으면 위험한 물질</h2>
-          ${body}
-          <p class="incompat-note">대표적인 조합만 정리한 것이며, 모든 위험 조합을 포함하지 않습니다.</p>
-        </section>
+        <details class="result-fold" id="incompat-section" ${openAttr}>
+          <summary>⚠️ 섞으면 위험한 물질</summary>
+          <div class="fold-body">
+            ${body}
+            <p class="incompat-note">대표적인 조합만 정리한 것이며, 모든 위험 조합을 포함하지 않습니다.</p>
+          </div>
+        </details>
       `;
     }
 
@@ -1891,14 +2370,73 @@
     }
 
     function renderResult(payload) {
-      const { koreanName, englishName, formula, weight, cas, ghs, disposal, isAqueous } = payload;
+      const {
+        cid,
+        koreanName,
+        englishName,
+        formula,
+        weight,
+        cas,
+        ghs,
+        disposal,
+        isAqueous,
+        physical = {}
+      } = payload;
+      const boilingPoint = physical.boilingPoint || "정보 없음";
+      const meltingPoint = physical.meltingPoint || "정보 없음";
+      const density = physical.density || "정보 없음";
+      const flashPoint = physical.flashPoint || "정보 없음";
+      const hasFlashPoint = flashPoint && flashPoint !== "정보 없음";
       const nameKo = koreanName || "한글 이름 미등록";
       const formulaHtml = formula
         ? `<span class="formula-value">${escapeHtml(toSubscriptFormula(formula))}</span>`
         : "정보 없음";
+      const mobile = isMobileLayout();
+      const openBasic = mobile ? "" : "open";
+      const openHazard = "open";
+      const openIncompat = mobile ? "" : "open";
+      const openDisposal = mobile ? "" : "open";
 
-      const aqueousHtml = isAqueous
-        ? `<div class="aqueous-alert">PubChem 정보는 순수 물질 기준입니다. 실험실에서 쓰는 수용액은 농도에 따라 위험성이 다를 수 있으니 시약병 라벨과 물질안전보건자료(MSDS)를 확인하세요.</div>`
+      const incompatGroups = getIncompatibilityGroups(koreanName);
+      const incompatCount = incompatGroups.reduce((sum, group) => sum + group.partners.length, 0);
+      const disposalType = koreanName && DISPOSAL_INFO[koreanName]
+        ? DISPOSAL_INFO[koreanName].type
+        : null;
+
+      const glancePics = ghs.majorPictograms.length
+        ? `<div class="glance-pics">${ghs.majorPictograms.map((code) => `
+              <img src="https://pubchem.ncbi.nlm.nih.gov/images/ghs/${code}.svg"
+                   alt="${escapeHtml(PICTOGRAM_LABELS[code] || code)}"
+                   title="${escapeHtml(PICTOGRAM_LABELS[code] || code)}"
+                   loading="lazy" />
+            `).join("")}</div>`
+        : "";
+
+      const glanceHtml = `
+        <div class="glance-box">
+          <div class="glance-label">한눈에 보기</div>
+          <div class="glance-row">
+            ${renderSignalBadge(ghs.signalWord)}
+            ${glancePics}
+          </div>
+          <div class="glance-row">${disposal.icon} ${escapeHtml(disposalType ? `${disposalType} 폐액` : "폐액 분류 정보 없음")}</div>
+          ${incompatCount
+            ? `<button type="button" class="glance-incompat" data-jump-incompat>⚠️ 섞으면 위험한 물질 ${incompatCount}개</button>`
+            : ""}
+          ${isAqueous ? `<div class="glance-row glance-aqueous">💧 수용액은 농도에 따라 위험성과 성질이 달라요</div>` : ""}
+        </div>
+      `;
+
+      const structureHtml = cid
+        ? `<div class="structure-box structure-section">
+            <img
+              src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${encodeURIComponent(cid)}/PNG?image_size=300x300"
+              alt="${escapeHtml(nameKo)} 분자 구조"
+              loading="lazy"
+              onerror="const box=this.closest('.structure-section'); if(box) box.style.display='none';"
+            />
+            <p class="structure-caption">분자 구조 (출처: PubChem)</p>
+          </div>`
         : "";
 
       const hasOther = ghs.otherStatements.length > 0 || ghs.otherPictograms.length > 0;
@@ -1942,30 +2480,50 @@
             <div class="name-ko">${escapeHtml(nameKo)}</div>
             <div class="name-en">${escapeHtml(englishName)}</div>
           </div>
-          ${aqueousHtml}
-          <section class="section">
-            <h2 class="section-title">기본 정보</h2>
-            <div class="info-grid">
-              <div class="info-item"><div class="label">화학식</div><div class="value">${formulaHtml}</div></div>
-              <div class="info-item"><div class="label">분자량</div><div class="value">${weight ? escapeHtml(String(weight)) + " g/mol" : "정보 없음"}</div></div>
-              <div class="info-item"><div class="label">CAS 번호</div><div class="value">${escapeHtml(cas || "정보 없음")}</div></div>
+          ${glanceHtml}
+          <details class="result-fold" ${openBasic}>
+            <summary>분자 구조와 기본 정보</summary>
+            <div class="fold-body">
+              ${structureHtml}
+              <div class="info-grid" style="margin-top:${structureHtml ? "14px" : "0"};">
+                <div class="info-item"><div class="label">화학식</div><div class="value">${formulaHtml}</div></div>
+                <div class="info-item"><div class="label">영문명</div><div class="value">${escapeHtml(englishName || "정보 없음")}</div></div>
+                <div class="info-item"><div class="label">분자량</div><div class="value">${weight ? escapeHtml(String(weight)) + " g/mol" : "정보 없음"}</div></div>
+                <div class="info-item"><div class="label">CAS 번호</div><div class="value">${escapeHtml(cas || "정보 없음")}</div></div>
+              </div>
+              <div class="phys-title">물리적 성질</div>
+              <div class="info-grid">
+                <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(boilingPoint)}</div></div>
+                <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(meltingPoint)}</div></div>
+                <div class="info-item"><div class="label">밀도</div><div class="value">${escapeHtml(density)}</div></div>
+                <div class="info-item">
+                  <div class="label">인화점</div>
+                  <div class="value">${escapeHtml(flashPoint)}</div>
+                  ${hasFlashPoint ? `<div class="hint">인화점이 낮을수록 불이 붙기 쉬워요</div>` : ""}
+                </div>
+              </div>
+              <p class="phys-note">물리적 성질은 PubChem에 보고된 값 중 하나이며, 측정 조건에 따라 다를 수 있어요.</p>
             </div>
-          </section>
-          <section class="section">
-            <h2 class="section-title">위험 표시</h2>
-            ${hazardSectionHtml}
-          </section>
-          ${renderIncompatibilitySection(koreanName)}
-          <section class="section">
-            <h2 class="section-title">폐기 분류</h2>
-            <div class="disposal-box">
-              <div class="disposal-icon" aria-hidden="true">${disposal.icon}</div>
-              <div>
-                <div class="disposal-label">${escapeHtml(disposal.title)}</div>
-                <div class="disposal-desc">${escapeHtml(disposal.desc)}</div>
+          </details>
+          <details class="result-fold" ${openHazard}>
+            <summary>위험 표시 상세</summary>
+            <div class="fold-body">
+              ${hazardSectionHtml}
+            </div>
+          </details>
+          ${renderIncompatibilitySection(koreanName, openIncompat)}
+          <details class="result-fold" ${openDisposal}>
+            <summary>폐기 분류</summary>
+            <div class="fold-body">
+              <div class="disposal-box">
+                <div class="disposal-icon" aria-hidden="true">${disposal.icon}</div>
+                <div>
+                  <div class="disposal-label">${escapeHtml(disposal.title)}</div>
+                  <div class="disposal-desc">${escapeHtml(disposal.desc)}</div>
+                </div>
               </div>
             </div>
-          </section>
+          </details>
           <div class="footer-note">
             <div>출처: <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">PubChem</a></div>
             <div class="disclaimer">참고용 정보이며, 실제 취급 시 물질안전보건자료(MSDS)와 학교 안전 지침을 반드시 확인하세요</div>
@@ -1983,16 +2541,28 @@
 
       const requestId = ++searchSeq;
       const resolved = resolveSearchName(query);
+      hideSuggest();
+      searchInput.blur();
+
+      if (resolved.formulaOnlyMiss) {
+        showMessage(
+          "검색 결과가 없어요",
+          "등록된 시약의 화학식만 검색할 수 있어요. 영어 이름으로 검색해 보세요."
+        );
+        scrollToResults();
+        return;
+      }
+
       showLoading();
       searchBtn.disabled = true;
-      hideSuggest();
 
       try {
         const cid = await getCidByName(resolved.apiName);
-        const [properties, cas, ghs] = await Promise.all([
+        const [properties, cas, ghs, physical] = await Promise.all([
           getBasicProperties(cid),
           getCasNumber(cid),
-          getGhsInfo(cid)
+          getGhsInfo(cid),
+          getPhysicalProperties(cid)
         ]);
 
         if (requestId !== searchSeq) return;
@@ -2003,12 +2573,14 @@
           null;
 
         renderResult({
+          cid,
           koreanName,
           englishName: resolved.displayEnglish || query,
           formula: resolveFormula(koreanName, properties.MolecularFormula),
           weight: properties.MolecularWeight,
           cas,
           ghs,
+          physical,
           disposal: getDisposalBlock(koreanName),
           isAqueous: !!(koreanName && AQUEOUS_REAGENTS.has(koreanName))
         });
@@ -2036,11 +2608,13 @@
 
     function getSuggestions(query) {
       const q = normalizeQuery(query).toLowerCase();
+      const qFormula = normalizeFormulaKey(query);
       if (!q) return [];
       return REAGENTS.filter((item) =>
         item.ko.toLowerCase().includes(q) ||
         item.en.toLowerCase().includes(q) ||
-        item.formula.toLowerCase().includes(q)
+        item.formula.toLowerCase().includes(q) ||
+        normalizeFormulaKey(item.formula).includes(qFormula)
       ).slice(0, 10);
     }
 
@@ -2058,7 +2632,7 @@
       }
       suggestList.innerHTML = items.map((item, idx) => `
         <button type="button" class="suggest-item" data-index="${idx}" data-name="${escapeHtml(item.ko)}" role="option">
-          ${escapeHtml(item.ko)}<span class="en">${escapeHtml(item.en)}</span>
+          ${escapeHtml(item.ko)}<span class="en">${escapeHtml(item.en)} · ${escapeHtml(toSubscriptFormula(item.formula))}</span>
         </button>
       `).join("");
       suggestList.classList.add("show");
@@ -2080,7 +2654,7 @@
             <h3>${escapeHtml(type)} (${list.length})</h3>
             <div class="catalog-chips">
               ${list.map((item) => `
-                <button type="button" data-query="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}</button>
+                <button type="button" data-query="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}<span class="catalog-en">${escapeHtml(item.en)}</span></button>
               `).join("")}
             </div>
           </div>
@@ -2088,29 +2662,39 @@
       }).join("");
     }
 
-    function renderEquipment(filterText = "") {
-      const q = normalizeQuery(filterText).toLowerCase();
-      const filtered = EQUIPMENT.filter((item) =>
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.hint.toLowerCase().includes(q) ||
-        item.use.toLowerCase().includes(q)
-      );
+    function getCategoryCount(category) {
+      if (!category.names) return EQUIPMENT.length;
+      return category.names.filter((name) => EQUIPMENT.some((item) => item.name === name)).length;
+    }
 
-      if (!filtered.length) {
-        equipList.innerHTML = `<div class="empty-equip">해당하는 실험기구가 없어요. 다른 이름으로 검색해 보세요.</div>`;
-        return;
-      }
-
-      equipList.innerHTML = filtered.map((item) => {
-        const accClass = item.accuracy ? ACCURACY_STYLE[item.accuracy.level] : "";
-        const badge = item.accuracy
-          ? `<span class="acc-badge ${accClass}">부피 정확도: ${escapeHtml(item.accuracy.level)}</span>`
-          : "";
-        const accNote = item.accuracy
-          ? `<div class="acc-note ${accClass}">📐 ${escapeHtml(item.accuracy.note)}</div>`
-          : "";
+    function renderEquipCategoryBar() {
+      equipCategoryBar.innerHTML = EQUIP_CATEGORIES.map((category) => {
+        const count = getCategoryCount(category);
+        const active = category.id === equipCategory ? "active" : "";
         return `
+          <button type="button" class="equip-cat-btn ${active}" data-equip-cat="${category.id}">
+            ${escapeHtml(category.label)}<span class="equip-cat-count">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function matchesEquipSearch(item, q) {
+      if (!q) return true;
+      return item.name.toLowerCase().includes(q) ||
+        item.hint.toLowerCase().includes(q) ||
+        item.use.toLowerCase().includes(q);
+    }
+
+    function renderEquipCard(item) {
+      const accClass = item.accuracy ? ACCURACY_STYLE[item.accuracy.level] : "";
+      const badge = item.accuracy
+        ? `<span class="acc-badge ${accClass}">부피 정확도: ${escapeHtml(item.accuracy.level)}</span>`
+        : "";
+      const accNote = item.accuracy
+        ? `<div class="acc-note ${accClass}">📐 ${escapeHtml(item.accuracy.note)}</div>`
+        : "";
+      return `
         <details class="equip-card">
           <summary>
             <div class="equip-icon" aria-hidden="true">${item.icon}</div>
@@ -2133,13 +2717,55 @@
           </div>
         </details>
       `;
-      }).join("");
+    }
+
+    function renderEquipment(filterText = equipSearchInput.value) {
+      const q = normalizeQuery(filterText).toLowerCase();
+      const selected = EQUIP_CATEGORIES.find((category) => category.id === equipCategory) || EQUIP_CATEGORIES[0];
+
+      let html = "";
+
+      if (selected.id === "all") {
+        const groups = EQUIP_CATEGORIES.filter((category) => category.id !== "all").map((category) => {
+          const items = EQUIPMENT.filter((item) =>
+            category.names.includes(item.name) && matchesEquipSearch(item, q)
+          );
+          return { label: category.label, items };
+        }).filter((group) => group.items.length);
+
+        if (!groups.length) {
+          equipList.innerHTML = `<div class="empty-equip">해당하는 실험기구가 없어요. 다른 이름으로 검색해 보세요.</div>`;
+          return;
+        }
+
+        html = groups.map((group) => `
+          <div class="equip-group-title">${escapeHtml(group.label)}</div>
+          ${group.items.map(renderEquipCard).join("")}
+        `).join("");
+      } else {
+        const filtered = EQUIPMENT.filter((item) =>
+          selected.names.includes(item.name) && matchesEquipSearch(item, q)
+        );
+        if (!filtered.length) {
+          equipList.innerHTML = `<div class="empty-equip">해당하는 실험기구가 없어요. 다른 이름으로 검색해 보세요.</div>`;
+          return;
+        }
+        html = filtered.map(renderEquipCard).join("");
+      }
+
+      equipList.innerHTML = html;
     }
 
     function renderAccuracyPanel() {
+      const show = equipCategory === "all" || equipCategory === "volume";
+      const panel = document.getElementById("accuracyPanel");
+      if (!show) {
+        panel.innerHTML = "";
+        return;
+      }
+
       const maxLog = Math.log10(5 / 0.08);
       const rows = VOLUME_ACCURACY.map((item) => {
-        // 오차가 클수록 막대가 길어지도록 로그 눈금 사용
         const width = 12 + 88 * (Math.log10(item.pct / 0.08) / maxLog);
         const cls = ACCURACY_STYLE[item.level];
         return `
@@ -2150,13 +2776,24 @@
           </div>`;
       }).join("");
 
-      document.getElementById("accuracyPanel").innerHTML = `
-        <h3>📐 비커로 부피를 재도 될까요?</h3>
-        <p class="lead">잰 부피 대비 생길 수 있는 오차예요. 막대가 길수록 부정확해요.<br>예) 100 mL를 비커로 재면 실제로는 95~105 mL, 부피플라스크로 재면 99.92~100.08 mL</p>
-        ${rows}
-        <p class="acc-tip">⚠️ 비커·삼각플라스크의 눈금은 "대략 이 정도"라는 표시일 뿐이에요. 정확한 부피는 피펫, 뷰렛, 부피플라스크로 재세요!</p>
-        <p class="acc-source">Class A 유리기구 허용오차 대표값 기준이며, 제품과 용량에 따라 다를 수 있어요.</p>
+      const openAttr = isMobileLayout() ? "" : "open";
+      panel.innerHTML = `
+        <details class="accuracy-panel" ${openAttr}>
+          <summary>📐 비커로 부피를 재도 될까요?</summary>
+          <div class="accuracy-body">
+            <p class="lead">잰 부피 대비 생길 수 있는 오차예요. 막대가 길수록 부정확해요.<br>예) 100 mL를 비커로 재면 실제로는 95~105 mL, 부피플라스크로 재면 99.92~100.08 mL</p>
+            ${rows}
+            <p class="acc-tip">⚠️ 비커·삼각플라스크의 눈금은 "대략 이 정도"라는 표시일 뿐이에요. 정확한 부피는 피펫, 뷰렛, 부피플라스크로 재세요!</p>
+            <p class="acc-source">Class A 유리기구 허용오차 대표값 기준이며, 제품과 용량에 따라 다를 수 있어요.</p>
+          </div>
+        </details>
       `;
+    }
+
+    function refreshEquipmentView() {
+      renderEquipCategoryBar();
+      renderAccuracyPanel();
+      renderEquipment();
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2231,6 +2868,16 @@
     });
 
     resultArea.addEventListener("click", (event) => {
+      const jumpBtn = event.target.closest("[data-jump-incompat]");
+      if (jumpBtn) {
+        const section = document.getElementById("incompat-section");
+        if (section) {
+          section.open = true;
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
+
       const button = event.target.closest("button[data-incompat-query]");
       if (!button) return;
       const query = button.dataset.incompatQuery;
@@ -2243,8 +2890,34 @@
       renderEquipment(equipSearchInput.value);
     });
 
-    renderAccuracyPanel();
-    renderEquipment();
+    equipCategoryBar.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-equip-cat]");
+      if (!button) return;
+      equipCategory = button.dataset.equipCat;
+      refreshEquipmentView();
+    });
+
+    equipList.addEventListener("toggle", (event) => {
+      const details = event.target;
+      if (!(details instanceof HTMLDetailsElement) || !details.classList.contains("equip-card")) return;
+      if (!details.open) return;
+      equipList.querySelectorAll("details.equip-card[open]").forEach((card) => {
+        if (card !== details) card.open = false;
+      });
+      details.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, true);
+
+    window.addEventListener("scroll", updateReSearchButton, { passive: true });
+
+    reSearchBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      switchTab("reagent");
+      searchInput.focus();
+      searchInput.select();
+    });
+
+    refreshEquipmentView();
+    updateReSearchButton();
   </script>
 </body>
 </html>
