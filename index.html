@@ -333,6 +333,22 @@
       background: var(--mint-soft);
     }
 
+    .suggest-heading {
+      padding: 8px 14px 4px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .suggest-heading:first-child { border-top: none; }
+
+    .search-hint {
+      margin: 8px 2px 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     .suggest-item .en {
       color: var(--muted);
       font-size: 0.8rem;
@@ -501,38 +517,108 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 4px 4px 8px;
       text-align: center;
+    }
+
+    .structure-zoom {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+      cursor: zoom-in;
+      font: inherit;
+      overflow: hidden;
     }
 
     .structure-box img {
       display: block;
-      width: min(300px, 100%);
+      width: 100%;
       height: auto;
-      margin: 0 auto 10px;
+      margin: 0 auto;
     }
 
     .structure-caption {
-      font-size: 0.8rem;
+      margin-top: 2px;
+      font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    .structure-zoom-hint {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--mint-dark);
+      font-weight: 700;
     }
 
     .basic-row {
       display: grid;
-      grid-template-columns: 200px minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
       padding: 16px 24px 4px;
     }
 
     .basic-row .structure-box {
-      padding: 10px;
-    }
-
-    .basic-row .structure-box img {
-      width: 200px;
+      width: 320px;
       max-width: 100%;
     }
+
+    /* 분자 구조 크게 보기 */
+    .img-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      background: rgba(8, 18, 24, 0.86);
+      cursor: zoom-out;
+    }
+
+    .img-modal.open { display: flex; }
+
+    .img-modal img {
+      display: block;
+      width: min(90vw, 84vh);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 14px;
+      cursor: default;
+    }
+
+    .img-modal-caption {
+      color: #d8e6ec;
+      font-size: 0.82rem;
+    }
+
+    .img-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .img-modal-close:hover { background: rgba(255, 255, 255, 0.32); }
+
+    body.modal-open { overflow: hidden; }
 
     .basic-row .info-grid {
       grid-template-columns: 1fr;
@@ -890,51 +976,85 @@
     .equip-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
 
     .equip-tile {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       min-width: 0;
-      padding: 10px 10px 12px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       background: #fff;
       font-family: inherit;
       color: var(--text);
-      text-align: center;
+      text-align: left;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(45, 120, 140, 0.06);
       transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
 
     .equip-tile:hover {
       transform: translateY(-2px);
       border-color: var(--mint);
-      box-shadow: 0 8px 18px rgba(61, 184, 168, 0.18);
+      box-shadow: 0 10px 22px rgba(61, 184, 168, 0.28);
+    }
+
+    .equip-tile .equip-art {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+    }
+
+    .equip-tile-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
 
     .equip-tile-name {
+      max-width: 100%;
       font-weight: 800;
-      font-size: 0.95rem;
-      line-height: 1.3;
+      font-size: 0.88rem;
+      line-height: 1.25;
       word-break: keep-all;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-
-    .equip-tile .acc-badge { margin-left: 0; }
 
     .equip-tile-en {
-      margin-top: -4px;
-      font-size: 0.74rem;
-      line-height: 1.25;
+      max-width: 100%;
+      font-size: 12px;
+      line-height: 1.3;
       color: var(--muted);
       font-weight: 500;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .equip-tile.compact .equip-tile-en { font-size: 0.68rem; margin-top: -3px; }
+    .equip-tile .acc-badge {
+      margin: 2px 0 0;
+      padding: 1px 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equip-tile.compact .equip-art { flex-basis: 40px; width: 40px; height: 40px; }
 
     .equip-hint {
       margin-top: 8px;
@@ -946,63 +1066,75 @@
     .reagent-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
 
     .reagent-card {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 3px;
+      align-items: stretch;
+      gap: 2px;
       min-width: 0;
-      padding: 12px 12px 12px;
+      padding: 12px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 12px;
       background: #fff;
       font-family: inherit;
       color: var(--text);
       text-align: left;
       cursor: pointer;
+      box-shadow: 0 1px 2px rgba(45, 120, 140, 0.06);
       transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
 
     .reagent-card:hover {
       transform: translateY(-2px);
       border-color: var(--mint);
-      box-shadow: 0 8px 18px rgba(61, 184, 168, 0.18);
+      box-shadow: 0 10px 22px rgba(61, 184, 168, 0.28);
     }
 
     .reagent-card-ko {
       font-weight: 800;
-      font-size: 0.98rem;
-      line-height: 1.3;
+      font-size: 16px;
+      line-height: 1.25;
       overflow-wrap: anywhere;
     }
 
     .reagent-card-en {
-      font-size: 0.74rem;
+      font-size: 12px;
       line-height: 1.3;
       color: var(--muted);
       font-weight: 500;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reagent-card-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px 6px;
+      margin-top: auto;
+      padding-top: 6px;
     }
 
     .reagent-card-formula {
-      margin-top: 4px;
-      font-size: 0.86rem;
+      min-width: 0;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #2f6f93;
       overflow-wrap: anywhere;
     }
 
-    .reagent-card .waste-badge { margin-top: auto; }
-    .reagent-card-formula { margin-bottom: 8px; }
+    .reagent-card .waste-badge { margin-left: auto; }
 
     .waste-badge {
       display: inline-block;
       border-radius: 999px;
-      padding: 2px 10px;
-      font-size: 0.74rem;
+      padding: 1px 7px;
+      font-size: 12px;
       font-weight: 800;
       line-height: 1.5;
       white-space: nowrap;
@@ -1017,9 +1149,9 @@
     .waste-oxid { background: #fff5bf; color: #7a6200; }
     .waste-general { background: #dcf2dc; color: #2c6b34; }
 
-    .reagent-card.compact { padding: 8px 10px 10px; border-radius: 14px; }
-    .reagent-card.compact .reagent-card-ko { font-size: 0.86rem; }
-    .reagent-card.compact .reagent-card-formula { margin-top: 2px; font-size: 0.76rem; }
+    .reagent-card.compact { padding: 8px 10px; }
+    .reagent-card.compact .reagent-card-ko { font-size: 14px; }
+    .reagent-card.compact .reagent-card-formula { font-size: 0.78rem; }
 
     .reagent-related { margin: 22px 0; }
     .reagent-related:empty { display: none; }
@@ -1046,12 +1178,11 @@
 
     @media (max-width: 640px) {
       .reagent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .reagent-card { padding: 10px 10px 10px; }
       .search-panel { padding: 16px; }
     }
 
-    .equip-tile.compact { padding: 6px 6px 8px; gap: 6px; border-radius: 14px; }
-    .equip-tile.compact .equip-tile-name { font-size: 0.78rem; }
+    .equip-tile.compact { padding: 6px 8px; gap: 8px; }
+    .equip-tile.compact .equip-tile-name { font-size: 0.8rem; }
 
     .equip-art {
       position: relative;
@@ -1150,13 +1281,28 @@
     .equip-related { margin: 22px 0; }
 
     .equip-related .equip-grid {
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
+    }
+
+    /* 카드가 좁을 때는 정확도 배지의 "정확도" 글자를 줄여 한 줄에 맞춤 */
+    @media (max-width: 1099px) {
+      .equip-tile .acc-pre { display: none; }
+    }
+
+    /* 화면이 넓은 PC(1100px 이상)에서는 목록 카드를 한 줄에 5개씩 */
+    @media (min-width: 1100px) {
+      .reagent-grid,
+      .equip-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .equip-related .equip-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     }
 
     @media (max-width: 640px) {
       .equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .equip-tile { padding: 8px 8px 10px; }
+      .equip-tile { padding: 8px 6px 8px 8px; gap: 6px; }
+      .equip-tile-name { font-size: 13px; }
+      .equip-tile .acc-badge { padding: 1px 6px; font-size: 10px; }
       .equip-hero-art { width: min(220px, 80%); }
     }
 
@@ -1271,6 +1417,83 @@
       padding: 14px;
       display: grid;
       gap: 10px;
+    }
+
+    /* 증류수 등급 안내 (증류수 상세 화면 전용) */
+    .water-grade-box {
+      margin: 8px 24px;
+      background: #f7fbfd;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .water-grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .water-grade-card {
+      background: #fff;
+      border: 2px solid #cfe5f3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .water-grade-card.grade-1 { border-color: #b3d6ec; }
+    .water-grade-card.grade-2 { border-color: #7db8e0; }
+    .water-grade-card.grade-3 { border-color: #1f66a8; }
+
+    .water-grade-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .water-grade-card.grade-1 .water-grade-title { color: #4f90bb; }
+    .water-grade-card.grade-2 .water-grade-title { color: #2f7fb8; }
+    .water-grade-card.grade-3 .water-grade-title { color: #174f82; }
+
+    .water-grade-card dl { margin: 0; }
+
+    .water-grade-card dt {
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .water-grade-card dd { margin: 0; }
+
+    .water-grade-warn {
+      margin: 8px 24px;
+      background: #fff8e1;
+      border: 1px solid #f1dcae;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #7a5300;
+    }
+
+    .water-grade-warn p { margin: 0; }
+    .water-grade-warn p + p { margin-top: 6px; }
+
+    @media (max-width: 640px) {
+      .water-grade-box {
+        margin-left: 0;
+        margin-right: 0;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 14px 16px;
+      }
+      .water-grade-grid { grid-template-columns: 1fr; }
+      .water-grade-warn { margin-left: 16px; margin-right: 16px; }
     }
 
     .glance-label {
@@ -1726,6 +1949,10 @@
         padding-left: 16px;
         padding-right: 16px;
       }
+      .basic-row .structure-box {
+        width: min(360px, 100%);
+        margin: 0 auto;
+      }
       .detail-toggle {
         width: calc(100% - 32px);
         margin-left: 16px;
@@ -1782,6 +2009,7 @@
             </div>
             <button id="searchBtn" class="primary-btn" type="submit">검색</button>
           </form>
+          <p class="search-hint">사전에 없는 물질도 영어 이름으로 검색할 수 있어요 (예: caffeine, menthol)</p>
           <div id="reagentCatBar" class="equip-cat-bar" aria-label="폐액 분류"></div>
           <div id="reagentGrid" class="reagent-grid"></div>
         </div>
@@ -1898,6 +2126,135 @@
       { ko: "브로모티몰블루", en: "bromothymol blue", formula: "C27H28Br2O5S", disposal: "할로겐 유기", tip: "브로민 함유 지시약은 할로겐 유기 폐액으로 수거하세요." }
     ];
 
+    // 추가 시약: "한글 이름 | PubChem 검색용 영문명 | 화학식 | 폐액 분류 | (수용액) | (특별 안내)"
+    // 영문명은 검색용 영문명과 같게 표시하고, 특별 안내가 없으면 분류별 기본 안내 문구를 씁니다.
+    const EXTRA_REAGENT_LINES = [
+      // 산성
+      "브로민화수소산 | hydrobromic acid | HBr | 산성 | 수용액",
+      "과염소산 | perchloric acid | HClO4 | 산성 | 수용액 | 강한 산화성 산이에요. 유기물과 절대 섞지 말고 따로 수거하세요.",
+      "플루오린화수소산 | hydrofluoric acid | HF | 산성 | 수용액 | 유리를 녹이므로 플라스틱 용기에 따로 수거하세요. 피부에 닿으면 즉시 씻고 의료진의 도움을 받으세요.",
+      "폼산 | formic acid | HCOOH | 산성 | 수용액",
+      "설파민산 | sulfamic acid | H3NSO3 | 산성",
+      "타타르산 | tartaric acid | C4H6O6 | 산성",
+      "젖산 | lactic acid | C3H6O3 | 산성",
+      // 염기성
+      "수산화리튬 | lithium hydroxide | LiOH | 염기성",
+      "탄산칼륨 | potassium carbonate | K2CO3 | 염기성",
+      "인산삼나트륨 | trisodium phosphate | Na3PO4 | 염기성",
+      // 할로젠 유기
+      "사염화탄소 | carbon tetrachloride | CCl4 | 할로젠 유기",
+      "1,2-다이클로로에테인 | 1,2-dichloroethane | C2H4Cl2 | 할로젠 유기",
+      "클로로벤젠 | chlorobenzene | C6H5Cl | 할로젠 유기",
+      "브로모벤젠 | bromobenzene | C6H5Br | 할로젠 유기",
+      "트라이클로로에틸렌 | trichloroethylene | C2HCl3 | 할로젠 유기",
+      "아이오도메테인 | iodomethane | CH3I | 할로젠 유기",
+      "트라이플루오로아세트산 | trifluoroacetic acid | CF3COOH | 할로젠 유기",
+      "브로모크레졸그린 | bromocresol green | C21H14Br4O5S | 할로젠 유기",
+      "브로모페놀블루 | bromophenol blue | C19H10Br4O5S | 할로젠 유기",
+      // 비할로젠 유기
+      "1-프로판올 | 1-propanol | C3H8O | 비할로젠 유기",
+      "1-부탄올 | 1-butanol | C4H10O | 비할로젠 유기",
+      "사이클로헥세인 | cyclohexane | C6H12 | 비할로젠 유기",
+      "펜테인 | pentane | C5H12 | 비할로젠 유기",
+      "헵테인 | heptane | C7H16 | 비할로젠 유기",
+      "메틸에틸케톤 | 2-butanone | C4H8O | 비할로젠 유기",
+      "다이메틸폼아마이드 | N,N-dimethylformamide | C3H7NO | 비할로젠 유기",
+      "1,4-다이옥세인 | 1,4-dioxane | C4H8O2 | 비할로젠 유기 | 오래 보관하면 폭발성 과산화물이 생길 수 있어요.",
+      "에틸렌글라이콜 | ethylene glycol | C2H6O2 | 비할로젠 유기",
+      "글리세롤 | glycerol | C3H8O3 | 비할로젠 유기",
+      "아세트알데하이드 | acetaldehyde | C2H4O | 비할로젠 유기",
+      "벤즈알데하이드 | benzaldehyde | C7H6O | 비할로젠 유기",
+      "아세트산 무수물 | acetic anhydride | C4H6O3 | 비할로젠 유기 | 물과 반응해 열과 아세트산을 내요. 물이 든 폐액과 섞지 마세요.",
+      "아닐린 | aniline | C6H7N | 비할로젠 유기",
+      "나이트로벤젠 | nitrobenzene | C6H5NO2 | 비할로젠 유기",
+      "나프탈렌 | naphthalene | C10H8 | 비할로젠 유기",
+      "피리딘 | pyridine | C5H5N | 비할로젠 유기",
+      "트라이에틸아민 | triethylamine | C6H15N | 비할로젠 유기",
+      "에틸렌다이아민 | ethylenediamine | C2H8N2 | 비할로젠 유기",
+      "아크릴아마이드 | acrylamide | C3H5NO | 비할로젠 유기",
+      "아이소아밀 아세테이트 | isoamyl acetate | C7H14O2 | 비할로젠 유기",
+      "벤조산 | benzoic acid | C7H6O2 | 비할로젠 유기",
+      "살리실산 | salicylic acid | C7H6O3 | 비할로젠 유기",
+      "아세틸살리실산 | acetylsalicylic acid | C9H8O4 | 비할로젠 유기",
+      "메틸레드 | methyl red | C15H15N3O2 | 비할로젠 유기",
+      "페놀레드 | phenol red | C19H14O5S | 비할로젠 유기",
+      "에리오크롬블랙T | eriochrome black T | C20H12N3NaO7S | 비할로젠 유기",
+      "메틸렌블루 | methylene blue | C16H18ClN3S | 비할로젠 유기",
+      "크리스탈바이올렛 | crystal violet | C25H30ClN3 | 비할로젠 유기",
+      // 무기
+      "붕산 | boric acid | H3BO3 | 무기",
+      "플루오린화나트륨 | sodium fluoride | NaF | 무기 | 독성이 있으니 산과 섞지 마세요.",
+      "티오황산나트륨 | sodium thiosulfate | Na2S2O3 | 무기",
+      "아황산나트륨 | sodium sulfite | Na2SO3 | 무기",
+      "염화암모늄 | ammonium chloride | NH4Cl | 무기",
+      "염화알루미늄 | aluminum chloride | AlCl3 | 무기 | 무수물은 물과 격렬하게 반응해 염화수소 기체를 내요.",
+      "수소화붕소나트륨 | sodium borohydride | NaBH4 | 무기 | 물이나 산과 반응해 인화성 수소 기체를 내요. 소량씩 천천히 처리하세요.",
+      "염화철(II) | iron(II) chloride | FeCl2 | 무기",
+      "질산철(III) | iron(III) nitrate | Fe(NO3)3 | 무기",
+      "황산망가니즈 | manganese(II) sulfate | MnSO4 | 무기",
+      "이산화망가니즈 | manganese dioxide | MnO2 | 무기",
+      "몰리브데넘산암모늄 | ammonium molybdate | (NH4)6Mo7O24 | 무기",
+      // 중금속
+      "염화구리(II) | copper(II) chloride | CuCl2 | 중금속",
+      "질산구리(II) | copper(II) nitrate | Cu(NO3)2 | 중금속",
+      "아세트산납 | lead(II) acetate | Pb(CH3COO)2 | 중금속",
+      "크로뮴산칼륨 | potassium chromate | K2CrO4 | 중금속 | 크로뮴 함유 중금속 폐액으로 분리 수거하세요.",
+      "염화코발트(II) | cobalt(II) chloride | CoCl2 | 중금속",
+      "황산니켈(II) | nickel(II) sulfate | NiSO4 | 중금속",
+      "황산아연 | zinc sulfate | ZnSO4 | 중금속",
+      "염화아연 | zinc chloride | ZnCl2 | 중금속",
+      "염화주석(II) | tin(II) chloride | SnCl2 | 중금속",
+      "염화은 | silver chloride | AgCl | 중금속",
+      "염화바륨 | barium chloride | BaCl2 | 중금속",
+      "수산화바륨 | barium hydroxide | Ba(OH)2 | 중금속",
+      "염화수은(II) | mercury(II) chloride | HgCl2 | 중금속 | 독성이 매우 강해요. 수은 폐액으로 따로 수거하세요.",
+      "염화카드뮴 | cadmium chloride | CdCl2 | 중금속 | 독성이 매우 강해요. 카드뮴 폐액으로 따로 수거하세요.",
+      // 산화제
+      "질산칼륨 | potassium nitrate | KNO3 | 산화제",
+      "질산나트륨 | sodium nitrate | NaNO3 | 산화제",
+      "질산암모늄 | ammonium nitrate | NH4NO3 | 산화제",
+      "과황산암모늄 | ammonium persulfate | (NH4)2S2O8 | 산화제",
+      "염소산칼륨 | potassium chlorate | KClO3 | 산화제",
+      "아이오딘산칼륨 | potassium iodate | KIO3 | 산화제",
+      // 일반
+      "염화칼륨 | potassium chloride | KCl | 일반",
+      "브로민화칼륨 | potassium bromide | KBr | 일반",
+      "황산칼륨 | potassium sulfate | K2SO4 | 일반",
+      "황산암모늄 | ammonium sulfate | (NH4)2SO4 | 일반",
+      "염화마그네슘 | magnesium chloride | MgCl2 | 일반",
+      "탄산칼슘 | calcium carbonate | CaCO3 | 일반",
+      "인산이수소칼륨 | potassium dihydrogen phosphate | KH2PO4 | 일반",
+      "인산수소이나트륨 | disodium hydrogen phosphate | Na2HPO4 | 일반",
+      "아세트산나트륨 | sodium acetate | CH3COONa | 일반",
+      "시트르산나트륨 | trisodium citrate | Na3C6H5O7 | 일반",
+      "명반 | potassium aluminum sulfate | KAl(SO4)2 | 일반",
+      "실리카겔 | silicon dioxide | SiO2 | 일반",
+      "포도당 | glucose | C6H12O6 | 일반",
+      "수크로스 | sucrose | C12H22O11 | 일반",
+      "요소 | urea | CH4N2O | 일반",
+      "아스코르브산 | ascorbic acid | C6H8O6 | 일반",
+      "트리스 | tris(hydroxymethyl)aminomethane | C4H11NO3 | 일반",
+      "소듐도데실설페이트 | sodium dodecyl sulfate | C12H25NaO4S | 일반"
+    ];
+
+    // 목록에서 쓰는 분류 이름("할로겐 유기", "비할로겐 유기")에 맞춰 줌
+    const EXTRA_DISPOSAL_ALIAS = { "할로젠 유기": "할로겐 유기", "비할로젠 유기": "비할로겐 유기" };
+
+    const DISPOSAL_LABEL_FOR_TIP = { "할로겐 유기": "할로젠 유기" };
+
+    for (const line of EXTRA_REAGENT_LINES) {
+      const parts = line.split(" | ").map((part) => part.trim());
+      const [ko, en, formula, rawDisposal] = parts;
+      const disposal = EXTRA_DISPOSAL_ALIAS[rawDisposal] || rawDisposal;
+      let rest = parts.slice(4);
+      const aqueous = rest[0] === "수용액";
+      if (aqueous) rest = rest.slice(1);
+      const label = DISPOSAL_LABEL_FOR_TIP[disposal] || disposal;
+      const reagent = { ko, en, formula, disposal, tip: rest[0] || `${label} 폐액 용기에 수거하세요.` };
+      if (aqueous) reagent.aqueous = true;
+      REAGENTS.push(reagent);
+    }
+
     const KOREAN_TO_ENGLISH = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.en]));
     // PubChem 검색에 쓰는 이름 (영어 이름과 다를 때만 searchName 지정, 화면 표시는 영어 이름 유지)
     const KOREAN_TO_API_NAME = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.searchName || r.en]));
@@ -1924,9 +2281,10 @@
     const FORMULA_TO_KOREAN = {};
     for (const reagent of REAGENTS) {
       const key = normalizeFormulaKey(reagent.formula);
-      if (key) FORMULA_TO_KOREAN[key] = reagent.ko;
+      // 같은 화학식(이성질체 등)이면 먼저 등록된 시약을 유지
+      if (key && !FORMULA_TO_KOREAN[key]) FORMULA_TO_KOREAN[key] = reagent.ko;
       const stripped = key.replace(/\(aq\)/g, "");
-      if (stripped && stripped !== key) FORMULA_TO_KOREAN[stripped] = reagent.ko;
+      if (stripped && stripped !== key && !FORMULA_TO_KOREAN[stripped]) FORMULA_TO_KOREAN[stripped] = reagent.ko;
     }
 
     function looksLikeFormulaQuery(query) {
@@ -2101,7 +2459,7 @@
       {
         id: "heat",
         label: "🔥 가열·분리",
-        names: ["핫플레이트·자석 교반기", "핫배스(항온수조)", "원심분리기", "분별깔때기"]
+        names: ["핫플레이트·자석 교반기", "핫배스(항온수조)", "원심분리기", "분별깔때기", "아스피레이터"]
       },
       {
         id: "safety",
@@ -2585,6 +2943,34 @@
           "수돗물로 헹군 뒤 증류수(유기물이 남았으면 아세톤)로 헹굽니다.",
           "콕을 분리한 채로 말려 보관합니다. 끼운 채로 두면 굳어서 안 빠질 수 있어요."
         ]
+      },
+      {
+        name: "아스피레이터",
+        icon: "💨",
+        photo: "images/아스피레이터.jpg",
+        hint: "물의 흐름으로 감압을 만들어 거름 속도를 높이는 장치",
+        use: "뷰흐너 깔때기와 감압 플라스크를 연결해, 감압 여과로 고체와 액체를 빠르게 분리할 때 사용합니다. 실험실에서는 물을 순환시키는 순환식 아스피레이터를 많이 써요.",
+        steps: [
+          "감압 플라스크를 스탠드에 고정하고, 고무 어댑터를 끼운 뷰흐너 깔때기를 꽂습니다.",
+          "아스피레이터와 감압 플라스크 사이에 트랩(안전병)을 연결합니다.",
+          "거름종이를 깔때기 구멍이 모두 덮이게 깔고, 용매로 적셔 바닥에 밀착시킵니다.",
+          "아스피레이터를 켜서 감압한 뒤, 혼합물을 깔때기에 붓습니다.",
+          "거름이 끝나면 먼저 감압 플라스크의 호스를 빼거나 감압을 풀고, 그다음에 아스피레이터를 끕니다."
+        ],
+        cautions: [
+          "감압을 풀기 전에 아스피레이터를 끄면 물이 플라스크 쪽으로 거꾸로 빨려 들어가요. 반드시 감압을 먼저 풀고 끄세요.",
+          "감압 여과에는 벽이 두꺼운 감압 플라스크만 쓰세요. 일반 삼각플라스크는 압력 차이로 깨질 수 있어요.",
+          "휘발성 용매를 거를 때는 증기가 빨려 들어가므로 트랩을 꼭 연결하고 흄후드에서 작업하세요."
+        ],
+        mistakes: [
+          "감압을 풀지 않고 전원을 꺼서 물이 역류하는 경우",
+          "거름종이를 적시지 않아 시료가 종이 옆으로 새어 나가는 실수"
+        ],
+        wash: [
+          "사용 후 호스와 트랩에 남은 액체를 비우고 물로 헹굽니다.",
+          "순환식 아스피레이터는 수조의 물에 용매가 쌓이므로 정기적으로 물을 교체합니다.",
+          "뷰흐너 깔때기와 감압 플라스크는 세제로 씻고 증류수로 헹군 뒤 말립니다."
+        ]
       }
     ];
 
@@ -2609,6 +2995,7 @@
       "핫배스(항온수조)": "Water bath",
       "원심분리기": "Centrifuge",
       "분별깔때기": "Separatory funnel",
+      "아스피레이터": "Aspirator",
       "흄후드": "Fume hood",
       "클린벤치": "Clean bench",
       "자외선-가시광선 분광광도계": "UV-Vis spectrophotometer"
@@ -2743,7 +3130,22 @@
         <path d="M56 96 V100 M64 96 V100"/>
         <path d="M50 100 H70 V108 H50 Z" fill="#fff"/>
         <path d="M70 104 H88"/><circle cx="92" cy="104" r="4"/>
-        <path d="M57 108 V112 L60 117 L63 112 V108"/>`
+        <path d="M57 108 V112 L60 117 L63 112 V108"/>`,
+      "아스피레이터": `
+        <path d="M19 94 H53 L56 100 Q57 105 52 105 H20 Q15 105 16 100 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M77 82 Q85 77 92 82 T107 82 V105 H77 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M30 58 V64 L16 100 Q15 105 20 105 H52 Q57 105 56 100 L42 64 V58"/>
+        <path d="M47 78 H62"/>
+        <path d="M27 50 H45 V58 H27 Z" fill="#fff"/>
+        <path d="M16 22 H56 L44 44 H28 Z" fill="#fff"/>
+        <path d="M32 44 V50 M40 44 V50"/>
+        <path d="M22 33 H50" stroke="#5ba8d4" stroke-dasharray="3 4" stroke-width="2.5"/>
+        <path d="M62 78 H68 Q71 78 71 74 V54 Q71 50 75 50 H80"/>
+        <path d="M74 64 V104 Q74 108 78 108 H106 Q110 108 110 104 V64"/>
+        <path d="M72 64 H112"/>
+        <path d="M77 82 Q85 77 92 82 T107 82" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M80 36 H104 V64 H80 Z" fill="#e6f7f4"/>
+        <circle cx="92" cy="49" r="8" fill="#fff"/><path d="M92 49 L96 44"/>`
     };
 
     function equipSvg(name) {
@@ -3333,8 +3735,10 @@
         reason: "중화열로 발열하고 튈 수 있음. 진한 용액끼리 섞지 말 것"
       },
       {
-        groupA: ["과망가니즈산칼륨", "다이크로뮴산칼륨", "질산", "과산화수소", "차아염소산나트륨"],
-        groupB: ["에탄올", "메탄올", "아세톤", "헥세인", "에틸아세테이트", "톨루엔", "아이소프로판올", "다이에틸에테르", "테트라하이드로퓨란", "자일렌", "벤젠"],
+        groupA: ["과망가니즈산칼륨", "다이크로뮴산칼륨", "질산", "과산화수소", "차아염소산나트륨",
+          "과염소산", "질산칼륨", "질산나트륨", "질산암모늄", "과황산암모늄", "염소산칼륨", "아이오딘산칼륨", "크로뮴산칼륨"],
+        groupB: ["에탄올", "메탄올", "아세톤", "헥세인", "에틸아세테이트", "톨루엔", "아이소프로판올", "다이에틸에테르", "테트라하이드로퓨란", "자일렌", "벤젠",
+          "1-프로판올", "1-부탄올", "사이클로헥세인", "펜테인", "헵테인", "메틸에틸케톤", "다이메틸폼아마이드", "1,4-다이옥세인", "아세트알데하이드", "피리딘", "트라이에틸아민"],
         reason: "발열, 화재·폭발 위험"
       },
       {
@@ -3346,6 +3750,16 @@
         groupA: ["과망가니즈산칼륨"],
         groupB: ["황산"],
         reason: "진한 황산과 섞으면 폭발 위험"
+      },
+      {
+        groupA: ["수소화붕소나트륨"],
+        groupB: ["염산", "황산", "질산", "아세트산", "인산", "폼산"],
+        reason: "인화성 수소 기체 발생"
+      },
+      {
+        groupA: ["티오황산나트륨", "아황산나트륨"],
+        groupB: ["염산", "황산", "질산"],
+        reason: "독성 이산화황 기체 발생"
       }
     ];
 
@@ -3441,6 +3855,54 @@
       }).join("")}</ul>`;
     }
 
+    // 증류수 상세 화면 전용: 증류수 등급 안내 (1차·2차·3차)
+    const WATER_GRADES = [
+      {
+        level: 1,
+        title: "1차 증류수",
+        how: "수돗물을 한 번 증류하거나 역삼투(RO) 필터로 거른 물",
+        feature: "이온과 유기물이 조금 남아 있어요.",
+        use: "일반 세척, 핫배스·아스피레이터에 넣는 물"
+      },
+      {
+        level: 2,
+        title: "2차 증류수",
+        how: "1차 증류수를 다시 증류하거나 이온교환(탈이온)한 물",
+        feature: "대부분의 이온이 제거되어 일반 실험에 충분해요.",
+        use: "시약 용액 만들기, 실험기구 마지막 헹굼, 일반 실험"
+      },
+      {
+        level: 3,
+        title: "3차 증류수 (초순수)",
+        how: "이온교환, 미세 필터, 자외선 처리 등을 거쳐 불순물을 거의 없앤 물",
+        feature: "비저항 약 18.2 MΩ·cm로 이온이 거의 없어요.",
+        use: "HPLC, ICP처럼 아주 적은 양을 재는 분석, 세포·분자생물 실험"
+      }
+    ];
+
+    function renderWaterGradeBox() {
+      const cards = WATER_GRADES.map((g) => `
+        <div class="water-grade-card grade-${g.level}">
+          <div class="water-grade-title">${escapeHtml(g.title)}</div>
+          <dl>
+            <dt>만드는 법</dt><dd>${escapeHtml(g.how)}</dd>
+            <dt>특징</dt><dd>${escapeHtml(g.feature)}</dd>
+            <dt>용도</dt><dd>${escapeHtml(g.use)}</dd>
+          </dl>
+        </div>
+      `).join("");
+      return `
+        <div class="water-grade-box">
+          <div class="glance-label">💧 증류수 등급 알아보기</div>
+          <div class="water-grade-grid">${cards}</div>
+        </div>
+        <div class="water-grade-warn">
+            <p>실험실마다 부르는 이름이 다를 수 있어요. 국제 표준(ISO 3696)에서는 반대로 1급(Grade 1)이 가장 순수한 물이니, 시약 카탈로그나 논문을 볼 때 헷갈리지 않게 주의하세요.</p>
+            <p>초순수는 공기 중 이산화탄소를 흡수해 순도가 금방 떨어지므로, 받은 즉시 사용하고 오래 보관하지 마세요.</p>
+        </div>
+      `;
+    }
+
     function renderResult(payload) {
       const {
         cid,
@@ -3498,13 +3960,17 @@
 
       const structureHtml = cid
         ? `<div class="structure-box structure-section">
-            <img
-              src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${encodeURIComponent(cid)}/PNG?image_size=300x300"
-              alt="${escapeHtml(nameKo)} 분자 구조"
-              loading="lazy"
-              onerror="const box=this.closest('.structure-section'); if(box) box.style.display='none';"
-            />
+            <button type="button" class="structure-zoom" data-structure-zoom aria-label="분자 구조 크게 보기">
+              <img
+                src="https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${encodeURIComponent(cid)}/PNG?image_size=500x500"
+                alt="${escapeHtml(nameKo)} 분자 구조"
+                loading="lazy"
+                onload="fitStructureImage(this)"
+                onerror="const box=this.closest('.structure-section'); if(box) box.style.display='none';"
+              />
+            </button>
             <p class="structure-caption">분자 구조 (출처: PubChem)</p>
+            <p class="structure-zoom-hint">🔍 눌러서 크게 보기</p>
           </div>`
         : "";
 
@@ -3574,6 +4040,7 @@
             </div>
           </div>
           ${glanceHtml}
+          ${koreanName === "증류수" ? renderWaterGradeBox() : ""}
           <button type="button" class="detail-toggle" data-detail-toggle aria-expanded="false">자세히 보기 ▾</button>
           <div class="detail-more" hidden>
             <details class="result-fold" open>
@@ -3793,25 +4260,99 @@
       ).slice(0, 10);
     }
 
-    function hideSuggest() {
+    // ===== 영문 자동완성 (사전에 없는 물질: PubChem 자동완성) =====
+    const PUBCHEM_SUGGEST_DELAY = 300;
+    let suggestQuery = "";
+    let pubchemTerms = [];
+    let pubchemTimer = null;
+    let pubchemAbort = null;
+    let pubchemSeq = 0;
+
+    function isEnglishSuggestQuery(raw) {
+      const q = normalizeQuery(raw || "");
+      return q.length >= 3 && /^[\x20-\x7e]+$/.test(q) && /[a-z]/i.test(q);
+    }
+
+    function cancelPubchemSuggest() {
+      clearTimeout(pubchemTimer);
+      pubchemTimer = null;
+      if (pubchemAbort) pubchemAbort.abort();
+      pubchemAbort = null;
+      pubchemSeq++;
+      pubchemTerms = [];
+    }
+
+    function clearSuggestDom() {
       suggestList.classList.remove("show");
       suggestList.innerHTML = "";
       suggestIndex = -1;
     }
 
-    function renderSuggest(query) {
-      const items = getSuggestions(query);
-      if (!items.length) {
-        hideSuggest();
+    function hideSuggest() {
+      cancelPubchemSuggest();
+      clearSuggestDom();
+    }
+
+    // 입력을 멈추고 0.3초 뒤에 한 번만 PubChem에 물어봄
+    function schedulePubchemSuggest(query) {
+      cancelPubchemSuggest();
+      if (!isEnglishSuggestQuery(query)) return;
+      const q = normalizeQuery(query);
+      const seq = pubchemSeq;
+      pubchemTimer = setTimeout(async () => {
+        pubchemTimer = null;
+        const controller = new AbortController();
+        pubchemAbort = controller;
+        try {
+          const url = `https://pubchem.ncbi.nlm.nih.gov/rest/autocomplete/compound/${encodeURIComponent(q)}/json?limit=6`;
+          const response = await fetch(url, { signal: controller.signal });
+          if (!response.ok) return;
+          const data = await response.json();
+          if (seq !== pubchemSeq) return;
+          const terms = data?.dictionary_terms?.compound;
+          pubchemTerms = Array.isArray(terms) ? terms.filter((term) => typeof term === "string" && term.trim()).slice(0, 6) : [];
+          paintSuggest(false);
+        } catch (error) {
+          // 자동완성은 보조 기능이라 실패해도 조용히 넘어감
+        }
+      }, PUBCHEM_SUGGEST_DELAY);
+    }
+
+    function paintSuggest(resetIndex) {
+      // 처음 화면(목록)에서는 목록이 바로 걸러지므로 사전 자동완성은 상단 바(상세 화면)에서만 보여줌
+      const inDetail = document.body.classList.contains("searched");
+      const dictItems = inDetail ? getSuggestions(suggestQuery) : [];
+      const known = new Set(REAGENTS.map((item) => item.en.toLowerCase()));
+      const pubItems = pubchemTerms.filter((term) => !known.has(term.toLowerCase()));
+      if (!dictItems.length && !pubItems.length) {
+        clearSuggestDom();
         return;
       }
-      suggestList.innerHTML = items.map((item, idx) => `
-        <button type="button" class="suggest-item" data-index="${idx}" data-name="${escapeHtml(item.ko)}" role="option">
+      let idx = 0;
+      let html = dictItems.map((item) => `
+        <button type="button" class="suggest-item" data-index="${idx++}" data-name="${escapeHtml(item.ko)}" role="option">
           ${escapeHtml(item.ko)}<span class="en">${escapeHtml(item.en)} · ${escapeHtml(toSubscriptFormula(item.formula))}</span>
         </button>
       `).join("");
+      if (pubItems.length) {
+        html += `<div class="suggest-heading">PubChem에서 찾기</div>`;
+        html += pubItems.map((term) => `
+          <button type="button" class="suggest-item suggest-pubchem" data-index="${idx++}" data-name="${escapeHtml(term)}" role="option">
+            ${escapeHtml(term)}
+          </button>
+        `).join("");
+      }
+      const keep = resetIndex ? -1 : suggestIndex;
+      suggestList.innerHTML = html;
       suggestList.classList.add("show");
-      suggestIndex = -1;
+      const items = suggestList.querySelectorAll(".suggest-item");
+      suggestIndex = keep >= 0 && keep < items.length ? keep : -1;
+      if (suggestIndex >= 0) items[suggestIndex].classList.add("active");
+    }
+
+    function renderSuggest(query) {
+      suggestQuery = query;
+      paintSuggest(true);
     }
 
     // ===== 시약 목록 (사전 50종, PubChem 호출 없음) =====
@@ -3837,8 +4378,10 @@
         <button type="button" class="reagent-card${compact ? " compact" : ""}" data-reagent-name="${escapeHtml(item.ko)}">
           <div class="reagent-card-ko">${escapeHtml(item.ko)}</div>
           <div class="reagent-card-en">${escapeHtml(item.en)}</div>
-          <div class="reagent-card-formula">${escapeHtml(toSubscriptFormula(item.formula))}</div>
-          <span class="waste-badge ${DISPOSAL_BADGE_CLASS[item.disposal] || "waste-general"}">${escapeHtml(disposalLabel(item.disposal))}</span>
+          <div class="reagent-card-row">
+            <span class="reagent-card-formula">${escapeHtml(toSubscriptFormula(item.formula))}</span>
+            <span class="waste-badge ${DISPOSAL_BADGE_CLASS[item.disposal] || "waste-general"}">${escapeHtml(disposalLabel(item.disposal))}</span>
+          </div>
         </button>
       `;
     }
@@ -3914,8 +4457,11 @@
       `;
     }
 
-    function equipAccuracyBadge(item) {
+    function equipAccuracyBadge(item, short = false) {
       if (!item.accuracy) return "";
+      if (short) {
+        return `<span class="acc-badge ${ACCURACY_STYLE[item.accuracy.level]}"><span class="acc-pre">정확도 </span>${escapeHtml(item.accuracy.level)}</span>`;
+      }
       return `<span class="acc-badge ${ACCURACY_STYLE[item.accuracy.level]}">부피 정확도: ${escapeHtml(item.accuracy.level)}</span>`;
     }
 
@@ -3923,9 +4469,11 @@
       return `
         <button type="button" class="equip-tile${compact ? " compact" : ""}" data-equip="${escapeHtml(item.name)}">
           ${equipArtHtml(item)}
-          <div class="equip-tile-name">${escapeHtml(item.name)}</div>
-          ${item.en ? `<div class="equip-tile-en">${escapeHtml(item.en)}</div>` : ""}
-          ${compact ? "" : equipAccuracyBadge(item)}
+          <div class="equip-tile-text">
+            <div class="equip-tile-name">${escapeHtml(item.name)}</div>
+            ${item.en ? `<div class="equip-tile-en">${escapeHtml(item.en)}</div>` : ""}
+            ${compact ? "" : equipAccuracyBadge(item, true)}
+          </div>
         </button>
       `;
     }
@@ -4089,6 +4637,11 @@
     // 뒤로·앞으로 가기: 기구 상세와 시약 상세를 각각 열고 닫음
     window.addEventListener("popstate", (event) => {
       const state = event.state || {};
+
+      // 분자 구조 크게 보기 창: 뒤로 가기로 닫기 (다른 화면 상태는 건드리지 않음)
+      if (state.imgZoom) return;
+      if (imgModalOpen) hideImageModal();
+
       const equipName = state.equipDetail;
       const reagentName = state.reagentDetail;
 
@@ -4953,8 +5506,12 @@
         reagentFilter = searchInput.value;
         renderReagentList();
         hideSuggest();
+        // 영어 3글자 이상이면 사전에 없는 물질을 PubChem 자동완성으로 찾아 줌
+        suggestQuery = searchInput.value;
+        schedulePubchemSuggest(searchInput.value);
         return;
       }
+      schedulePubchemSuggest(searchInput.value);
       renderSuggest(searchInput.value);
     });
 
@@ -5006,7 +5563,150 @@
       });
     }
 
+    // ===== 분자 구조 크게 보기 (라이트박스) =====
+    let imgModalOpen = false;
+    let imgModalReturnFocus = null;
+    let imgModalToken = 0;
+    const imgModal = document.createElement("div");
+    imgModal.className = "img-modal";
+    imgModal.setAttribute("role", "dialog");
+    imgModal.setAttribute("aria-modal", "true");
+    imgModal.setAttribute("aria-label", "분자 구조 크게 보기");
+    imgModal.innerHTML = `
+      <button type="button" class="img-modal-close" aria-label="닫기">✕</button>
+      <img alt="" />
+      <p class="img-modal-caption">분자 구조 (출처: PubChem)</p>
+    `;
+    document.body.appendChild(imgModal);
+    const imgModalImg = imgModal.querySelector("img");
+    const imgModalClose = imgModal.querySelector(".img-modal-close");
+
+    // PubChem 분자 그림은 연한 회색 배경(#f5f5f5)에 작은 분자가 가운데 떠 있어서,
+    // 분자 영역만 잘라 내고 배경을 흰색으로 바꿔 상자를 최대한 채우게 한다.
+    // (불러오기에 실패하면 원본 그림을 그대로 보여줌)
+    function processStructureImage(url) {
+      return new Promise((resolve) => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => {
+          try {
+            const W = im.naturalWidth, H = im.naturalHeight;
+            const c = document.createElement("canvas");
+            c.width = W; c.height = H;
+            const ctx = c.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(im, 0, 0);
+            const d = ctx.getImageData(0, 0, W, H).data;
+            const br = d[0], bg = d[1], bb = d[2];
+            let minX = W, minY = H, maxX = -1, maxY = -1;
+            for (let y = 0; y < H; y++) {
+              for (let x = 0; x < W; x++) {
+                const i = (y * W + x) * 4;
+                if (Math.abs(d[i] - br) + Math.abs(d[i + 1] - bg) + Math.abs(d[i + 2] - bb) > 30) {
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                }
+              }
+            }
+            if (maxX < 0) { resolve(null); return; }
+            // 분자 크기의 1.5배(최소 W의 절반)를 정사각형으로 잘라, 작은 분자도 너무 흐려지지 않게 함
+            const side = Math.round(Math.min(W, Math.max(W * 0.5, Math.max(maxX - minX, maxY - minY) * 1.5)));
+            const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+            const x0 = Math.round(Math.min(Math.max(0, cx - side / 2), W - side));
+            const y0 = Math.round(Math.min(Math.max(0, cy - side / 2), H - side));
+            const out = document.createElement("canvas");
+            out.width = side; out.height = side;
+            const octx = out.getContext("2d");
+            const crop = ctx.getImageData(x0, y0, side, side);
+            const px = crop.data;
+            const sr = 255 / Math.max(br, 1), sg = 255 / Math.max(bg, 1), sb = 255 / Math.max(bb, 1);
+            for (let i = 0; i < px.length; i += 4) {
+              px[i] = Math.min(255, px[i] * sr);
+              px[i + 1] = Math.min(255, px[i + 1] * sg);
+              px[i + 2] = Math.min(255, px[i + 2] * sb);
+            }
+            octx.putImageData(crop, 0, 0);
+            resolve(out.toDataURL("image/png"));
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        im.onerror = () => resolve(null);
+        im.src = url;
+      });
+    }
+
+    function fitStructureImage(img) {
+      if (!img || img.dataset.fitted) return;
+      img.dataset.fitted = "1";
+      const original = img.currentSrc || img.src;
+      img.dataset.origSrc = original;
+      processStructureImage(original).then((url) => {
+        if (url && img.isConnected) img.src = url;
+      });
+    }
+
+    function openImageModal(img) {
+      const original = img.dataset.origSrc || img.currentSrc || img.src;
+      if (!original) return;
+      const alt = img.alt;
+      const token = ++imgModalToken;
+      imgModalImg.alt = alt || "분자 구조";
+      imgModalImg.src = img.currentSrc || img.src;
+      // 더 큰 원본(1000×1000)을 불러와 선명하게 바꿔 끼움 (실패하면 지금 그림을 그대로 둠)
+      processStructureImage(original.replace("image_size=500x500", "image_size=1000x1000")).then((url) => {
+        if (url && imgModalOpen && token === imgModalToken) imgModalImg.src = url;
+      });
+      imgModalReturnFocus = document.activeElement;
+      imgModal.classList.add("open");
+      document.body.classList.add("modal-open");
+      imgModalOpen = true;
+      history.pushState({ ...(history.state || {}), imgZoom: true }, "");
+      imgModalClose.focus({ preventScroll: true });
+    }
+
+    function hideImageModal() {
+      if (!imgModalOpen) return;
+      imgModalOpen = false;
+      imgModal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+      imgModalImg.removeAttribute("src");
+      if (imgModalReturnFocus && imgModalReturnFocus.focus) {
+        try { imgModalReturnFocus.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      }
+      imgModalReturnFocus = null;
+    }
+
+    function closeImageModal() {
+      if (!imgModalOpen) return;
+      const hadEntry = history.state && history.state.imgZoom;
+      hideImageModal();
+      if (hadEntry) history.back();
+    }
+
+    imgModalClose.addEventListener("click", (event) => {
+      event.stopPropagation();
+      closeImageModal();
+    });
+    imgModal.addEventListener("click", (event) => {
+      if (event.target !== imgModalImg) closeImageModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && imgModalOpen) {
+        event.preventDefault();
+        closeImageModal();
+      }
+    });
+
     resultArea.addEventListener("click", (event) => {
+      const zoomBtn = event.target.closest("[data-structure-zoom]");
+      if (zoomBtn) {
+        const img = zoomBtn.querySelector("img");
+        if (img) openImageModal(img);
+        return;
+      }
+
       const toggle = event.target.closest("[data-detail-toggle]");
       if (toggle) {
         const article = toggle.closest("article");
