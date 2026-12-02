@@ -333,6 +333,15 @@
       background: var(--mint-soft);
     }
 
+    /* 화학식 아래 첨자: 줄 간격이 벌어지지 않게 line-height 0 + 상대 위치로 내림 */
+    sub {
+      font-size: 0.75em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: 0.25em;
+    }
+
     .suggest-heading {
       padding: 8px 14px 4px;
       font-size: 0.74rem;
@@ -3278,10 +3287,12 @@
       return raw.trim().replace(/\s+/g, " ");
     }
 
-    function toSubscriptFormula(formula) {
+    // 화학식을 안전하게(escapeHtml) 바꾼 뒤 숫자만 <sub>로 감싼 HTML을 돌려줌 (예: C<sub>10</sub>H<sub>16</sub>)
+    function formulaToHtml(formula) {
       if (!formula) return "";
-      const map = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
-      return String(formula).replace(/\d/g, (d) => map[d] || d);
+      return escapeHtml(formula).replace(/&#\d+;|(\d+)/g, (match, digits) =>
+        digits ? `<sub>${digits}</sub>` : match
+      );
     }
 
     function switchTab(tabName) {
@@ -3657,40 +3668,54 @@
       return bag;
     }
 
-    function pickPhysicalValue(values) {
-      const cleaned = values
-        .map((value) => String(value).replace(/\s+/g, " ").trim())
-        .filter(Boolean)
-        .filter((value) => !/^https?:\/\//i.test(value));
-
-      if (!cleaned.length) return null;
-      const withCelsius = cleaned.find((value) => /°\s*C|℃/i.test(value));
-      return withCelsius || cleaned[0];
-    }
-
-    function formatPhysicalValue(raw, options = {}) {
-      if (!raw || raw === "정보 없음") return "정보 없음";
-
-      let text = String(raw).replace(/\s+/g, " ").trim();
-
-      text = text.replace(/(?:@|\bat)\s*760(?:\.0+)?\s*mm\s*Hg\b/gi, "(1기압)");
-      text = text.replace(/(?:@|\bat)\s*(\d+(?:\.\d+)?)\s*°\s*C\b/gi, "($1 °C에서)");
-      text = text.replace(/\bg\/cu\s*cm\b/gi, "g/cm³");
-      text = text.replace(/\s+/g, " ").replace(/\s+([),.;:])/g, "$1").trim();
-
-      if (options.isDensity && /^\d+(?:\.\d+)?$/.test(text)) {
-        text = `비중 ${text}`;
+    function cleanPhys(values, kind) {
+      const vals = (values || []).map(v => String(v).replace(/\s+/g, " ").trim()).filter(v => v && !/^https?:/i.test(v));
+      const num = "(-?\\d+(?:\\.\\d+)?)";
+      const fmt = n => { const x = Math.round(n * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+      if (kind === "temp" || kind === "flash") {
+        let best = null;
+        for (const s of vals) {
+          const low = s.toLowerCase();
+          if (/mm ?hg|kpa|torr/.test(low) && !/760 ?mm ?hg|101\.3 ?kpa/.test(low)) continue;
+          let m = s.match(new RegExp(num + "\\s*°\\s*C")); let v = null;
+          if (m) v = parseFloat(m[1]);
+          else { m = s.match(new RegExp(num + "\\s*°\\s*F")); if (m) v = (parseFloat(m[1]) - 32) * 5 / 9; }
+          if (v === null) { if (kind === "flash" && /non[- ]?flammable|not flammable|^none/i.test(s)) best = best || "불연성"; continue; }
+          let out = fmt(v) + " °C";
+          if (/>|greater than|above|over/.test(low)) out += " 이상";
+          else if (/<|less than|below/.test(low)) out += " 미만";
+          if (kind !== "flash" && /decomp/.test(low)) out += " (분해)";
+          if (kind === "flash") { if (/closed|c\.c\./.test(low)) out += " (밀폐식)"; else if (/open|o\.c\./.test(low)) out += " (개방식)"; }
+          return out;
+        }
+        if (best) return best;
+        if (kind !== "flash" && vals.some(s => /decomp/i.test(s))) return "분해됨";
+        if (kind !== "flash" && vals.some(s => /sublim/i.test(s))) return "승화함";
+        return "정보 없음";
       }
-
-      return text || "정보 없음";
+      if (kind === "density") {
+        for (const s of vals) {
+          const low = s.toLowerCase();
+          if (/air|vapou?r|gas|concn|saturated|bulk|g\/l\b/.test(low)) continue;
+          const m = s.match(new RegExp("(?:^|density[^0-9]{0,20}|sp\\.? ?gr[^0-9]{0,10}|specific gravity[^0-9]{0,10})" + num));
+          if (!m) continue;
+          const v = parseFloat(m[1]); if (!(v > 0.3 && v < 25)) continue;
+          const hasUnit = /g\/(cm|cu ?cm|ml)/.test(low);
+          const t = s.match(new RegExp(num + "\\s*°\\s*C"));
+          const cond = t && parseFloat(t[1]) !== v ? ` (${fmt(parseFloat(t[1]))} °C)` : "";
+          return hasUnit ? `${v} g/cm³${cond}` : `비중 ${v}${cond}`;
+        }
+        return "정보 없음";
+      }
+      return "정보 없음";
     }
 
-    async function getPhysicalProperty(cid, heading, options = {}) {
+    // kind: 끓는점·녹는점 "temp", 밀도 "density", 인화점 "flash"
+    async function getPhysicalProperty(cid, heading, kind) {
       const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/${cid}/JSON?heading=${encodeURIComponent(heading)}`;
       try {
         const data = await fetchJson(url);
-        const raw = pickPhysicalValue(collectPhysicalInfoValues(data?.Record || data));
-        return formatPhysicalValue(raw, options);
+        return cleanPhys(collectPhysicalInfoValues(data?.Record || data), kind);
       } catch (error) {
         return "정보 없음";
       }
@@ -3698,10 +3723,10 @@
 
     async function getPhysicalProperties(cid) {
       const [boilingPoint, meltingPoint, density, flashPoint] = await Promise.all([
-        getPhysicalProperty(cid, "Boiling Point"),
-        getPhysicalProperty(cid, "Melting Point"),
-        getPhysicalProperty(cid, "Density", { isDensity: true }),
-        getPhysicalProperty(cid, "Flash Point")
+        getPhysicalProperty(cid, "Boiling Point", "temp"),
+        getPhysicalProperty(cid, "Melting Point", "temp"),
+        getPhysicalProperty(cid, "Density", "density"),
+        getPhysicalProperty(cid, "Flash Point", "flash")
       ]);
       return { boilingPoint, meltingPoint, density, flashPoint };
     }
@@ -3925,7 +3950,7 @@
       const nameKo = koreanName || "한글 이름 미등록";
       const nameNote = (koreanName && REAGENT_NAME_NOTES[koreanName]) || "";
       const formulaHtml = formula
-        ? `<span class="formula-value">${escapeHtml(toSubscriptFormula(formula))}</span>`
+        ? `<span class="formula-value">${formulaToHtml(formula)}</span>`
         : "정보 없음";
 
       const incompatGroups = getIncompatibilityGroups(koreanName);
@@ -4331,7 +4356,7 @@
       let idx = 0;
       let html = dictItems.map((item) => `
         <button type="button" class="suggest-item" data-index="${idx++}" data-name="${escapeHtml(item.ko)}" role="option">
-          ${escapeHtml(item.ko)}<span class="en">${escapeHtml(item.en)} · ${escapeHtml(toSubscriptFormula(item.formula))}</span>
+          ${escapeHtml(item.ko)}<span class="en">${escapeHtml(item.en)} · ${formulaToHtml(item.formula)}</span>
         </button>
       `).join("");
       if (pubItems.length) {
@@ -4379,7 +4404,7 @@
           <div class="reagent-card-ko">${escapeHtml(item.ko)}</div>
           <div class="reagent-card-en">${escapeHtml(item.en)}</div>
           <div class="reagent-card-row">
-            <span class="reagent-card-formula">${escapeHtml(toSubscriptFormula(item.formula))}</span>
+            <span class="reagent-card-formula">${formulaToHtml(item.formula)}</span>
             <span class="waste-badge ${DISPOSAL_BADGE_CLASS[item.disposal] || "waste-general"}">${escapeHtml(disposalLabel(item.disposal))}</span>
           </div>
         </button>
