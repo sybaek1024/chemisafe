@@ -4669,8 +4669,17 @@
           const leaving = Object.assign({}, history.state || {}, { screen: captureScreenSnapshot() });
           delete leaving.home; // 홈 기록에서 다른 화면으로 옮겨 간 경우, 이 칸은 더 이상 홈이 아님
           // 눈에 보이는 화면이 이 칸의 상세 화면이 아니면(예: 상세를 연 뒤 다른 탭으로 옮김) 상세 정보는 빼고 탭 상태로 복원
-          if (!(reagentView === "detail" && isReagentTabActive())) delete leaving.reagentDetail;
+          if (!(reagentView === "detail" && isReagentTabActive())) {
+            delete leaving.reagentDetail;
+            delete leaving.elementDepth;
+          }
           if (!(equipDetailName && isEquipTabActive())) delete leaving.equipDetail;
+          if (document.querySelector(".tab-btn.active")?.dataset.tab !== "element") {
+            delete leaving.elementTab;
+            delete leaving.elementZ;
+            delete leaving.scrollY;
+            delete leaving.searched;
+          }
           history.replaceState(leaving, "");
           reloadEntry = false;
           history.pushState({ home: true }, "", baseUrl());
@@ -4718,6 +4727,17 @@
       syncTopbarForTab(tabName);
       if (tabName !== "equipment") closeEquipDetail({ restoreScroll: false });
       if (tabName === "element") ensureElementTab();
+      // 원소 탭을 떠나면 이 기록 칸의 "원소 탭" 표시는 지움 (다른 탭에서 만든 기록에서 돌아올 때 원소 탭으로 잘못 가지 않게)
+      if (tabName !== "element" && history.state && history.state.elementTab) {
+        const rest = Object.assign({}, history.state);
+        delete rest.elementTab;
+        delete rest.elementZ;
+        delete rest.scrollY;
+        delete rest.searched;
+        try {
+          history.replaceState(rest, "");
+        } catch (error) { /* 무시 */ }
+      }
       syncHash();
     }
 
@@ -5614,10 +5634,17 @@
 
       if (options.history !== "none") {
         try {
+          const cur = history.state || {};
+          // elementDepth: 원소 탭에서 들어온 뒤 쌓인 시약 상세 기록 수 ("←"가 원소 탭까지 한 번에 돌아가도록)
+          const curDepth = cur.elementDepth || 0;
+          const chainPush = !!options.pushDetail && curDepth > 0; // 원소 탭에서 시작한 흐름에서 다른 시약으로 이동: 기록을 쌓음
+          const replace = options.history === "replace" || (!!cur.reagentDetail && !chainPush && !options.fromElement);
+          const depth = options.fromElement ? 1 : (chainPush ? curDepth + 1 : (replace ? curDepth : 0));
           const state = { reagentDetail: query };
+          if (depth) state.elementDepth = depth;
           const url = reagentHashUrl(reagentHashName);
           // options.history === "replace": 새로고침·주소로 처음 열릴 때 (기록 칸을 새로 만들지 않음)
-          if (options.history === "replace" || (history.state && history.state.reagentDetail)) history.replaceState(state, "", url);
+          if (replace) history.replaceState(state, "", url);
           else {
             reloadEntry = false;
             history.pushState(state, "", url);
@@ -5662,6 +5689,12 @@
     // "← 목록으로": 기록을 한 칸 되돌리면(popstate) 목록이 다시 보임
     function closeReagentDetail() {
       if (reagentView !== "detail") return;
+      // 원소 탭에서 들어온 시약 상세: 쌓인 기록만큼 되돌아가 원소 탭으로
+      const elementDepth = history.state && history.state.elementDepth;
+      if (elementDepth) {
+        history.go(-elementDepth);
+        return;
+      }
       if (reloadEntry) {
         // 새로고침으로 열린 화면: 앞 기록이 없으니 이 기록 칸을 목록(기본 주소)으로 바꿈
         reloadEntry = false;
@@ -6331,6 +6364,32 @@
       else hideEquipDetail();
     }
 
+    // 원소 탭 화면 열기 (기록의 state: { elementTab, elementZ, scrollY, searched }): 시약 목록·큰 로고가 보이지 않도록 한 번에 바꿈
+    function showElementFromState(state) {
+      const z = Number(state.elementZ) || null;
+      const y = Number(state.scrollY) || 0;
+      document.body.classList.add("instant");
+      if (equipDetailName) {
+        equipRestoreScroll = false;
+        hideEquipDetail();
+      }
+      if (reagentView === "detail") hideReagentDetail({ restoreScroll: false });
+      // 시약 상세를 닫으면 상단 바가 풀리므로, 원소 탭을 떠날 때 상단 바 상태였다면 다시 맞춤
+      if (state.searched) {
+        document.body.classList.add("searched");
+        if (searchForm.parentElement !== topbarSlot) topbarSlot.appendChild(searchForm);
+      }
+      if (z) selectedElementZ = z; // 데이터를 불러오는 동안에도 주소가 #element=번호로 유지되게
+      switchTab("element");
+      const scrollBack = () => window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      scrollBack();
+      ensureElementTab().then((ok) => {
+        if (ok && z) selectElement(z);
+        scrollBack();
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("instant")));
+    }
+
     // 뒤로·앞으로 가기: 기구 상세와 시약 상세를 각각 열고 닫음
     window.addEventListener("popstate", (event) => {
       const state = event.state || {};
@@ -6342,6 +6401,18 @@
       // 홈 기록으로 이동: 열려 있는 상세 화면이 없고 홈 상태가 아니면 홈 화면으로 (상세 화면에서 돌아온 경우는 아래에서 목록으로 닫음)
       if (state.home && !equipDetailName && reagentView !== "detail") {
         if (!isAtHome()) goHome({ history: "none" });
+        return;
+      }
+
+      // 주소창에서 해시만 바꾼 경우에도 popstate가 먼저 오는데, state가 없고 해시가 다른 화면을 가리키면 해시대로 열기
+      if (!event.state && /^#(reagent|equip|element|tab)=/.test(location.hash) && !sameHash(location.hash, currentScreenHash())) {
+        applyHashScreen();
+        return;
+      }
+
+      // 원소 탭 기록으로 이동 (시약 상세에서 뒤로 온 경우 등): 시약 상세를 닫고 보던 원소·스크롤 위치로
+      if (state.elementTab && !state.screen) {
+        showElementFromState(state);
         return;
       }
 
@@ -6359,6 +6430,9 @@
         if (reagentView !== "detail" || reagentDetailName !== reagentName) {
           if (!isReagentTabActive()) switchTab("reagent");
           searchChemical(reagentName, { history: "none" });
+        } else if (!isReagentTabActive()) {
+          // 시약 상세 안의 원소 버튼으로 원소 탭에 갔다가 뒤로 온 경우: 보던 시약 상세를 그대로 다시 보여 줌
+          switchTab("reagent");
         }
       } else if (reagentView === "detail" && !equipName) {
         hideReagentDetail();
@@ -7096,16 +7170,36 @@
       const z = ELEMENT_SYMBOLS.indexOf(symbol) + 1;
       if (!z) return;
       elemSearchInput.value = "";
+      selectedElementZ = z; // 불러오는 동안에도 주소가 #element=번호로 유지되게
+      // 시약 상세에서 원소 탭으로: 기록을 하나 남겨, 뒤로 가기를 누르면 보던 시약 상세로 돌아오게
+      if (!isElementTabActive()) {
+        try {
+          reloadEntry = false;
+          history.pushState({ elementTab: true, elementZ: z, searched: document.body.classList.contains("searched") }, "", `#element=${z}`);
+        } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
+      }
       switchTab("element");
       const ok = await ensureElementTab();
       if (!ok) return;
       selectElement(z, { scroll: true });
     }
 
-    // 원소 탭 등 다른 곳에서 시약으로 이동: 시약 상세 화면으로 열기
+    function isElementTabActive() {
+      return document.getElementById("tab-element")?.classList.contains("active");
+    }
+
+    // 원소 탭에서 시약으로 이동: 지금 칸에 "원소 탭"이라고 남긴 뒤 시약 상세 화면을 새 칸으로 열기 (뒤로 가기 시 원소 탭으로 돌아옴)
     function openReagentFromElement(name) {
+      const z = selectedElementZ;
+      try {
+        history.replaceState(
+          { elementTab: true, elementZ: z, scrollY: window.scrollY, searched: document.body.classList.contains("searched") },
+          "",
+          z ? `#element=${z}` : "#tab=element"
+        );
+      } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
       searchInput.value = name;
-      searchChemical(name, { fromOtherTab: true });
+      searchChemical(name, { fromOtherTab: true, fromElement: true });
     }
 
     elemSearchInput.addEventListener("input", () => {
@@ -7243,7 +7337,7 @@
         return;
       }
       const card = event.target.closest("#reagentRelated [data-reagent-name]");
-      if (card) searchChemical(card.dataset.reagentName);
+      if (card) searchChemical(card.dataset.reagentName, { pushDetail: true });
     });
 
     searchInput.addEventListener("input", () => {
@@ -7653,6 +7747,47 @@
         requestAnimationFrame(() => document.body.classList.remove("instant"));
       });
     })();
+
+    // 사이트가 열린 채로 주소의 해시만 바뀌면(주소창 직접 수정 등) 그 화면으로 이동
+    // - 사이트가 replaceState/pushState로 바꾼 주소는 이벤트가 오지 않고,
+    // - 뒤로·앞으로 가기로 바뀐 주소는 popstate가 이미 화면을 맞춰 두었으므로(현재 화면의 해시와 같으면) 다시 열지 않음
+    function sameHash(a, b) {
+      const decode = (hash) => {
+        try {
+          return decodeURIComponent(hash);
+        } catch (error) {
+          return hash;
+        }
+      };
+      return decode(a) === decode(b);
+    }
+
+    // 주소의 해시에 맞는 화면으로 바꿈 (hashchange와, 주소만 바뀐 null 상태 기록으로의 popstate에서 함께 사용)
+    function applyHashScreen() {
+      document.body.classList.add("instant");
+      try {
+        if (!location.hash) {
+          resetToHome();
+        } else {
+          const kind = (/^#(\w+)=/.exec(location.hash) || [])[1];
+          if (equipDetailName && kind !== "equip") {
+            equipRestoreScroll = false;
+            hideEquipDetail();
+          }
+          if (reagentView === "detail" && kind !== "reagent") hideReagentDetail({ restoreScroll: false });
+          openScreenFromHash();
+        }
+        syncHash();
+      } catch (error) {
+        console.error(error);
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("instant")));
+    }
+
+    window.addEventListener("hashchange", () => {
+      if (sameHash(location.hash, currentScreenHash())) return;
+      applyHashScreen();
+    });
   </script>
 </body>
 </html>
