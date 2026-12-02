@@ -1288,6 +1288,10 @@
     body.instant .topbar,
     body.instant .tab-btn { transition: none; }
 
+    /* 주소(해시)로 화면을 여는 동안 처음 화면이 잠깐 보이지 않도록 가림 (스크립트가 끝나면 풀림) */
+    html.booting .container,
+    html.booting .topbar { visibility: hidden !important; }
+
     @media (max-width: 640px) {
       .reagent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .search-panel { padding: 16px; }
@@ -2077,7 +2081,228 @@
       }
       .pictogram-item img { width: 56px; height: 56px; }
     }
+
+    /* ===== 실험기구 탭: 분석 기기 ===== */
+    .cat-badge {
+      display: inline-block;
+      margin: 2px 0 0;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #e3f1fa;
+      color: #2f6f93;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .equip-tile.long-name .equip-tile-name { -webkit-line-clamp: 3; }
+
+    /* 긴 문장이 있는 줄: 이모지 옆에 글이 이어서 줄바꿈되도록 */
+    .glance-row.glance-text { flex-wrap: nowrap; align-items: flex-start; }
+    .glance-row.glance-text > span { min-width: 0; line-height: 1.55; }
+
+    .analysis-text {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .principle-box {
+      margin-top: 12px;
+      padding: 10px 8px;
+      background: #f7fbfd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .principle-svg {
+      display: block;
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .equip-footnote {
+      margin: 14px 4px 6px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #8a96a0;
+      text-align: center;
+    }
+
+    /* 더 보기 버튼 (휴대폰 목록) */
+    .reagent-more {
+      grid-column: 1 / -1;
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid #b7e4dc;
+      border-radius: 12px;
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* PC에서는 숨기는 휴대폰 전용 요소 */
+    .round-back,
+    .row-badge,
+    .hint-short,
+    .tab-short { display: none; }
+
+    /* ===== 휴대폰(640px 이하) 배치 다듬기 ===== */
+    @media (max-width: 640px) {
+      /* 탭: 화면 폭을 꽉 채우는 3칸 세그먼트 바 */
+      .tab-bar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+        margin: 12px 0 12px;
+        padding: 4px;
+        background: #e8f4f2;
+        border-radius: 14px;
+      }
+      .tab-btn {
+        min-width: 0;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 11px;
+        padding: 9px 2px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .tab-btn.active {
+        background: linear-gradient(135deg, var(--mint), var(--sky));
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(61, 184, 168, 0.3);
+      }
+      body.searched .container { padding-top: 6px; }
+      body.searched .tab-bar { margin: 0 0 12px; }
+      body.searched .tab-btn { padding: 7px 2px; font-size: 13.5px; }
+      .tab-long { display: none; }
+      .tab-short { display: inline; }
+
+      /* "← 목록으로": 카드 제목 왼쪽의 동그란 버튼 */
+      #equipDetail > .desktop-back,
+      #reagentDetailView:has(.round-back) > .desktop-back { display: none; }
+      .round-back,
+      #reagentDetailView .round-back {
+        display: inline-grid;
+        place-items: center;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #c9e3f2;
+        border-radius: 50%;
+        background: #fff;
+        color: #2f6f93;
+        font-size: 18px;
+        line-height: 1;
+      }
+      #reagentDetailView .card-head {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 12px;
+        align-items: center;
+      }
+      #reagentDetailView .card-head .head-title { min-width: 0; }
+      #reagentDetailView .card-head .name-note { grid-column: 1 / -1; }
+      .equip-detail-card .card-head { position: relative; }
+      .equip-detail-card .card-head .round-back {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        z-index: 1;
+      }
+
+      /* 시약 목록: 한 줄에 하나씩 (왼쪽 이름·화학식, 오른쪽 폐액 분류 배지) */
+      .search-hint .hint-long { display: none; }
+      .search-hint .hint-short { display: inline; }
+      #reagentCatBar { margin: 14px 0; padding: 4px 0 6px; }
+      .reagent-grid,
+      .reagent-related .reagent-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .reagent-related .reagent-grid {
+        padding: 0 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+      }
+      .reagent-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "ko badge" "formula badge";
+        column-gap: 10px;
+        row-gap: 2px;
+        align-items: center;
+        min-height: 56px;
+        padding: 8px 2px;
+        border: none;
+        border-bottom: 1px solid #e7f0f3;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .reagent-card:last-child { border-bottom: none; }
+      .reagent-card:hover { transform: none; box-shadow: none; background: var(--mint-soft); }
+      .reagent-card .reagent-card-ko,
+      .reagent-card.compact .reagent-card-ko { grid-area: ko; font-size: 16px; align-self: end; }
+      .reagent-card .reagent-card-en { display: none; }
+      .reagent-card .reagent-card-row { display: contents; }
+      .reagent-card .reagent-card-formula {
+        grid-area: formula;
+        align-self: start;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #7d8791;
+      }
+      .reagent-card.compact { padding: 8px 2px; }
+      .reagent-card.compact .name-formula { display: block; font-size: 0.8rem; }
+      .reagent-card .waste-badge { grid-area: badge; align-self: center; justify-self: end; margin: 0; }
+      .reagent-grid > .reagent-group-notice,
+      .reagent-grid > .reagent-empty { border-bottom: none; }
+
+      /* 원소 탭: 이 원소가 들어 있는 등록 시약도 같은 1열 모양 */
+      .el-reagents .quick-btns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .el-reagents .quick-btns button {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 10px;
+        width: 100%;
+        min-height: 56px;
+        padding: 8px 2px;
+        border: none;
+        border-bottom: 1px solid #e7f0f3;
+        border-radius: 0;
+        background: transparent;
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .el-reagents .quick-btns button:last-child { border-bottom: none; }
+      .el-reagents .quick-btns .name-formula { display: block; font-size: 0.8rem; }
+      .row-badge { display: inline-block; justify-self: end; }
+    }
   </style>
+  <script>
+    // 주소에 화면 정보(해시)가 있으면, 화면을 다 열 때까지 처음 화면이 깜빡이지 않게 가림 (안전장치로 4초 뒤 자동 해제)
+    (function () {
+      if (/^#(reagent|equip|element|tab)=/.test(location.hash)) {
+        document.documentElement.classList.add("booting");
+        setTimeout(function () { document.documentElement.classList.remove("booting"); }, 4000);
+      }
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -2099,7 +2324,7 @@
 
     <div class="tab-bar" role="tablist" aria-label="주요 기능">
       <button class="tab-btn active" type="button" data-tab="reagent" role="tab" aria-selected="true">시약 검색</button>
-      <button class="tab-btn" type="button" data-tab="equipment" role="tab" aria-selected="false">실험기구 사용법</button>
+      <button class="tab-btn" type="button" data-tab="equipment" role="tab" aria-selected="false" aria-label="실험기구 사용법"><span class="tab-long">실험기구 사용법</span><span class="tab-short">실험기구</span></button>
       <button class="tab-btn" type="button" data-tab="element" role="tab" aria-selected="false">원소</button>
     </div>
 
@@ -2121,14 +2346,14 @@
             </div>
             <button id="searchBtn" class="primary-btn" type="submit">검색</button>
           </form>
-          <p class="search-hint">사전에 없는 물질도 영어 이름으로 검색할 수 있어요 (예: caffeine, menthol)</p>
+          <p class="search-hint"><span class="hint-long">사전에 없는 물질도 영어 이름으로 검색할 수 있어요 (예: caffeine, menthol)</span><span class="hint-short">영어 이름·화학식으로도 검색할 수 있어요</span></p>
           <div id="reagentCatBar" class="equip-cat-bar" aria-label="폐액 분류"></div>
           <div id="reagentGrid" class="reagent-grid"></div>
         </div>
       </div>
 
       <div id="reagentDetailView" hidden>
-        <button type="button" class="equip-back" data-reagent-back>← 목록으로</button>
+        <button type="button" class="equip-back desktop-back" data-reagent-back>← 목록으로</button>
         <main id="resultArea" aria-live="polite"></main>
         <section id="reagentRelated" class="reagent-related"></section>
       </div>
@@ -2951,6 +3176,17 @@
         id: "safety",
         label: "🛡️ 안전 작업대",
         names: ["흄후드", "클린벤치"]
+      },
+      {
+        id: "analysis",
+        label: "📊 분석 기기",
+        ordered: true,
+        names: [
+          "전자저울", "pH 미터", "전도도계", "자외선-가시광선 분광광도계", "적외선 분광기 (FT-IR)",
+          "형광 분광기", "원자흡수분광기 (AAS)", "유도결합플라스마 분광기 (ICP-OES/MS)",
+          "기체 크로마토그래피 (GC)", "고성능 액체 크로마토그래피 (HPLC)", "핵자기공명 분광기 (NMR)",
+          "X선 회절 분석기 (XRD)", "주사전자현미경 (SEM)", "열중량 분석기 (TGA)", "시차주사열량계 (DSC)"
+        ]
       }
     ];
 
@@ -3460,6 +3696,396 @@
       }
     ];
 
+    // ===== 분석 기기 (실험기구 탭의 "분석 기기" 분류) =====
+    // 기존 3종(전자저울, pH 미터, 자외선-가시광선 분광광도계)은 그대로 두고 설명 칸만 덧붙이고, 나머지 12종을 새로 추가함
+    const ANALYSIS_NEW_ITEMS = [
+      {
+        name: "전도도계",
+        icon: "🔌",
+        en: "conductivity meter",
+        hint: "용액에 이온이 얼마나 녹아 있는지 전기가 통하는 정도로 재는 기기",
+        steps: [
+          "전극을 증류수로 헹구고 물기를 가볍게 찍어 냅니다.",
+          "표준용액(예: 0.01 M KCl)으로 보정합니다.",
+          "시료에 전극을 담그고 전극 안의 공기 방울을 털어 냅니다.",
+          "값이 안정되면 전도도와 온도를 함께 기록합니다.",
+          "측정이 끝나면 전극을 증류수로 헹구고 정해진 방법으로 보관합니다."
+        ],
+        cautions: [
+          "전극 안쪽에 공기 방울이 남으면 값이 틀어져요. 담근 뒤 살짝 흔들어 방울을 빼 주세요.",
+          "온도에 따라 전도도가 달라져요. 값과 함께 시료 온도를 꼭 기록하세요.",
+          "전극 표면을 문지르거나 긁지 마세요."
+        ]
+      },
+      {
+        name: "적외선 분광기 (FT-IR)",
+        icon: "📈",
+        en: "FT-IR spectrometer",
+        hint: "적외선이 흡수되는 위치로 분자 속 작용기를 알아내는 기기",
+        steps: [
+          "ATR 결정을 아세톤이나 에탄올을 묻힌 부드러운 티슈로 닦고 완전히 말립니다.",
+          "시료 없이 배경(백그라운드) 스펙트럼을 먼저 측정합니다.",
+          "시료를 결정 위에 올리고 압착 장치로 고르게 눌러 줍니다.",
+          "측정 범위와 스캔 횟수를 확인하고 측정합니다.",
+          "스펙트럼을 저장한 뒤 시료를 닦아 내고 결정을 다시 청소합니다."
+        ],
+        cautions: [
+          "ATR 결정(다이아몬드, ZnSe 등)은 긁히기 쉬워요. 금속 도구로 긁거나 너무 세게 누르지 마세요.",
+          "KBr 펠릿은 습기를 잘 빨아들여요. 건조한 상태로 다루세요.",
+          "유기용매가 든 시료는 기기 안에 흘리지 않게 조심하세요."
+        ]
+      },
+      {
+        name: "형광 분광기",
+        icon: "✨",
+        en: "fluorescence spectrometer",
+        hint: "빛을 쬔 물질이 내는 형광의 세기를 재는 기기",
+        steps: [
+          "기기를 켜고 램프가 안정될 때까지 예열합니다.",
+          "용매만 담은 큐벳으로 바탕(블랭크)을 측정합니다.",
+          "큐벳의 투명한 네 면을 닦고 시료를 3/4쯤 채워 홀더에 넣습니다.",
+          "여기 파장, 측정 파장 범위, 슬릿 폭을 설정합니다.",
+          "측정해서 형광 세기를 기록합니다.",
+          "측정이 끝나면 큐벳을 용매로 여러 번 헹굽니다."
+        ],
+        cautions: [
+          "큐벳은 네 면이 모두 투명해서 지문이 잘 묻어요. 윗부분만 잡으세요.",
+          "램프에서 자외선이 나와요. 시료실 뚜껑을 연 채 램프를 바라보지 마세요.",
+          "신호가 너무 크면 검출기가 포화돼요. 시료를 더 묽게 해서 다시 재세요."
+        ]
+      },
+      {
+        name: "원자흡수분광기 (AAS)",
+        icon: "🔥",
+        en: "atomic absorption spectrometer",
+        hint: "불꽃 속 금속 원자가 빛을 흡수하는 정도로 금속 농도를 재는 기기",
+        steps: [
+          "재려는 원소의 램프를 끼우고 전류와 파장을 맞춘 뒤 예열합니다.",
+          "배기 장치를 켜고 가스를 열어 불꽃을 점화합니다.",
+          "증류수(블랭크)를 빨아들여 영점을 맞춥니다.",
+          "표준용액을 묽은 것부터 차례로 측정해 검량선을 만듭니다.",
+          "시료를 측정하고, 중간중간 블랭크로 값이 흔들리지 않는지 확인합니다.",
+          "증류수를 흡입해 씻어 낸 뒤 안내에 따라 불꽃을 끄고 가스를 잠급니다."
+        ],
+        cautions: [
+          "아세틸렌은 불이 잘 붙는 가스예요. 배기를 켠 상태에서만 불꽃을 쓰고, 가스 누출이 없는지 확인하세요.",
+          "불꽃이 켜져 있는 동안에는 자리를 비우지 마세요. 끄는 순서는 기기마다 정해져 있으니 안내서를 따르세요.",
+          "램프의 빛과 불꽃의 열을 직접 들여다보거나 만지지 마세요."
+        ]
+      },
+      {
+        name: "유도결합플라스마 분광기 (ICP-OES/MS)",
+        icon: "⚡",
+        en: "inductively coupled plasma spectrometer",
+        hint: "아주 뜨거운 플라스마로 여러 금속 원소를 한꺼번에 재는 기기",
+        steps: [
+          "아르곤 가스 압력, 냉각수, 배기 장치를 확인하고 기기를 켭니다.",
+          "플라스마를 점화하고 안정될 때까지 예열합니다.",
+          "블랭크와 표준용액으로 검량선을 측정합니다.",
+          "시료를 측정하고, 중간중간 확인용 표준용액을 다시 측정합니다.",
+          "측정이 끝나면 묽은 산과 증류수로 시료 도입부를 씻어 냅니다.",
+          "플라스마를 끄고 가스를 잠급니다."
+        ],
+        cautions: [
+          "플라스마는 매우 뜨겁고 강한 자외선이 나와요. 켜져 있는 동안 열린 곳으로 들여다보지 마세요.",
+          "아르곤 가스통은 쓰러지지 않게 고정하고, 환기가 잘 되는 곳에서 쓰세요.",
+          "진한 산이나 유기용매 시료는 기기를 손상시킬 수 있어요. 담당자 안내를 따르세요."
+        ]
+      },
+      {
+        name: "기체 크로마토그래피 (GC)",
+        icon: "💨",
+        en: "gas chromatography",
+        hint: "시료를 기체로 만들어 긴 관에서 성분별로 갈라 내는 기기",
+        steps: [
+          "운반 기체와 검출기 가스의 압력을 확인합니다.",
+          "주입구, 컬럼 오븐, 검출기의 온도와 온도 프로그램을 설정합니다.",
+          "온도가 안정되고 기준선이 고르게 나올 때까지 기다립니다.",
+          "시료 바이알을 자동 주입기에 올리거나, 주사기로 정해진 양(예: 1 μL)을 주입합니다.",
+          "크로마토그램에서 봉우리의 시간과 면적을 확인하고 기록합니다.",
+          "측정이 끝나면 오븐을 식히고 안내에 따라 마무리합니다."
+        ],
+        cautions: [
+          "가스통은 쓰러지지 않게 고정하고, 연결 부위에서 가스가 새지 않는지 확인하세요.",
+          "주입구와 오븐은 수백 도까지 뜨거워요. 식기 전에 만지지 마세요.",
+          "주사기 바늘에 찔리지 않게 조심하고, 용매 증기는 환기가 되는 곳에서 다루세요."
+        ]
+      },
+      {
+        name: "고성능 액체 크로마토그래피 (HPLC)",
+        icon: "💧",
+        en: "high-performance liquid chromatography",
+        hint: "액체 시료를 높은 압력으로 관에 흘려 성분별로 갈라 내는 기기",
+        steps: [
+          "이동상 용매 병을 확인하고 기포를 뺍니다(탈기).",
+          "펌프를 켜고 낮은 유속으로 시작해, 기준선이 안정될 때까지 컬럼을 안정화합니다.",
+          "시료 순서, 주입량, 검출 파장 같은 분석 방법을 설정합니다.",
+          "시료 바이알을 자동 주입기에 넣고 분석을 시작합니다.",
+          "크로마토그램에서 봉우리의 시간과 면적을 확인합니다.",
+          "분석이 끝나면 안내에 따라 컬럼을 씻고 펌프를 끕니다."
+        ],
+        cautions: [
+          "압력이 갑자기 올라가거나 새는 곳이 보이면 바로 펌프를 멈추고 담당자에게 알리세요.",
+          "아세토나이트릴·메탄올은 독성이 있고 불이 붙기 쉬워요. 폐액은 유기 폐액으로 따로 모으세요.",
+          "서로 섞이지 않는 용매나 소금이 든 용액으로 바로 바꾸면 관이 막힐 수 있어요. 중간 용매로 씻어 주세요."
+        ]
+      },
+      {
+        name: "핵자기공명 분광기 (NMR)",
+        icon: "🧲",
+        en: "nuclear magnetic resonance spectrometer",
+        hint: "강한 자석 속에서 원자핵 신호를 읽어 분자 구조를 알아내는 기기",
+        steps: [
+          "시료를 중수소화 용매에 녹여 NMR 튜브에 넣고 뚜껑을 닫은 뒤 겉면을 닦습니다.",
+          "튜브를 스피너(홀더)에 끼우고 깊이 게이지로 높이를 맞춥니다.",
+          "담당자 안내에 따라 시료를 자석 안에 넣습니다.",
+          "용매 신호로 잠금(lock)을 걸고, 자기장을 고르게 맞춥니다(shimming).",
+          "측정을 실행하고 스펙트럼을 처리합니다(위상, 기준선 보정).",
+          "측정이 끝난 튜브를 꺼내고 시료를 알맞게 폐기합니다."
+        ],
+        cautions: [
+          "NMR 자석은 항상 매우 강해요. 시계, 카드, 금속 물건은 두고 가세요. 심장박동기를 쓰는 사람은 가까이 가면 안 돼요.",
+          "금속 도구를 자석 가까이 가져가면 빨려 들어가 크게 다칠 수 있어요.",
+          "액체 헬륨·질소로 식혀 쓰는 기기는 직접 만지지 말고 반드시 담당자 안내를 따르세요."
+        ]
+      },
+      {
+        name: "X선 회절 분석기 (XRD)",
+        icon: "💎",
+        en: "X-ray diffractometer",
+        hint: "X선이 결정에서 되돌아 나오는 무늬로 결정 구조를 알아내는 기기",
+        steps: [
+          "시료를 곱게 갈아 홀더에 평평하게 채웁니다.",
+          "차폐문이 잘 닫히는지 확인하고, 안내에 따라 X선 관의 전압·전류를 올립니다.",
+          "스캔 범위(예: 10~80° 2θ)와 속도를 설정합니다.",
+          "시료 홀더를 장착하고 문을 닫은 뒤 측정을 시작합니다.",
+          "측정이 끝나면 데이터를 저장하고 표준 자료와 봉우리를 비교합니다.",
+          "시료를 꺼내고 홀더를 청소합니다."
+        ],
+        cautions: [
+          "X선은 눈에 보이지 않는 방사선이에요. 측정 중에는 차폐문을 열지 말고, 안전 장치를 임의로 풀지 마세요.",
+          "가루 시료를 갈 때는 마스크를 쓰고 먼지를 마시지 않게 하세요.",
+          "독성이 있는 시료(중금속 등)는 담당자에게 미리 알리세요."
+        ]
+      },
+      {
+        name: "주사전자현미경 (SEM)",
+        icon: "🔬",
+        en: "scanning electron microscope",
+        hint: "전자 빔으로 시료 표면을 수만 배까지 확대해 보는 현미경",
+        steps: [
+          "건조한 시료를 시료대에 붙이고, 필요하면 금속을 얇게 코팅합니다.",
+          "안내에 따라 시료실을 열고 시료를 넣은 뒤 문을 닫습니다.",
+          "진공이 충분히 만들어질 때까지 기다립니다.",
+          "가속 전압을 정하고, 낮은 배율에서 초점을 맞추며 보고 싶은 위치를 찾습니다.",
+          "배율을 올리고 초점과 밝기를 조절해 사진을 저장합니다.",
+          "사용 후 안내에 따라 진공을 풀고 시료를 꺼냅니다."
+        ],
+        cautions: [
+          "시료실은 진공이에요. 진공을 만들거나 풀고 있는 동안 문이나 밸브를 임의로 건드리지 마세요.",
+          "전자가 시료에 부딪히면 약한 X선이 생겨요. 기기의 차폐를 열지 마세요.",
+          "시료는 완전히 말리고 단단히 붙이세요. 떨어진 가루가 렌즈와 검출기를 오염시킬 수 있어요."
+        ]
+      },
+      {
+        name: "열중량 분석기 (TGA)",
+        icon: "🌡️",
+        en: "thermogravimetric analyzer",
+        hint: "가열하면서 시료의 무게 변화를 재서 열에 견디는 정도를 알아내는 기기",
+        steps: [
+          "분석 기체(질소 또는 공기)와 유량을 확인하고 기기를 켭니다.",
+          "빈 팬으로 무게 영점을 맞춥니다.",
+          "시료를 팬에 담아 정확한 무게를 기록한 뒤 저울에 올립니다.",
+          "시작 온도, 끝 온도, 가열 속도(예: 10 °C/분)를 설정합니다.",
+          "측정을 시작하고, 도중에 노를 열지 않은 채 곡선을 지켜봅니다.",
+          "가열이 끝나고 노가 충분히 식은 뒤에 시료를 꺼냅니다."
+        ],
+        cautions: [
+          "노는 수백 도에서 천 도 이상까지 뜨거워요. 완전히 식을 때까지 열거나 만지지 마세요.",
+          "분해되면서 독성·부식성 기체가 나올 수 있는 시료는 미리 담당자에게 알리고 환기를 확인하세요.",
+          "시료를 너무 많이 넣으면 넘쳐서 저울 부분이 망가질 수 있어요."
+        ]
+      },
+      {
+        name: "시차주사열량계 (DSC)",
+        icon: "🧊",
+        en: "differential scanning calorimeter",
+        hint: "시료가 열을 흡수하거나 내놓는 양으로 녹는점과 상 변화를 알아내는 기기",
+        steps: [
+          "질소 기체를 흘려 보내며 기기를 켭니다.",
+          "시료를 팬에 정확한 무게로 담고 뚜껑을 덮어 밀봉합니다.",
+          "시료 팬과 빈 기준 팬을 셀에 올리고 뚜껑을 닫습니다.",
+          "시작·끝 온도와 가열 속도 같은 온도 프로그램을 설정합니다.",
+          "측정이 끝나면 곡선에서 봉우리의 온도와 넓이를 읽습니다.",
+          "셀이 식으면 팬을 꺼냅니다."
+        ],
+        cautions: [
+          "측정 중이거나 끝난 직후에는 셀이 매우 뜨거워요. 식을 때까지 만지지 마세요.",
+          "시료가 분해되면서 기체가 나오면 밀봉한 팬이 부풀어 셀을 망가뜨릴 수 있어요. 미리 담당자에게 확인하세요.",
+          "정해진 범위보다 높은 온도로 설정하지 마세요. 기기가 망가질 수 있어요."
+        ]
+      }
+    ];
+    EQUIPMENT.push(...ANALYSIS_NEW_ITEMS.map((item) => Object.assign({ mistakes: [], wash: [], use: "" }, item)));
+
+    // 분석 기기 설명 칸: summary(한 줄 요약), principle(원리), learn(무엇을 알 수 있나요), examples(이런 실험에 써요),
+    // prep(시료 준비), reagents(연결할 등록 시약), flow(원리 그림), keywords(검색용 약자·별칭)
+    const ANALYSIS_INFO = {
+      "전자저울": {
+        summary: "물체가 누르는 힘을 전기 신호로 바꿔 질량을 아주 정확하게 알려 줘요.",
+        principle: "저울 접시에 시료를 올리면 아래의 센서(로드셀)가 눌리는 힘을 전기 신호로 바꿔요. 기기가 이 신호를 계산해 질량(g, mg)으로 보여 줘요. 분석용 전자저울은 0.1 mg(0.0001 g)까지 읽을 수 있어서 바람과 진동에 아주 민감해요.",
+        learn: "시료의 질량을 알 수 있어요. 질량과 분자량으로 몰수를, 질량과 부피로 밀도와 농도를 계산할 수 있어요.",
+        examples: "표준용액을 만들려고 시약을 정확히 달 때 써요. 환경 분야에서는 걸러 낸 먼지나 침전물의 무게를 재서 오염 정도를 구할 때 써요.",
+        prep: "고체는 칭량지나 칭량병에 담아 달고, 액체는 뚜껑이 있는 용기에 담아요. 시료는 실온과 같아야 정확해요(뜨거운 시료는 식힌 뒤에 재요). 시약을 저울 접시에 직접 올리지 마세요.",
+        reagents: [],
+        flow: { nodes: [["시료", "올리기"], ["로드셀", "(센서)"], ["전기", "신호"], ["질량", "표시"]], arrows: ["누르는 힘", "변환", "계산"], hl: 0 },
+        keywords: "analytical balance electronic balance balance 분석저울 저울 질량"
+      },
+      "pH 미터": {
+        summary: "용액에 담근 전극의 전압을 재서 pH(산성·염기성 정도)를 알려 줘요.",
+        principle: "pH 전극 끝의 얇은 유리막은 용액 속 수소 이온(H⁺) 양에 따라 전압이 달라져요. 기기가 이 전압을 읽어 pH 숫자로 바꿔 줘요. 전극 상태가 조금씩 달라지기 때문에 사용 전에 표준완충용액으로 보정해야 해요.",
+        learn: "용액이 얼마나 산성인지 염기성인지(pH 0~14)를 알 수 있어요. 적정의 끝점을 찾거나 반응이 얼마나 진행됐는지 지켜볼 때도 써요.",
+        examples: "산과 염기 적정에서 pH가 확 바뀌는 지점을 찾는 학부 실험에 써요. 환경 분야에서는 하천수나 폐수의 pH를 확인할 때 써요.",
+        prep: "시료는 액체여야 하고, 전극 끝 유리막이 충분히 잠길 만큼의 양이 필요해요. 시료를 살살 저어 주면 값이 빨리 안정돼요. 시료를 바꿀 때마다 전극을 증류수로 헹구고 가볍게 물기를 찍어 내세요.",
+        reagents: ["염화칼륨"],
+        flow: { nodes: [["용액 속", "H⁺"], ["유리", "전극"], ["전압", "(mV)"], ["pH", "값"]], arrows: ["이온", "전위차", "계산"], hl: 0 },
+        keywords: "ph meter phmeter ph미터 산도 수소이온농도"
+      },
+      "전도도계": {
+        summary: "용액에 전기가 얼마나 잘 통하는지 재서 녹아 있는 이온의 양을 알아내요.",
+        principle: "용액에 전극 두 개를 담그고 전압을 걸면, 녹아 있는 이온이 움직이면서 전류가 흘러요. 이온이 많을수록 전류가 커지고 전도도 값도 커져요. 전도도는 온도에 따라 달라서 보통 25 °C 기준으로 보정해 보여 줘요.",
+        learn: "용액의 전도도(μS/cm, mS/cm)를 알 수 있어요. 이온이 얼마나 많이 녹아 있는지, 증류수가 얼마나 깨끗한지, 물질이 이온으로 잘 나뉘는지를 대략 가늠할 수 있어요.",
+        examples: "염화나트륨(강전해질)과 아세트산(약전해질) 용액의 전도도를 비교하는 학부 실험에 써요. 환경 분야에서는 하천수·지하수의 염분 정도를 보거나 증류수 정제 상태를 점검할 때 써요.",
+        prep: "액체 시료만 잴 수 있어요. 전극이 완전히 잠기되 바닥이나 벽에 닿지 않을 만큼 시료를 준비하세요. 시료 온도를 같게 맞추고, 시료를 바꿀 때마다 전극을 증류수로 헹구세요.",
+        reagents: ["염화칼륨", "염화나트륨"],
+        flow: { nodes: [["용액 속", "이온"], ["전극", "(2개)"], ["전류", "크기"], ["전도도", "값"]], arrows: ["전압", "전류", "변환"], hl: 0 },
+        keywords: "conductivity meter conductivity 전도도 전기전도도 ec"
+      },
+      "자외선-가시광선 분광광도계": {
+        summary: "빛을 얼마나 흡수하는지 재서 용액의 농도를 알아내요.",
+        principle: "광원에서 나온 빛을 시료가 든 큐벳에 통과시키고, 나온 빛의 세기를 검출기로 재요. 시료가 빛을 많이 흡수할수록 흡광도(A)가 커져요. 농도가 진할수록 흡광도가 커지는 관계를 비어-람베르트 법칙(A = εbc)으로 나타내요.",
+        learn: "색을 띠는 물질이 얼마나 들어 있는지(농도)를 알 수 있어요. 어느 파장의 빛을 흡수하는지로 물질을 구별하거나 반응이 진행되는 속도를 지켜볼 수도 있어요.",
+        examples: "과망가니즈산칼륨이나 황산구리 용액의 검량선을 그려 미지 시료의 농도를 구하는 학부 실험에 써요. 환경 분야에서는 물속 질산이온, 인산이온, 염료의 농도를 잴 때 써요.",
+        prep: "시료는 맑은 액체여야 하고(뿌옇거나 가라앉은 입자가 없어야 해요), 흡광도가 0.1~1 사이가 되도록 농도를 맞춰요. 용매만 든 블랭크도 함께 준비하세요. 자외선 영역은 석영 큐벳, 가시광선 영역은 유리·플라스틱 큐벳을 써요.",
+        reagents: ["과망가니즈산칼륨", "황산구리"],
+        flow: { nodes: [["광원"], ["큐벳", "(시료)"], ["검출기"], ["흡광도"]], arrows: ["빛", "남은 빛", "신호"], hl: 1 },
+        keywords: "uv-vis uvvis uv vis uv분광 spectrophotometer 분광광도계 흡광도"
+      },
+      "적외선 분광기 (FT-IR)": {
+        summary: "적외선을 얼마나 흡수하는지 재서 분자 속 작용기(원자 묶음)를 알아내요.",
+        principle: "분자 속 결합은 가만히 있지 않고 늘었다 줄었다 떨려요. 적외선을 쏘면 결합마다 정해진 빛만 흡수해서, 흡수된 위치가 지문처럼 나타나요. FT-IR은 모든 파장을 한꺼번에 재고 컴퓨터로 계산해서 스펙트럼을 빠르게 얻어요.",
+        learn: "O–H, C=O, N–H처럼 어떤 작용기가 들어 있는지 알 수 있어요. 스펙트럼을 표준 자료와 비교하면 물질이 무엇인지 확인할 수도 있어요.",
+        examples: "합성한 아스피린에 원하는 작용기가 생겼는지 확인하는 학부 실험에 써요. 환경 분야에서는 물에서 걸러 낸 미세 플라스틱의 종류를 알아낼 때 써요.",
+        prep: "ATR 방식은 고체 가루나 액체 한 방울을 결정 위에 올리고 눌러 주면 돼요. 예전 방식은 고체를 브로민화칼륨(KBr)과 함께 갈아 얇은 알약(펠릿)으로 만들어요. 물이 많은 시료는 물이 적외선을 세게 흡수해서 재기 어려워요.",
+        reagents: ["브로민화칼륨"],
+        flow: { nodes: [["적외선", "광원"], ["시료", "(ATR)"], ["검출기"], ["스펙트럼"]], arrows: ["적외선", "남은 빛", "변환"], hl: 1 },
+        keywords: "ftir ft-ir ir infrared 적외선 분광법 적외분광"
+      },
+      "형광 분광기": {
+        summary: "빛을 쬔 물질이 내는 형광의 세기를 재서 아주 적은 양도 알아내요.",
+        principle: "어떤 물질은 특정한 빛을 흡수하면 잠깐 들떴다가 조금 더 긴 파장의 빛(형광)을 내놓아요. 기기는 시료에 빛(여기광)을 쏘고, 옆(90°)에서 나오는 형광을 재요. 옆에서 재는 이유는 쏜 빛이 검출기에 바로 들어오지 않게 하려는 거예요.",
+        learn: "형광 물질의 농도, 형광이 나오는 파장(색), 형광이 약해지는 정도(소광)를 알 수 있어요. UV-Vis보다 훨씬 묽은 농도까지 잴 수 있어요.",
+        examples: "로다민 B 같은 형광 염료의 농도를 재거나, 형광이 줄어드는 정도로 다른 물질과의 상호작용을 보는 실험에 써요. 환경 분야에서는 물속 유기물이나 기름 오염을 감지할 때 써요.",
+        prep: "맑은 액체 시료를 네 면이 모두 투명한 큐벳(석영·유리)에 담아요. 농도가 너무 진하면 오히려 형광이 줄어드니 아주 묽게(흡광도 0.1 이하) 만드세요. 형광을 내는 불순물이 없는 깨끗한 용매를 쓰세요.",
+        reagents: ["로다민 B", "에탄올"],
+        flow: { nodes: [["광원", "(여기광)"], ["시료"], ["검출기", "(옆면)"], ["형광", "스펙트럼"]], arrows: ["빛", "형광", "신호"], hl: 1 },
+        keywords: "fluorescence spectrofluorometer fluorometer 형광 분광법"
+      },
+      "원자흡수분광기 (AAS)": {
+        summary: "불꽃 속 원자가 빛을 흡수하는 정도로 금속 원소의 농도를 알아내요.",
+        principle: "시료를 불꽃(또는 흑연로)에 넣어 원자 상태로 만들고, 재려는 금속 전용 램프의 빛을 통과시켜요. 그 금속 원자만 이 빛을 흡수하므로, 줄어든 빛의 양으로 농도를 알 수 있어요. 흡수 정도는 UV-Vis처럼 농도에 비례해요.",
+        learn: "구리, 납, 카드뮴, 아연 같은 금속 원소가 얼마나 들어 있는지(농도)를 알 수 있어요. 한 번에 한 원소씩, 램프를 바꿔 가며 재요.",
+        examples: "구리나 철 용액의 검량선으로 미지 시료의 금속 농도를 구하는 학부 실험에 써요. 수질의 중금속(납, 카드뮴 등) 농도를 검사하는 환경 분석에 써요.",
+        prep: "시료는 보통 질산을 1~2% 넣은 맑은 산성 수용액이어야 해요. 고체나 토양은 강산으로 녹여 액체로 만든 뒤 걸러요. 측정 범위에 맞게 묽히고, 표준용액도 같은 산 농도로 준비하세요.",
+        reagents: ["질산", "염산"],
+        flow: { nodes: [["램프", "(원소별)"], ["불꽃", "(원자화)"], ["단색기", "검출기"], ["흡광도", "→농도"]], arrows: ["빛", "남은 빛", "신호"], hl: 1 },
+        keywords: "aas atomic absorption 원자흡광 원자흡수 aa"
+      },
+      "유도결합플라스마 분광기 (ICP-OES/MS)": {
+        summary: "아주 뜨거운 플라스마로 원소를 들뜨게 해서 여러 금속을 한꺼번에 재요.",
+        principle: "아르곤 가스에 센 전기장을 걸어 약 6000~10000 °C의 플라스마를 만들고, 그 속에 시료 안개를 넣어요. OES는 원소가 내는 고유한 빛의 세기를, MS는 원소 이온을 질량으로 나눠 개수를 재요. 그래서 원소 여러 개를 한 번에, 아주 적은 양까지 잴 수 있어요.",
+        learn: "시료에 어떤 원소가 들어 있는지와 각 원소의 농도(ppm에서 ppt 수준)를 알 수 있어요. MS는 OES보다 훨씬 낮은 농도까지 잴 수 있어요.",
+        examples: "음용수나 토양 추출액 속 여러 중금속(납, 비소, 카드뮴 등)을 한꺼번에 분석하는 환경 분야에 써요. 학부 실험에서는 식품·화장품 속 미량 금속을 확인하는 데 써요.",
+        prep: "시료는 맑은 산성 수용액(보통 2~5% 질산)이어야 해요. 고체는 강산으로 녹인 뒤 정해진 부피로 묽히고 걸러서 입자를 없애요. 원소별 표준용액으로 검량선을 준비하고, 금속이 묻어나지 않는 플라스틱 용기를 쓰세요.",
+        reagents: ["질산", "염산"],
+        flow: { nodes: [["시료", "안개"], ["플라스마", "(고온)"], ["분광기", "또는 MS"], ["원소별", "농도"]], arrows: ["주입", "빛·이온", "신호"], hl: 1 },
+        keywords: "icp icp-oes icp-ms icpms icpoes oes ms 플라스마 inductively coupled plasma"
+      },
+      "기체 크로마토그래피 (GC)": {
+        summary: "시료를 기체로 만들어 긴 관에서 성분별로 갈라, 무엇이 얼마나 들었는지 알아내요.",
+        principle: "시료를 뜨겁게 가열해 기체로 만든 뒤, 운반 기체(헬륨 등)에 실어 가느다란 관(컬럼)으로 보내요. 성분마다 관 벽에 붙었다 떨어지는 정도가 달라서 도착하는 시간이 달라지고, 끝의 검출기가 하나씩 신호로 알려 줘요. 신호가 나온 시간으로 물질을, 봉우리 크기로 양을 알 수 있어요.",
+        learn: "혼합물에 어떤 성분이 있는지(머무름 시간)와 각 성분의 양(봉우리 면적)을 알 수 있어요. 가열하면 쉽게 기체가 되는 물질에 알맞아요.",
+        examples: "혼합 용매나 향료 속 성분의 비율을 분석하는 학부 실험에 써요. 환경 분야에서는 물이나 공기 중 휘발성 유기화합물(VOC) 농도를 분석해요.",
+        prep: "시료는 휘발성이 있는 액체나 기체여야 해요. 보통 헥세인, 다이클로로메테인 같은 휘발성 용매에 아주 묽게(약 1~100 ppm) 녹이고, 입자를 걸러서 바이알에 담아요. 물, 소금, 산·염기가 든 시료는 컬럼을 망가뜨릴 수 있어요.",
+        reagents: ["헥세인", "다이클로로메테인", "아세톤"],
+        flow: { nodes: [["시료", "주입"], ["컬럼", "(분리)"], ["검출기"], ["크로마토", "그램"]], arrows: ["기체", "성분별", "신호"], hl: 1 },
+        keywords: "gc gas chromatography 가스크로마토그래피 기체크로마토그래피 크로마토그래피"
+      },
+      "고성능 액체 크로마토그래피 (HPLC)": {
+        summary: "액체 시료를 높은 압력으로 관에 흘려 성분별로 갈라, 무엇이 얼마나 들었는지 알아내요.",
+        principle: "용매(이동상)를 펌프로 높은 압력으로 밀어 시료와 함께 컬럼(분리관)에 흘려보내요. 성분마다 컬럼 속 충전물에 붙는 정도가 달라서 나오는 시간이 달라지고, 검출기(주로 UV)가 하나씩 신호로 보여 줘요. 신호가 나온 시간으로 물질을, 봉우리 크기로 양을 알 수 있어요.",
+        learn: "혼합물 속 성분의 종류와 양, 시료의 순도를 알 수 있어요. 열에 약하거나 끓는점이 높아서 GC로 재기 어려운 물질도 잴 수 있어요.",
+        examples: "아스피린, 카페인처럼 의약품·식품 속 성분의 양을 재는 학부 실험에 써요. 환경 분야에서는 물속 농약이나 염료 같은 유기 오염물질을 분석해요.",
+        prep: "시료는 이동상과 비슷한 용매(예: 물, 메탄올, 아세토나이트릴)에 완전히 녹여야 해요. 0.45 μm나 0.22 μm 필터로 입자를 걸러서 바이알에 담아요. 사용할 이동상도 필터로 거르고 기포를 빼 두세요.",
+        reagents: ["아세토나이트릴", "메탄올"],
+        flow: { nodes: [["용매", "+ 펌프"], ["컬럼", "(분리)"], ["검출기", "(UV 등)"], ["크로마토", "그램"]], arrows: ["고압", "성분별", "신호"], hl: 1 },
+        keywords: "hplc lc liquid chromatography 액체크로마토그래피 고성능액체크로마토그래피 크로마토그래피"
+      },
+      "핵자기공명 분광기 (NMR)": {
+        summary: "강한 자석 속에서 원자핵의 신호를 읽어 분자의 모양(구조)을 알아내요.",
+        principle: "수소(¹H)나 탄소(¹³C) 같은 원자핵은 작은 자석처럼 행동해요. 강한 자석 안에 시료를 넣고 라디오파를 쏘면 핵이 에너지를 흡수했다가 신호를 내놓고, 이 신호를 스펙트럼으로 바꿔요. 주변 원자 환경에 따라 신호 위치(화학적 이동)가 달라져서 분자 구조를 알 수 있어요.",
+        learn: "분자에 어떤 수소·탄소가 몇 개 있는지, 어떻게 이어져 있는지를 알 수 있어요. 유기 분자의 구조나 순도를 확인하는 데 아주 중요해요.",
+        examples: "합성한 유기 화합물의 구조를 확인하는 학부 유기화학 실험에 써요. 식품·화장품 성분의 구조나 순도를 확인할 때도 써요.",
+        prep: "시료 약 5~20 mg(¹H 기준)을 중수소화 용매(예: CDCl₃, D₂O) 약 0.6 mL에 녹여 NMR 튜브에 넣어요. 용액은 맑아야 하고 먼지나 입자가 없어야 해요. 튜브는 겉을 깨끗이 닦고 정해진 높이만큼만 채우세요.",
+        reagents: ["클로로포름"],
+        flow: { nodes: [["강한", "자석"], ["전파", "펄스"], ["시료 속", "원자핵"], ["스펙트럼"]], arrows: ["정렬", "공명", "변환"], hl: 2 },
+        keywords: "nmr 핵자기공명 nuclear magnetic resonance 엔엠알"
+      },
+      "X선 회절 분석기 (XRD)": {
+        summary: "X선이 결정에서 되돌아 나오는 무늬로 물질의 결정 구조를 알아내요.",
+        principle: "X선을 시료에 쏘면, 원자가 규칙적으로 늘어선 결정에서 X선이 특정한 각도로만 강하게 되돌아 나와요(회절). 시료와 검출기를 돌려 가며 각도(2θ)별 세기를 재면 물질마다 다른 봉우리 무늬가 나와요. 이 무늬를 표준 자료와 비교해요.",
+        learn: "물질이 어떤 결정인지(예: 방해석), 결정 구조와 격자 크기, 결정이 얼마나 잘 발달했는지, 섞여 있는 성분을 알 수 있어요.",
+        examples: "여러 광물 가루나 합성한 금속 산화물의 종류를 확인하는 학부 실험에 써요. 환경 분야에서는 토양·퇴적물 속 광물이나 대기 먼지의 결정 성분을 분석해요.",
+        prep: "보통 가루 시료를 곱게 갈아(약 10 μm 이하) 시료 홀더에 평평하게 채워요. 홀더 표면이 매끈해야 정확해요. 필름이나 덩어리는 평평한 면이 위로 오게 올리고, 양은 홀더 크기에 맞는 정도(수십~수백 mg)면 돼요.",
+        reagents: ["염화나트륨", "탄산칼슘"],
+        flow: { nodes: [["X선", "관"], ["시료", "(가루)"], ["검출기", "(회전)"], ["회절", "무늬"]], arrows: ["X선", "회절선", "신호"], hl: 1 },
+        keywords: "xrd x선 x-ray diffraction diffractometer 엑스선 엑스레이 회절"
+      },
+      "주사전자현미경 (SEM)": {
+        summary: "전자 빔을 쏴서 시료 표면을 아주 크게(수만 배) 확대해 보여 줘요.",
+        principle: "진공 속에서 전자총이 만든 전자 빔을 시료 표면에 가늘게 모아 훑듯이 쏘아요. 표면에서 튀어나온 전자(2차 전자 등)를 검출기가 모아 밝기로 바꾸면 표면 모양 사진이 만들어져요. 빛 대신 전자를 쓰기 때문에 광학 현미경보다 훨씬 작은 것까지 볼 수 있어요.",
+        learn: "표면의 모양과 크기(입자, 섬유, 균열), 거칠기를 알 수 있어요. EDS 장치가 함께 있으면 표면에 어떤 원소가 어디에 있는지도 알 수 있어요.",
+        examples: "합성한 나노입자나 고분자 필름의 표면 모양을 확인하는 학부 연구 실험에 써요. 환경 분야에서는 미세먼지나 미세 플라스틱 입자의 모양과 크기를 관찰해요.",
+        prep: "시료는 완전히 말라 있어야 해요(물이나 용매가 남으면 진공을 망쳐요). 작게 잘라 전도성 탄소 테이프로 시료대에 붙여요. 전기가 안 통하는 시료는 백금·금을 얇게 코팅해서 전기가 통하게 해요. 가루는 테이프에 눌러 붙이고 남는 가루는 털어 내세요.",
+        reagents: [],
+        flow: { nodes: [["전자총"], ["시료", "표면"], ["검출기"], ["표면", "사진"]], arrows: ["전자빔", "2차전자", "신호"], hl: 1 },
+        keywords: "sem scanning electron microscope 전자현미경 주사전자 에스이엠"
+      },
+      "열중량 분석기 (TGA)": {
+        summary: "시료를 가열하면서 무게가 얼마나 줄어드는지 재서 열에 얼마나 견디는지 알아내요.",
+        principle: "아주 정밀한 저울 위에 시료 팬을 올리고, 일정한 속도로 온도를 올리며 무게를 계속 재요. 물이 날아가거나 물질이 타거나 분해되면 무게가 줄고, 온도별 무게 변화가 곡선으로 나와요. 질소를 흘리면 타지 않고 분해만, 공기를 흘리면 타는 반응까지 볼 수 있어요.",
+        learn: "열 안정성(몇 도에서 분해되는지), 수분·용매의 양, 구성 성분의 비율, 마지막에 남는 재(회분)의 양을 알 수 있어요.",
+        examples: "황산구리 수화물에서 물이 몇 분자 빠지는지 확인하는 학부 실험에 써요. 환경·소재 분야에서는 플라스틱이 몇 도에서 분해되는지, 첨가제가 얼마나 들었는지 볼 때 써요.",
+        prep: "시료는 보통 5~20 mg을 도가니(알루미나·백금 팬)에 얇고 고르게 담아요. 가루는 곱게, 필름은 작게 잘라 넣어요. 팬은 미리 빈 채로 가열해서 불순물을 태워 두면 더 정확해요.",
+        reagents: ["황산구리", "탄산칼슘"],
+        flow: { nodes: [["시료", "+ 저울"], ["가열", "(온도↑)"], ["무게", "변화"], ["TGA", "곡선"]], arrows: ["온도", "질량", "기록"], hl: 0 },
+        keywords: "tga thermogravimetric 열중량 열 중량 분석 thermal"
+      },
+      "시차주사열량계 (DSC)": {
+        summary: "시료가 열을 흡수하거나 내놓는 양을 재서 녹는점과 상 변화를 알아내요.",
+        principle: "시료 팬과 빈 기준 팬을 같은 속도로 가열하면서, 두 팬을 같은 온도로 유지하는 데 필요한 열의 차이를 재요. 시료가 녹을 때는 열을 흡수하고(흡열), 굳거나 반응할 때는 열을 내놓아(발열) 곡선에 봉우리가 생겨요. 봉우리의 위치는 온도를, 넓이는 열량을 알려 줘요.",
+        learn: "녹는점, 결정이 생기는 온도, 유리 전이 온도, 반응열, 순도 정도를 알 수 있어요. 고분자나 약물의 열 특성을 비교할 수 있어요.",
+        examples: "벤조산처럼 녹는점이 낮은 물질의 녹는점과 녹는 데 드는 열을 구하는 학부 실험에 써요. 환경·소재 분야에서는 재활용 플라스틱의 녹는점과 결정화 정도를 비교할 때 써요.",
+        prep: "시료 약 2~10 mg을 알루미늄 팬에 담고 뚜껑을 덮어 전용 프레스로 밀봉해요. 시료가 팬 바닥에 얇고 고르게 닿아야 해요. 기준 팬은 비워 둔 같은 종류의 팬을 써요.",
+        reagents: [],
+        flow: { nodes: [["시료·", "기준 팬"], ["같은 속도", "로 가열"], ["열 흐름", "차이"], ["DSC", "곡선"]], arrows: ["가열", "측정", "기록"], hl: 0 },
+        keywords: "dsc differential scanning calorimetry calorimeter 시차열량 열량계 시차주사"
+      }
+    };
+    EQUIPMENT.forEach((item) => {
+      if (ANALYSIS_INFO[item.name]) item.analysis = ANALYSIS_INFO[item.name];
+    });
+
     // 기구별 사진 파일 경로: images/기구이름.jpg (사진이 없거나 불러오지 못하면 아래 SVG 그림을 보여줌)
     EQUIPMENT.forEach((item) => {
       item.photo = item.photo || `images/${item.name}.jpg`;
@@ -3487,7 +4113,7 @@
       "자외선-가시광선 분광광도계": "UV-Vis spectrophotometer"
     };
     EQUIPMENT.forEach((item) => {
-      item.en = EQUIP_EN[item.name] || "";
+      item.en = EQUIP_EN[item.name] || item.en || "";
     });
 
     // 기구별 선 그림 SVG (viewBox 0 0 120 120). 선은 민트, 액체·강조는 하늘색 계열
@@ -3634,6 +4260,159 @@
         <circle cx="92" cy="49" r="8" fill="#fff"/><path d="M92 49 L96 44"/>`
     };
 
+    // 분석 기기 그림 (같은 스타일: 민트 선 + 하늘색 강조)
+    Object.assign(EQUIP_SVG, {
+      "전도도계": `
+        <path d="M65 82 Q76 78 86 82 T107 82 V103 Q107 107 103 107 H69 Q65 107 65 103 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M64 62 V104 Q64 108 68 108 H104 Q108 108 108 104 V62"/>
+        <path d="M60 62 H112"/>
+        <path d="M20 16 H42 Q50 16 50 24 V80 Q50 88 42 88 H20 Q12 88 12 80 V24 Q12 16 20 16 Z" fill="#fff"/>
+        <path d="M18 24 H44 V42 H18 Z" fill="#e6f7f4"/>
+        <text x="20" y="37" font-size="10" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">μS</text>
+        <circle cx="24" cy="58" r="4"/><circle cx="38" cy="58" r="4"/><circle cx="31" cy="74" r="4"/>
+        <path d="M50 30 C66 30 70 18 82 18"/>
+        <path d="M78 12 H98 V30 H78 Z" fill="#fff"/>
+        <path d="M83 30 V92 M93 30 V92" stroke-width="3.5"/>`,
+      "적외선 분광기 (FT-IR)": `
+        <path d="M10 66 H110 V104 Q110 108 106 108 H14 Q10 108 10 104 Z" fill="#fff"/>
+        <path d="M26 54 H62 V66 H26 Z" fill="#cfe9f6"/>
+        <path d="M44 54 V30 H78 V20 M44 42 H58"/>
+        <circle cx="44" cy="30" r="5" fill="#fff"/>
+        <path d="M70 14 H86 V20 H70 Z" fill="#fff"/>
+        <path d="M72 74 H102 V98 H72 Z" fill="#e6f7f4"/>
+        <path d="M76 92 L82 80 L86 90 L92 78 L98 92" stroke="#5ba8d4" stroke-width="2.5"/>
+        <circle cx="20" cy="86" r="4"/><circle cx="36" cy="86" r="4"/><circle cx="52" cy="86" r="4"/>`,
+      "형광 분광기": `
+        <path d="M44 44 H76 V78 H44 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M44 24 V78 H76 V24"/>
+        <path d="M40 24 H80"/>
+        <path d="M24 60 H44" stroke="#5ba8d4" stroke-width="3"/>
+        <path d="M40 55 L45 60 L40 65" stroke="#5ba8d4" stroke-width="3"/>
+        <circle cx="14" cy="60" r="7" fill="#fff"/>
+        <path d="M60 40 V16" stroke="#3db8a8" stroke-width="3"/>
+        <path d="M55 21 L60 15 L65 21" stroke="#3db8a8" stroke-width="3"/>
+        <path d="M48 2 H72 V10 H48 Z" fill="#fff"/>
+        <path d="M10 88 H110 V108 Q110 110 106 110 H14 Q10 110 10 108 Z" fill="#fff"/>
+        <path d="M70 94 H100 V104 H70 Z" fill="#e6f7f4"/>
+        <circle cx="26" cy="99" r="4"/>`,
+      "원자흡수분광기 (AAS)": `
+        <path d="M8 40 H30 V68 H8 Z" fill="#fff"/>
+        <circle cx="19" cy="54" r="5" fill="#cfe9f6"/>
+        <path d="M30 54 H90" stroke="#5ba8d4" stroke-dasharray="4 5" stroke-width="2.5"/>
+        <path d="M90 40 H112 V68 H90 Z" fill="#fff"/>
+        <path d="M96 54 H106" />
+        <path d="M60 76 C50 66 54 58 60 46 C66 58 70 66 60 76 Z" fill="#cfe9f6"/>
+        <path d="M50 96 V80 H70 V96"/>
+        <path d="M44 96 H76"/>
+        <path d="M10 96 H110 V110 H10 Z" fill="#fff"/>
+        <circle cx="24" cy="103" r="3"/><circle cx="36" cy="103" r="3"/>`,
+      "유도결합플라스마 분광기 (ICP-OES/MS)": `
+        <path d="M60 14 C46 28 48 46 60 56 C72 46 74 28 60 14 Z" fill="#cfe9f6"/>
+        <path d="M50 56 V102 M70 56 V102"/>
+        <path d="M44 56 H76"/>
+        <path d="M40 66 H80 M40 74 H80" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M60 70 V108"/>
+        <path d="M92 48 H108 V104 Q108 108 104 108 H96 Q92 108 92 104 Z" fill="#fff"/>
+        <path d="M96 48 V42 H104 V48"/>
+        <text x="95" y="82" font-size="11" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">Ar</text>
+        <path d="M92 60 H78"/>
+        <path d="M14 82 H36 V104 H14 Z" fill="#fff"/>
+        <path d="M18 98 L22 88 L26 96 L30 86" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "기체 크로마토그래피 (GC)": `
+        <path d="M12 30 H84 V100 H12 Z" fill="#fff"/>
+        <path d="M24 44 Q72 44 72 52 Q72 60 24 60 Q24 68 72 68 Q72 76 24 76 Q24 84 72 84" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M28 14 H52 V30 M40 14 V8"/>
+        <path d="M94 42 H110 V104 Q110 108 106 108 H98 Q94 108 94 104 Z" fill="#fff"/>
+        <path d="M98 42 V36 H106 V42"/>
+        <path d="M94 64 H84"/>
+        <path d="M84 40 H92" />`,
+      "고성능 액체 크로마토그래피 (HPLC)": `
+        <path d="M20 8 H36 V28 H20 Z" fill="#cfe9f6"/>
+        <path d="M42 12 H58 V28 H42 Z" fill="#e6f7f4"/>
+        <path d="M28 28 V34 M50 28 V34"/>
+        <path d="M14 34 H106 V52 H14 Z" fill="#fff"/>
+        <path d="M14 54 H106 V72 H14 Z" fill="#fff"/>
+        <path d="M14 74 H106 V92 H14 Z" fill="#fff"/>
+        <path d="M22 43 H46 M22 63 H46 M22 83 H46" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M76 38 H100 V48 H76 Z" fill="#e6f7f4"/>
+        <circle cx="90" cy="63" r="4"/>
+        <path d="M24 98 H96 V108 H24 Z" fill="#cfe9f6"/>
+        <path d="M16 98 H24 M96 98 H104"/>`,
+      "핵자기공명 분광기 (NMR)": `
+        <path d="M32 20 Q32 12 60 12 Q88 12 88 20 V100 Q88 108 60 108 Q32 108 32 100 Z" fill="#fff"/>
+        <path d="M32 20 Q60 28 88 20"/>
+        <path d="M56 3 V36 Q56 40 60 40 Q64 40 64 36 V3"/>
+        <path d="M56 24 H64 V36 Q64 40 60 40 Q56 40 56 36 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M32 58 Q60 66 88 58 M32 74 Q60 82 88 74 M32 90 Q60 98 88 90" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M44 108 V114 M76 108 V114"/>`,
+      "X선 회절 분석기 (XRD)": `
+        <path d="M6 30 H28 V54 H6 Z" fill="#fff"/>
+        <path d="M28 42 L60 76" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M60 76 L94 42" stroke="#5ba8d4" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <path d="M46 76 H74 V84 H46 Z" fill="#cfe9f6"/>
+        <path d="M92 28 H114 V52 H92 Z" fill="#fff"/>
+        <path d="M14 104 A52 52 0 0 1 106 104" stroke-dasharray="3 6"/>
+        <path d="M54 84 V96 H66 V84"/>
+        <path d="M10 106 H110"/>`,
+      "주사전자현미경 (SEM)": `
+        <path d="M46 6 H74 V16 H46 Z" fill="#fff"/>
+        <path d="M50 16 V62 M70 16 V62"/>
+        <path d="M44 30 H76 M44 42 H76" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M60 18 V68" stroke="#5ba8d4" stroke-dasharray="3 4" stroke-width="2.5"/>
+        <path d="M26 62 H94 V96 H26 Z" fill="#fff"/>
+        <path d="M50 88 H70 V94 H50 Z" fill="#cfe9f6"/>
+        <path d="M60 88 V80"/>
+        <path d="M98 66 H116 V88 H98 Z" fill="#e6f7f4"/>
+        <circle cx="107" cy="77" r="4"/>
+        <path d="M20 96 H100 V110 H20 Z" fill="#fff"/>`,
+      "열중량 분석기 (TGA)": `
+        <path d="M32 10 H88 V50 H32 Z" fill="#fff"/>
+        <path d="M60 50 V34 M52 34 H68" />
+        <path d="M54 30 H66 V34 H54 Z" fill="#cfe9f6"/>
+        <path d="M40 22 q4 -4 0 -8 M80 22 q-4 -4 0 -8" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M18 56 H102 V108 Q102 110 98 110 H22 Q18 110 18 108 Z" fill="#fff"/>
+        <path d="M26 64 H94 V102 H26 Z" fill="#e6f7f4"/>
+        <path d="M30 72 H50 Q58 72 60 84 T74 96 H90" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "시차주사열량계 (DSC)": `
+        <path d="M16 28 H104 V62 H16 Z" fill="#fff"/>
+        <path d="M32 50 H52 L50 58 H34 Z" fill="#cfe9f6"/>
+        <path d="M68 50 H88 L86 58 H70 Z" fill="#fff"/>
+        <path d="M43 58 V62 M77 58 V62"/>
+        <path d="M36 42 q4 -4 0 -8 M60 42 q4 -4 0 -8 M84 42 q4 -4 0 -8" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M14 66 H106 V108 Q106 110 102 110 H18 Q14 110 14 108 Z" fill="#fff"/>
+        <path d="M24 74 H96 V102 H24 Z" fill="#e6f7f4"/>
+        <path d="M28 94 H48 Q56 80 64 94 H92" stroke="#5ba8d4" stroke-width="2.5"/>`
+    });
+
+    // 분석 기기 "원리 그림": 상자 → 화살표 → 상자 흐름 (flow: { nodes: [[줄1, 줄2], …], arrows: […], hl: 강조할 상자 번호 })
+    function principleSvg(flow) {
+      const nodes = flow.nodes;
+      const n = nodes.length;
+      const W = 320;
+      const pad = 4;
+      const gap = 40;
+      const bw = (W - pad * 2 - gap * (n - 1)) / n;
+      let out = "";
+      nodes.forEach((lines, i) => {
+        const x = pad + i * (bw + gap);
+        const cx = x + bw / 2;
+        out += `<rect x="${x}" y="22" width="${bw}" height="52" rx="10" fill="${i === flow.hl ? "#cfe9f6" : "#e6f7f4"}" stroke="#2a9a8c" stroke-width="2"/>`;
+        const ys = lines.length === 1 ? [52] : [44, 62];
+        lines.forEach((text, k) => {
+          out += `<text x="${cx}" y="${ys[k]}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#245f5a" stroke="none" font-family="inherit">${escapeHtml(text)}</text>`;
+        });
+        if (i < n - 1) {
+          const ax1 = x + bw + 5;
+          const ax2 = x + bw + gap - 5;
+          out += `<path d="M${ax1} 48 H${ax2}" stroke="#5ba8d4" stroke-width="2.5"/><path d="M${ax2 - 6} 42 L${ax2} 48 L${ax2 - 6} 54" stroke="#5ba8d4" stroke-width="2.5"/>`;
+          if (flow.arrows && flow.arrows[i]) {
+            out += `<text x="${x + bw + gap / 2}" y="38" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5b7c8d" stroke="none" font-family="inherit">${escapeHtml(flow.arrows[i])}</text>`;
+          }
+        }
+      });
+      return `<svg class="principle-svg" viewBox="0 0 ${W} 96" role="img" aria-label="원리 그림" fill="none" stroke-linecap="round" stroke-linejoin="round">${out}</svg>`;
+    }
+
     function equipSvg(name) {
       const body = EQUIP_SVG[name] || "";
       return `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" fill="none" stroke="#2a9a8c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -3725,6 +4504,51 @@
       searchInput.placeholder = REAGENT_PLACEHOLDER;
       searchInput.required = searched;
       if (searched) searchInput.value = lastReagentQuery;
+    }
+
+    // ===== 주소(해시)에 현재 화면 기록: 새로고침해도 보던 화면이 유지되도록 =====
+    //  시약 상세 #reagent=이름 / 기구 목록 #tab=equipment / 기구 상세 #equip=이름 / 원소 탭 #tab=element / 원소 #element=번호 / 시약 목록은 해시 없음
+    let reagentHashName = "";   // 주소에 쓰는 시약 이름 (등록된 시약이면 한글 이름, 아니면 검색어 그대로)
+    // 새로고침·주소 직접 입력으로 열린 상세 화면의 기록 칸이면 true (그 앞에 우리 사이트 화면이 없으므로 뒤로 가기 대신 목록으로 바꿔 줌)
+    let reloadEntry = false;
+
+    function baseUrl() {
+      return location.pathname + location.search;
+    }
+
+    function reagentHashUrl(name) {
+      return `#reagent=${encodeURIComponent(name)}`;
+    }
+
+    function equipHashUrl(name) {
+      return `#equip=${encodeURIComponent(name)}`;
+    }
+
+    // 지금 눈에 보이는 화면에 맞는 해시
+    function currentScreenHash() {
+      const tab = document.querySelector(".tab-btn.active")?.dataset.tab || "reagent";
+      if (tab === "equipment") return equipDetailName ? equipHashUrl(equipDetailName) : "#tab=equipment";
+      if (tab === "element") return selectedElementZ ? `#element=${selectedElementZ}` : "#tab=element";
+      if (reagentView === "detail" && reagentHashName) return reagentHashUrl(reagentHashName);
+      return "";
+    }
+
+    // 주소만 현재 화면에 맞게 바꿈 (기록 칸을 새로 만들지 않고, state는 그대로 둠)
+    function syncHash() {
+      const hash = currentScreenHash();
+      if (location.hash === hash || (!hash && !location.hash)) return;
+      try {
+        history.replaceState(history.state, "", hash || baseUrl());
+      } catch (error) { /* 무시 */ }
+    }
+
+    // 주소가 잘못됐거나 없는 이름이면 조용히(오류 메시지 없이) 처음 화면으로
+    function silentHome() {
+      reloadEntry = false;
+      try {
+        history.replaceState(null, "", baseUrl());
+      } catch (error) { /* 무시 */ }
+      resetToHome();
     }
 
     // ===== 홈 화면 =====
@@ -3823,6 +4647,7 @@
       reagentCategory = "all";
       reagentFilter = "";
       reagentFormulaGroup = null;
+      reagentShown = REAGENT_PAGE;
       if (reagentView === "detail") {
         hideReagentDetail({ restoreScroll: false });
       } else {
@@ -3847,7 +4672,8 @@
           if (!(reagentView === "detail" && isReagentTabActive())) delete leaving.reagentDetail;
           if (!(equipDetailName && isEquipTabActive())) delete leaving.equipDetail;
           history.replaceState(leaving, "");
-          history.pushState({ home: true }, "");
+          reloadEntry = false;
+          history.pushState({ home: true }, "", baseUrl());
         } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
       }
       resetToHome();
@@ -3892,6 +4718,7 @@
       syncTopbarForTab(tabName);
       if (tabName !== "equipment") closeEquipDetail({ restoreScroll: false });
       if (tabName === "element") ensureElementTab();
+      syncHash();
     }
 
     function resolveSearchName(query) {
@@ -4712,8 +5539,11 @@
       resultArea.innerHTML = `
         <article class="result-card">
           <div class="card-head">
-            <div class="name-ko">${escapeHtml(nameKo)}</div>
-            <div class="name-en">${escapeHtml(englishName)}</div>
+            <button type="button" class="equip-back round-back" data-reagent-back aria-label="목록으로 돌아가기">←</button>
+            <div class="head-title">
+              <div class="name-ko">${escapeHtml(nameKo)}</div>
+              <div class="name-en">${escapeHtml(englishName)}</div>
+            </div>
             ${nameNote ? `<p class="name-note">${escapeHtml(nameNote)}</p>` : ""}
           </div>
           <div class="basic-row">
@@ -4778,14 +5608,20 @@
       }
       reagentView = "detail";
       reagentDetailName = query;
+      reagentHashName = resolveSearchName(query).koreanName || query;
       reagentListView.hidden = true;
       reagentDetailView.hidden = false;
 
       if (options.history !== "none") {
         try {
           const state = { reagentDetail: query };
-          if (history.state && history.state.reagentDetail) history.replaceState(state, "");
-          else history.pushState(state, "");
+          const url = reagentHashUrl(reagentHashName);
+          // options.history === "replace": 새로고침·주소로 처음 열릴 때 (기록 칸을 새로 만들지 않음)
+          if (options.history === "replace" || (history.state && history.state.reagentDetail)) history.replaceState(state, "", url);
+          else {
+            reloadEntry = false;
+            history.pushState(state, "", url);
+          }
         } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
       }
       enterSearchMode();
@@ -4815,6 +5651,7 @@
         syncTopbarForTab(active ? active.dataset.tab : "reagent");
       }
 
+      syncHash();
       const y = restore ? reagentListScrollY : null;
       requestAnimationFrame(() => {
         if (y !== null) window.scrollTo(0, y);
@@ -4825,11 +5662,27 @@
     // "← 목록으로": 기록을 한 칸 되돌리면(popstate) 목록이 다시 보임
     function closeReagentDetail() {
       if (reagentView !== "detail") return;
+      if (reloadEntry) {
+        // 새로고침으로 열린 화면: 앞 기록이 없으니 이 기록 칸을 목록(기본 주소)으로 바꿈
+        reloadEntry = false;
+        try {
+          history.replaceState(null, "", baseUrl());
+        } catch (error) { /* 무시 */ }
+        hideReagentDetail();
+        return;
+      }
       if (history.state && history.state.reagentDetail) history.back();
       else hideReagentDetail();
     }
 
-    function renderReagentRelated(koreanName) {
+    // 같은 폐액 분류의 다른 시약 (휴대폰에서는 10개씩 "더 보기")
+    const RELATED_PAGE = 10;
+    let relatedShown = RELATED_PAGE;
+    let reagentRelatedName = null;
+
+    function renderReagentRelated(koreanName, keepCount = false) {
+      if (!keepCount || reagentRelatedName !== koreanName) relatedShown = RELATED_PAGE;
+      reagentRelatedName = koreanName;
       const info = koreanName ? DISPOSAL_INFO[koreanName] : null;
       if (!info) {
         reagentRelated.innerHTML = "";
@@ -4840,9 +5693,15 @@
         reagentRelated.innerHTML = "";
         return;
       }
+      const mobile = isMobileLayout();
+      const visible = mobile ? others.slice(0, relatedShown) : others;
+      const moreHtml = mobile && others.length > visible.length
+        ? `<button type="button" class="reagent-more" data-related-more>더 보기 (${others.length - visible.length})</button>`
+        : "";
       reagentRelated.innerHTML = `
         <div class="equip-group-title">같은 폐액 분류의 다른 시약 · ${escapeHtml(disposalLabel(info.type))}</div>
-        <div class="reagent-grid">${others.map((item) => renderReagentCard(item, true)).join("")}</div>
+        <div class="reagent-grid">${visible.map((item) => renderReagentCard(item, true)).join("")}</div>
+        ${moreHtml}
       `;
     }
 
@@ -4865,6 +5724,7 @@
         if (!isReagentTabActive()) switchTab("reagent");
         renderReagentCategoryBar();
         renderReagentList();
+        syncHash();
       }
       searchInput.value = query;
       searchInput.blur();
@@ -4894,6 +5754,11 @@
       searchInput.blur();
 
       if (resolved.formulaOnlyMiss) {
+        // 주소로 열었는데 없는 이름이면 오류 메시지 없이 처음 화면으로
+        if (options.silentNotFound) {
+          silentHome();
+          return;
+        }
         showMessage(
           "검색 결과가 없어요",
           "등록된 시약의 화학식만 검색할 수 있어요. 영어 이름으로 검색해 보세요."
@@ -4948,6 +5813,10 @@
         renderReagentRelated(koreanName);
       } catch (error) {
         if (requestId !== searchSeq) return;
+        if (error.status === 404 && options.silentNotFound) {
+          silentHome();
+          return;
+        }
         if (error.status === 404) {
           const isKorean = /[가-힣]/.test(query);
           showMessage(
@@ -5131,6 +6000,10 @@
       `).join("");
     }
 
+    const REAGENT_PAGE = 30;       // 휴대폰 시약 목록: 처음 30개, 누를 때마다 30개씩 더
+    let reagentShown = REAGENT_PAGE;
+    let reagentListKey = "";
+
     function renderReagentList() {
       // 같은 화학식을 가진 시약이 여러 개일 때: 안내 + 해당 시약 카드만 보여 줌
       if (reagentFormulaGroup) {
@@ -5156,8 +6029,20 @@
         (reagentCategory === "all" || item.disposal === reagentCategory) &&
         reagentMatchesQuery(item, reagentFilter)
       );
+      // 분류나 검색어가 바뀌면 다시 처음 개수부터 (상세 화면에서 돌아올 때처럼 같은 조건이면 보던 개수 유지)
+      const listKey = `${reagentCategory}|${reagentFilter}`;
+      if (listKey !== reagentListKey) {
+        reagentListKey = listKey;
+        reagentShown = REAGENT_PAGE;
+      }
+      // 휴대폰 화면에서만 30개씩 끊어서 보여 줌 (PC는 전부)
+      const mobile = isMobileLayout();
+      const visible = mobile ? items.slice(0, reagentShown) : items;
+      const moreHtml = mobile && items.length > visible.length
+        ? `<button type="button" class="reagent-more" data-reagent-more>더 보기 (${items.length - visible.length})</button>`
+        : "";
       reagentGrid.innerHTML = items.length
-        ? items.map((item) => renderReagentCard(item)).join("")
+        ? visible.map((item) => renderReagentCard(item)).join("") + moreHtml
         : `<div class="reagent-empty">목록에 없는 시약이에요. 영어 이름이나 화학식을 입력하고 검색 버튼(Enter)을 누르면 PubChem에서 찾아볼 수 있어요.</div>`;
     }
 
@@ -5178,12 +6063,29 @@
       }).join("");
     }
 
+    // 분석 기기 약자는 짧아서 다른 단어에 섞여 잡히기 쉬우므로(예: IR → stirrer), 정확히 그 약자를 가진 기기만 보여 줌
+    const ANALYSIS_ABBRS = new Set(["uv-vis", "ir", "gc", "hplc", "aas", "icp", "nmr", "xrd", "sem", "tga", "dsc"]);
+
     function matchesEquipSearch(item, q) {
       if (!q) return true;
+      if (ANALYSIS_ABBRS.has(q)) {
+        return !!(item.analysis && (item.analysis.keywords || "").toLowerCase().split(/\s+/).includes(q));
+      }
       return item.name.toLowerCase().includes(q) ||
         (item.en || "").toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q) ||
-        item.use.toLowerCase().includes(q);
+        item.use.toLowerCase().includes(q) ||
+        (item.analysis ? (item.analysis.keywords || "").toLowerCase().includes(q) : false);
+    }
+
+    // 분석 기기 분류에 속하는지 (카드의 분류 배지에 사용)
+    function isAnalysisItem(item) {
+      const category = EQUIP_CATEGORIES.find((cat) => cat.id === "analysis");
+      return !!(category && category.names.includes(item.name));
+    }
+
+    function equipCategoryBadge(item) {
+      return isAnalysisItem(item) ? `<span class="cat-badge">분석 기기</span>` : "";
     }
 
     function equipArtHtml(item) {
@@ -5206,16 +6108,25 @@
     }
 
     function renderEquipTile(item, compact = false) {
+      const longName = item.name.length > 14;
       return `
-        <button type="button" class="equip-tile${compact ? " compact" : ""}" data-equip="${escapeHtml(item.name)}">
+        <button type="button" class="equip-tile${compact ? " compact" : ""}${longName ? " long-name" : ""}" data-equip="${escapeHtml(item.name)}"${longName ? ` title="${escapeHtml(item.name)}"` : ""}>
           ${equipArtHtml(item)}
           <div class="equip-tile-text">
             <div class="equip-tile-name">${escapeHtml(item.name)}</div>
             ${item.en ? `<div class="equip-tile-en">${escapeHtml(item.en)}</div>` : ""}
             ${compact ? "" : equipAccuracyBadge(item, true)}
+            ${compact ? "" : equipCategoryBadge(item)}
           </div>
         </button>
       `;
+    }
+
+    // 분류에 속한 기구 목록 (ordered 분류는 분류에 적힌 순서대로, 나머지는 기존처럼 EQUIPMENT 순서)
+    function equipItemsOf(category) {
+      const items = EQUIPMENT.filter((item) => category.names.includes(item.name));
+      if (category.ordered) items.sort((a, b) => category.names.indexOf(a.name) - category.names.indexOf(b.name));
+      return items;
     }
 
     function renderEquipment(filterText = equipSearchInput.value) {
@@ -5225,10 +6136,12 @@
       let html = "";
 
       if (selected.id === "all") {
+        const shown = new Set(); // 여러 분류에 속한 기구는 처음 나온 분류에서만 보여 줌
         const groups = EQUIP_CATEGORIES.filter((category) => category.id !== "all").map((category) => {
-          const items = EQUIPMENT.filter((item) =>
-            category.names.includes(item.name) && matchesEquipSearch(item, q)
+          const items = equipItemsOf(category).filter((item) =>
+            !shown.has(item.name) && matchesEquipSearch(item, q)
           );
+          items.forEach((item) => shown.add(item.name));
           return { label: category.label, items };
         }).filter((group) => group.items.length);
 
@@ -5242,9 +6155,7 @@
           <div class="equip-grid">${group.items.map((item) => renderEquipTile(item)).join("")}</div>
         `).join("");
       } else {
-        const filtered = EQUIPMENT.filter((item) =>
-          selected.names.includes(item.name) && matchesEquipSearch(item, q)
-        );
+        const filtered = equipItemsOf(selected).filter((item) => matchesEquipSearch(item, q));
         if (!filtered.length) {
           equipList.innerHTML = `<div class="empty-equip">해당하는 실험기구가 없어요. 다른 이름으로 검색해 보세요.</div>`;
           return;
@@ -5289,10 +6200,42 @@
           </details>`
         : "";
 
+      // 분석 기기 전용 칸: 원리(+원리 그림), 무엇을 알 수 있나요, 이런 실험에 써요, 시료 준비, 관련 시약
+      const info = item.analysis || null;
+      const textFold = (title, text) => `<details class="result-fold" open>
+              <summary>${title}</summary>
+              <div class="fold-body"><p class="analysis-text">${escapeHtml(text)}</p></div>
+            </details>`;
+      const analysisBefore = info ? `
+            <details class="result-fold" open>
+              <summary>🔬 원리</summary>
+              <div class="fold-body">
+                <p class="analysis-text">${escapeHtml(info.principle)}</p>
+                <div class="principle-box">${principleSvg(info.flow)}</div>
+              </div>
+            </details>
+            ${textFold("🔎 무엇을 알 수 있나요", info.learn)}
+            ${textFold("🧪 이런 실험에 써요", info.examples)}
+            ${textFold("🧫 시료 준비", info.prep)}` : "";
+      const infoReagents = info ? (info.reagents || []).map((name) => REAGENTS.find((r) => r.ko === name)).filter(Boolean) : [];
+      const analysisReagents = infoReagents.length ? `
+            <details class="result-fold" open>
+              <summary>🧴 관련 시약</summary>
+              <div class="fold-body">
+                <div class="quick-btns">${infoReagents.map((r) => `<button type="button" data-equip-reagent="${escapeHtml(r.ko)}">${nameWithFormulaHtml(r.ko)}</button>`).join("")}</div>
+              </div>
+            </details>` : "";
+      const mistakesFold = item.mistakes && item.mistakes.length ? `
+            <details class="result-fold" open>
+              <summary>자주 하는 실수</summary>
+              <div class="fold-body"><ul>${item.mistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul></div>
+            </details>` : "";
+
       return `
-        <button type="button" class="equip-back" data-equip-back>← 목록으로</button>
+        <button type="button" class="equip-back desktop-back" data-equip-back>← 목록으로</button>
         <article class="result-card equip-detail-card">
           <div class="card-head">
+            <button type="button" class="equip-back round-back" data-equip-back aria-label="목록으로 돌아가기">←</button>
             <div class="equip-hero-art">${equipArtHtml(item)}</div>
             <div class="name-ko">${escapeHtml(item.name)}</div>
             ${item.en ? `<div class="name-en">${escapeHtml(item.en)}</div>` : ""}
@@ -5301,7 +6244,8 @@
           </div>
           <div class="glance-box">
             <div class="glance-label">한눈에 보기</div>
-            <div class="glance-row">💡 <span><strong>용도</strong> ${escapeHtml(item.use)}</span></div>
+            ${info ? `<div class="glance-row glance-text">📝 <span><strong>한 줄 요약</strong> ${escapeHtml(info.summary)}</span></div>` : ""}
+            ${item.use ? `<div class="glance-row${info ? " glance-text" : ""}">💡 <span><strong>용도</strong> ${escapeHtml(item.use)}</span></div>` : ""}
             <div class="equip-warn">
               <div class="equip-warn-title">⚠️ 가장 중요한 주의</div>
               <div>${escapeHtml(item.cautions[0] || "")}</div>
@@ -5310,6 +6254,7 @@
           </div>
           <button type="button" class="detail-toggle" data-equip-toggle aria-expanded="false">자세히 보기 ▾</button>
           <div class="detail-more" hidden>
+            ${analysisBefore}
             <details class="result-fold" open>
               <summary>사용 순서</summary>
               <div class="fold-body"><ol>${item.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></div>
@@ -5318,11 +6263,9 @@
               <summary>주의사항</summary>
               <div class="fold-body"><ul>${item.cautions.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul></div>
             </details>
-            <details class="result-fold" open>
-              <summary>자주 하는 실수</summary>
-              <div class="fold-body"><ul>${item.mistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul></div>
-            </details>
+            ${mistakesFold}
             ${washFold}
+            ${analysisReagents}
           </div>
         </article>
         ${related.length ? `
@@ -5330,6 +6273,7 @@
             <div class="equip-group-title">같은 분류의 다른 기구 · ${escapeHtml(category.label)}</div>
             <div class="equip-grid">${related.map((other) => renderEquipTile(other, true)).join("")}</div>
           </section>` : ""}
+        ${info ? `<p class="equip-footnote">기기마다 사용법이 다를 수 있어요. 실제 사용 전에는 담당 조교·연구실 안내를 꼭 따르세요</p>` : ""}
       `;
     }
 
@@ -5346,9 +6290,12 @@
       equipPanel.hidden = true;
 
       try {
-        if (options.push) history.pushState({ equipDetail: name }, "");
-        else if (options.replace) history.replaceState({ equipDetail: name }, "");
+        if (options.push) {
+          reloadEntry = false;
+          history.pushState({ equipDetail: name }, "", equipHashUrl(name));
+        } else if (options.replace) history.replaceState({ equipDetail: name }, "", equipHashUrl(name));
       } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
+      syncHash();
 
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -5364,12 +6311,22 @@
         const y = equipListScrollY;
         requestAnimationFrame(() => window.scrollTo(0, y));
       }
+      syncHash();
     }
 
     // 상세 화면 닫기: 기록을 한 칸 되돌리면(popstate) 목록이 다시 보임
     function closeEquipDetail(options = {}) {
       if (!equipDetailName) return;
       equipRestoreScroll = options.restoreScroll !== false;
+      if (reloadEntry) {
+        // 새로고침으로 열린 화면: 앞 기록이 없으니 이 기록 칸을 기구 목록 주소로 바꿈
+        reloadEntry = false;
+        try {
+          history.replaceState(null, "", "#tab=equipment");
+        } catch (error) { /* 무시 */ }
+        hideEquipDetail();
+        return;
+      }
       if (history.state && history.state.equipDetail) history.back();
       else hideEquipDetail();
     }
@@ -5409,6 +6366,7 @@
 
       // 홈으로 가기 전에 저장해 둔 화면(목록·기구·원소 탭 등)으로 되돌림
       if (!equipName && !reagentName && !state.home && state.screen) restoreScreenSnapshot(state.screen);
+      syncHash();
     });
 
     function renderAccuracyPanel() {
@@ -5921,7 +6879,34 @@
       return text ? escapeHtml(text) : "정보 없음";
     }
 
+    // 이 원소가 들어 있는 등록 시약 버튼 (휴대폰에서는 1열 목록 + 10개씩 "더 보기")
+    const EL_REAGENT_PAGE = 10;
+    let elReagentShown = EL_REAGENT_PAGE;
+    let elReagentZ = 0;
+
+    function elementReagentsHtml(z) {
+      const symbol = ELEMENT_SYMBOLS[z - 1];
+      const reagents = REAGENT_ELEMENT_INDEX.filter((item) => item.symbols.has(symbol));
+      if (!reagents.length) return `<p class="el-empty">등록된 시약이 없어요</p>`;
+      const mobile = isMobileLayout();
+      const list = mobile ? reagents.slice(0, elReagentShown) : reagents;
+      const more = mobile && reagents.length > list.length
+        ? `<button type="button" class="reagent-more" data-el-more>더 보기 (${reagents.length - list.length})</button>`
+        : "";
+      return `<div class="quick-btns">${list.map((item) => {
+        const data = REAGENTS.find((r) => r.ko === item.ko);
+        const badge = data
+          ? `<span class="waste-badge row-badge ${DISPOSAL_BADGE_CLASS[data.disposal] || "waste-general"}">${escapeHtml(disposalLabel(data.disposal))}</span>`
+          : "";
+        return `<button type="button" data-reagent="${escapeHtml(item.ko)}"><span class="row-name">${nameWithFormulaHtml(item.ko)}</span>${badge}</button>`;
+      }).join("")}</div>${more}`;
+    }
+
     function renderElementCard(z) {
+      if (z !== elReagentZ) {
+        elReagentZ = z;
+        elReagentShown = EL_REAGENT_PAGE;
+      }
       const info = elementData?.[z] || {};
       const symbol = ELEMENT_SYMBOLS[z - 1];
       const nameKo = ELEMENT_LIST[z - 1][1];
@@ -5939,12 +6924,7 @@
       const meltingText = formatKelvinAsCelsius(info.melting);
       const boilingText = formatKelvinAsCelsius(info.boiling);
 
-      const reagents = REAGENT_ELEMENT_INDEX.filter((item) => item.symbols.has(symbol));
-      const reagentHtml = reagents.length
-        ? `<div class="quick-btns">${reagents.map((item) =>
-            `<button type="button" data-reagent="${escapeHtml(item.ko)}">${nameWithFormulaHtml(item.ko)}</button>`
-          ).join("")}</div>`
-        : `<p class="el-empty">등록된 시약이 없어요</p>`;
+      const reagentHtml = `<div data-el-reagents>${elementReagentsHtml(z)}</div>`;
 
       const groupInfo = info.block ? GROUP_INFO[info.block] : null;
       const groupNoteHtml = groupInfo ? `
@@ -6039,6 +7019,7 @@
         elementCard.innerHTML = "";
         elementCard.dataset.mode = "";
       }
+      syncHash();
     }
 
     function markSelectedElement(z) {
@@ -6051,6 +7032,7 @@
       selectedElementZ = z;
       markSelectedElement(z);
       renderElementCard(z);
+      syncHash();
       if (options.scroll) elementCard.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -6106,6 +7088,7 @@
             <p>원소 이름, 기호, 번호(1~118)로 다시 검색해 보세요.</p>
           </div>
         `;
+        syncHash();
       }
     }
 
@@ -6190,6 +7173,12 @@
         selectGroup(groupLink.dataset.group);
         return;
       }
+      if (event.target.closest("[data-el-more]")) {
+        elReagentShown += EL_REAGENT_PAGE;
+        const box = elementCard.querySelector("[data-el-reagents]");
+        if (box && selectedElementZ) box.innerHTML = elementReagentsHtml(selectedElementZ);
+        return;
+      }
       const button = event.target.closest("[data-reagent]");
       if (button) openReagentFromElement(button.dataset.reagent);
     });
@@ -6226,6 +7215,11 @@
     });
 
     reagentGrid.addEventListener("click", (event) => {
+      if (event.target.closest("[data-reagent-more]")) {
+        reagentShown += REAGENT_PAGE;
+        renderReagentList();
+        return;
+      }
       if (event.target.closest("[data-reagent-group-clear]")) {
         reagentFormulaGroup = null;
         reagentFilter = "";
@@ -6241,6 +7235,11 @@
     reagentDetailView.addEventListener("click", (event) => {
       if (event.target.closest("[data-reagent-back]")) {
         closeReagentDetail();
+        return;
+      }
+      if (event.target.closest("[data-related-more]")) {
+        relatedShown += RELATED_PAGE;
+        renderReagentRelated(reagentRelatedName, true);
         return;
       }
       const card = event.target.closest("#reagentRelated [data-reagent-name]");
@@ -6542,6 +7541,15 @@
         return;
       }
 
+      // 분석 기기의 관련 시약: 시약 상세 화면으로 (뒤로 가기를 누르면 이 기기 화면으로 돌아옴)
+      const reagentBtn = event.target.closest("[data-equip-reagent]");
+      if (reagentBtn) {
+        const name = reagentBtn.dataset.equipReagent;
+        searchInput.value = name;
+        searchChemical(name, { fromOtherTab: true });
+        return;
+      }
+
       const tile = event.target.closest(".equip-tile[data-equip]");
       if (tile) showEquipDetail(tile.dataset.equip, { replace: true });
     });
@@ -6559,6 +7567,92 @@
     renderReagentCategoryBar();
     renderReagentList();
     refreshEquipmentView();
+
+    // 화면 폭이 휴대폰(640px 이하) 기준을 넘나들면 목록의 "더 보기" 개수 제한을 다시 적용
+    (function watchMobileLayout() {
+      const media = window.matchMedia("(max-width: 640px)");
+      const onChange = () => {
+        renderReagentList();
+        if (reagentRelated.innerHTML) renderReagentRelated(reagentRelatedName, true);
+        const box = elementCard.querySelector("[data-el-reagents]");
+        if (box && selectedElementZ) box.innerHTML = elementReagentsHtml(selectedElementZ);
+      };
+      if (media.addEventListener) media.addEventListener("change", onChange);
+      else if (media.addListener) media.addListener(onChange);
+    })();
+
+    // ===== 처음 열 때(새로고침 포함): 주소의 해시를 읽어 보던 화면을 바로 열기 =====
+    function openScreenFromHash() {
+      const match = /^#(reagent|equip|element|tab)=(.*)$/.exec(location.hash);
+      if (!match) {
+        // 알 수 없는 해시는 조용히 지우고 처음 화면 그대로
+        if (location.hash) {
+          try {
+            history.replaceState(history.state, "", baseUrl());
+          } catch (error) { /* 무시 */ }
+        }
+        return;
+      }
+      const kind = match[1];
+      let value = "";
+      try {
+        value = decodeURIComponent(match[2]).trim();
+      } catch (error) {
+        value = "";
+      }
+      // 새로고침 전에 앱 안에서 쌓은 기록이면 뒤로 가기가 그대로 동작하고, 아니면 목록 전환 때 기록 칸을 바꿔 줌
+      const persisted = history.state || {};
+
+      if (kind === "tab" && (value === "equipment" || value === "element")) {
+        switchTab(value);
+        return;
+      }
+
+      if (kind === "equip" && findEquipment(value)) {
+        switchTab("equipment");
+        reloadEntry = !persisted.equipDetail;
+        showEquipDetail(value, { replace: true });
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      if (kind === "element" && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 118) {
+        const z = Number(value);
+        selectedElementZ = z; // 데이터를 불러오는 동안에도 주소가 #element=번호로 유지되게
+        switchTab("element");
+        ensureElementTab().then((ok) => {
+          if (ok && selectedElementZ === z) selectElement(z);
+        });
+        return;
+      }
+
+      if (kind === "reagent" && value) {
+        reloadEntry = !persisted.reagentDetail;
+        searchInput.value = value;
+        searchChemical(value, { history: "replace", silentNotFound: true });
+        return;
+      }
+
+      // 잘못된 해시: 오류 없이 처음 화면
+      try {
+        history.replaceState(null, "", baseUrl());
+      } catch (error) { /* 무시 */ }
+    }
+
+    (function bootFromHash() {
+      const root = document.documentElement;
+      if (!root.classList.contains("booting") && !location.hash) return;
+      document.body.classList.add("instant");
+      try {
+        openScreenFromHash();
+      } catch (error) {
+        console.error(error);
+      }
+      requestAnimationFrame(() => {
+        root.classList.remove("booting");
+        requestAnimationFrame(() => document.body.classList.remove("instant"));
+      });
+    })();
   </script>
 </body>
 </html>
