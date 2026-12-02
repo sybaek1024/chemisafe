@@ -874,6 +874,7 @@
 
     .disposal-label { font-weight: 800; margin-bottom: 2px; }
     .disposal-desc { color: var(--muted); font-size: 0.92rem; }
+    .disposal-warn { margin-top: 6px; color: #b07700; font-size: 0.88rem; font-weight: 600; line-height: 1.5; }
 
     .incompat-list {
       display: grid;
@@ -2089,19 +2090,19 @@
       { ko: "수산화나트륨", en: "sodium hydroxide", formula: "NaOH", disposal: "염기성", tip: "염기성 폐액 용기에 수거하세요.", aqueous: true },
       { ko: "암모니아수", en: "ammonium hydroxide", formula: "NH3(aq)", disposal: "염기성", tip: "염기성 폐액 용기에 수거하세요. 휘발성이 강하므로 흄후드에서 다루세요.", aqueous: true },
       { ko: "아세트산", en: "acetic acid", formula: "CH3COOH", disposal: "산성", tip: "산성 폐액 용기에 수거하세요.", aqueous: true },
-      { ko: "에탄올", en: "ethanol", formula: "C2H5OH", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "메탄올", en: "methanol", formula: "CH3OH", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "아세톤", en: "acetone", formula: "CH3COCH3", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "클로로포름", en: "chloroform", formula: "CHCl3", disposal: "할로겐 유기", tip: "할로겐 유기 폐액 용기에 따로 수거하세요." },
-      { ko: "다이클로로메테인", en: "dichloromethane", formula: "CH2Cl2", disposal: "할로겐 유기", tip: "할로겐 유기 폐액 용기에 따로 수거하세요." },
-      { ko: "헥세인", en: "hexane", formula: "C6H14", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "에틸아세테이트", en: "ethyl acetate", formula: "CH3COOC2H5", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "톨루엔", en: "toluene", formula: "C6H5CH3", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
+      { ko: "에탄올", en: "ethanol", formula: "C2H5OH", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "메탄올", en: "methanol", formula: "CH3OH", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "아세톤", en: "acetone", formula: "CH3COCH3", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "클로로포름", en: "chloroform", formula: "CHCl3", disposal: "할로젠 유기", tip: "할로젠 유기 폐액 용기에 따로 수거하세요." },
+      { ko: "다이클로로메테인", en: "dichloromethane", formula: "CH2Cl2", disposal: "할로젠 유기", tip: "할로젠 유기 폐액 용기에 따로 수거하세요." },
+      { ko: "헥세인", en: "hexane", formula: "C6H14", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "에틸아세테이트", en: "ethyl acetate", formula: "CH3COOC2H5", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "톨루엔", en: "toluene", formula: "C6H5CH3", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
       { ko: "과산화수소", en: "hydrogen peroxide", formula: "H2O2", disposal: "산화제", tip: "산화제 폐액으로 분리 수거하세요. 환원제와 혼합하지 마세요.", aqueous: true },
       { ko: "질산은", en: "silver nitrate", formula: "AgNO3", disposal: "중금속", tip: "중금속 폐액 용기에 수거하세요." },
       { ko: "황산구리", en: "copper sulfate", formula: "CuSO4", disposal: "중금속", tip: "중금속 폐액 용기에 수거하세요." },
       { ko: "과망가니즈산칼륨", en: "potassium permanganate", formula: "KMnO4", disposal: "무기", tip: "무기 폐액 용기에 수거하세요. 강한 산화제이므로 유기 폐액이나 환원제와 섞지 마세요." },
-      { ko: "페놀프탈레인", en: "phenolphthalein", formula: "C20H14O4", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
+      { ko: "페놀프탈레인", en: "phenolphthalein", formula: "C20H14O4", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
       { ko: "증류수", en: "water", formula: "H2O", disposal: "일반", tip: "오염되지 않았다면 일반 배수로 처리할 수 있습니다. 학교 지침을 확인하세요." },
       { ko: "인산", en: "phosphoric acid", formula: "H3PO4", disposal: "산성", tip: "산성 폐액 용기에 수거하세요.", aqueous: true },
       { ko: "수산화칼륨", en: "potassium hydroxide", formula: "KOH", disposal: "염기성", tip: "염기성 폐액 용기에 수거하세요.", aqueous: true },
@@ -2122,17 +2123,17 @@
       { ko: "옥살산", en: "oxalic acid", formula: "H2C2O4", disposal: "산성", tip: "산성 폐액 용기에 수거하세요." },
       { ko: "시트르산", en: "citric acid", formula: "C6H8O7", disposal: "산성", tip: "산성 폐액 용기에 수거하세요." },
       { ko: "EDTA", en: "EDTA", formula: "C10H16N2O8", disposal: "일반", tip: "금속과 결합했다면 중금속 폐액 지침을 확인하세요." },
-      { ko: "아이소프로판올", en: "isopropanol", formula: "C3H8O", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "다이에틸에테르", en: "diethyl ether", formula: "(C2H5)2O", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요. 오래 보관하면 폭발성 과산화물이 생길 수 있어요." },
-      { ko: "테트라하이드로퓨란", en: "tetrahydrofuran", formula: "C4H8O", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요. 오래 보관하면 폭발성 과산화물이 생길 수 있어요." },
-      { ko: "다이메틸설폭사이드", en: "dimethyl sulfoxide", formula: "(CH3)2SO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "아세토나이트릴", en: "acetonitrile", formula: "CH3CN", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "벤젠", en: "benzene", formula: "C6H6", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "자일렌", en: "xylene", searchName: "o-xylene", nameNote: "o-자일렌 기준 정보예요. 실험실 자일렌은 이성질체 혼합물이에요.", formula: "C8H10", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "페놀", en: "phenol", formula: "C6H5OH", disposal: "비할로겐 유기", tip: "페놀 폐액 지침에 따라 분리 수거하세요." },
-      { ko: "폼알데하이드", en: "formaldehyde", formula: "HCHO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요.", aqueous: true },
-      { ko: "메틸오렌지", en: "methyl orange", formula: "C14H14N3NaO3S", disposal: "비할로겐 유기", tip: "지시약 폐액은 비할로겐 유기 용기에 수거하세요." },
-      { ko: "브로모티몰블루", en: "bromothymol blue", formula: "C27H28Br2O5S", disposal: "할로겐 유기", tip: "브로민 함유 지시약은 할로겐 유기 폐액으로 수거하세요." }
+      { ko: "아이소프로판올", en: "isopropanol", formula: "C3H8O", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "다이에틸에테르", en: "diethyl ether", formula: "(C2H5)2O", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요. 오래 보관하면 폭발성 과산화물이 생길 수 있어요." },
+      { ko: "테트라하이드로퓨란", en: "tetrahydrofuran", formula: "C4H8O", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요. 오래 보관하면 폭발성 과산화물이 생길 수 있어요." },
+      { ko: "다이메틸설폭사이드", en: "dimethyl sulfoxide", formula: "(CH3)2SO", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "아세토나이트릴", en: "acetonitrile", formula: "CH3CN", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "벤젠", en: "benzene", formula: "C6H6", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "자일렌", en: "xylene", searchName: "o-xylene", nameNote: "o-자일렌 기준 정보예요. 실험실 자일렌은 이성질체 혼합물이에요.", formula: "C8H10", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요." },
+      { ko: "페놀", en: "phenol", formula: "C6H5OH", disposal: "비할로젠 유기", tip: "페놀 폐액 지침에 따라 분리 수거하세요." },
+      { ko: "폼알데하이드", en: "formaldehyde", formula: "HCHO", disposal: "비할로젠 유기", tip: "비할로젠 유기 폐액 용기에 수거하세요.", aqueous: true },
+      { ko: "메틸오렌지", en: "methyl orange", formula: "C14H14N3NaO3S", disposal: "비할로젠 유기", tip: "지시약 폐액은 비할로젠 유기 용기에 수거하세요." },
+      { ko: "브로모티몰블루", en: "bromothymol blue", formula: "C27H28Br2O5S", disposal: "할로젠 유기", tip: "브로민 함유 지시약은 할로젠 유기 폐액으로 수거하세요." }
     ];
 
     // 추가 시약: "한글 이름 | PubChem 검색용 영문명 | 화학식 | 폐액 분류 | (수용액) | (특별 안내)"
@@ -2246,10 +2247,12 @@
       "소듐도데실설페이트 | sodium dodecyl sulfate | C12H25NaO4S | 일반"
     ];
 
-    // 목록에서 쓰는 분류 이름("할로겐 유기", "비할로겐 유기")에 맞춰 줌
-    const EXTRA_DISPOSAL_ALIAS = { "할로젠 유기": "할로겐 유기", "비할로젠 유기": "비할로겐 유기" };
+    // 목록에서 쓰는 분류 이름("할로젠 유기", "비할로젠 유기")에 맞춰 줌
+    const EXTRA_DISPOSAL_ALIAS = { "할로젠 유기": "할로젠 유기", "비할로젠 유기": "비할로젠 유기" };
 
-    const DISPOSAL_LABEL_FOR_TIP = { "할로겐 유기": "할로젠 유기" };
+    const EXTRA_SEARCH_NAMES = { "염화코발트(II)": "cobaltous chloride" };
+
+    const DISPOSAL_LABEL_FOR_TIP = { "할로젠 유기": "할로젠 유기" };
 
     for (const line of EXTRA_REAGENT_LINES) {
       const parts = line.split(" | ").map((part) => part.trim());
@@ -2261,6 +2264,8 @@
       const label = DISPOSAL_LABEL_FOR_TIP[disposal] || disposal;
       const reagent = { ko, en, formula, disposal, tip: rest[0] || `${label} 폐액 용기에 수거하세요.` };
       if (aqueous) reagent.aqueous = true;
+      // 화면 영문명과 PubChem 검색 이름이 다른 경우
+      if (EXTRA_SEARCH_NAMES[ko]) reagent.searchName = EXTRA_SEARCH_NAMES[ko];
       REAGENTS.push(reagent);
     }
 
@@ -2359,7 +2364,7 @@
       "bromothymol blue": "브로모티몰블루", "btb": "브로모티몰블루"
     };
 
-    const DISPOSAL_ORDER = ["산성", "염기성", "할로겐 유기", "비할로겐 유기", "무기", "중금속", "산화제", "일반"];
+    const DISPOSAL_ORDER = ["산성", "염기성", "할로젠 유기", "비할로젠 유기", "무기", "중금속", "산화제", "일반"];
 
     const H_KO = {
       H200: "불안정 폭발성 물질", H201: "폭발성 물질: 대폭발 위험", H202: "폭발성 물질: 심한 비산 위험",
@@ -3340,9 +3345,11 @@
         };
       }
 
+      const dictKorean = ENGLISH_TO_KOREAN[lower] || null;
       return {
-        apiName: trimmed,
-        koreanName: ENGLISH_TO_KOREAN[lower] || null,
+        // 사전에 있는 영문명이면 그 시약의 PubChem 검색 이름을 사용
+        apiName: dictKorean ? KOREAN_TO_API_NAME[dictKorean] : trimmed,
+        koreanName: dictKorean,
         displayEnglish: trimmed,
         formulaOnlyMiss: looksLikeFormulaQuery(trimmed)
       };
@@ -3731,10 +3738,36 @@
       return { boilingPoint, meltingPoint, density, flashPoint };
     }
 
-    function getDisposalBlock(koreanName) {
+    // 사전에 없는 물질: 화학식으로 폐액 분류를 추정 (없으면 null)
+    const TOXIC_METAL_SYMBOLS = new Set(["Hg", "Cd", "Pb", "Cr", "As", "Ag", "Cu", "Ni", "Co"]);
+    const HALOGEN_SYMBOLS = new Set(["F", "Cl", "Br", "I"]);
+
+    function estimateDisposalType(formula) {
+      if (!formula) return null;
+      // 원소 기호: 대문자 1글자 + 소문자 0~1글자 (Co와 C, Cl과 C를 구분)
+      const symbols = new Set(String(formula).match(/[A-Z][a-z]?/g) || []);
+      if ([...symbols].some((symbol) => TOXIC_METAL_SYMBOLS.has(symbol))) return "중금속";
+      if (symbols.has("C")) {
+        return [...symbols].some((symbol) => HALOGEN_SYMBOLS.has(symbol)) ? "할로젠 유기" : "비할로젠 유기";
+      }
+      return null;
+    }
+
+    function getDisposalBlock(koreanName, formula) {
       if (koreanName && DISPOSAL_INFO[koreanName]) {
         const info = DISPOSAL_INFO[koreanName];
         return { title: `폐액 분류: ${info.type}`, desc: info.tip, icon: "♻️" };
+      }
+      const estimated = koreanName ? null : estimateDisposalType(formula);
+      if (estimated) {
+        const label = disposalLabel(estimated);
+        return {
+          title: `폐액 분류(자동 추정): ${label}`,
+          desc: "",
+          note: "화학식으로 추정한 결과예요. 산·염기·산화제 여부는 반영되지 않으니 반드시 학교 폐액 지침과 MSDS를 확인하세요.",
+          glance: `${label} 폐액 (자동 추정)`,
+          icon: "♻️"
+        };
       }
       return {
         title: "폐액 분류 정보 없음",
@@ -3975,7 +4008,7 @@
             ${renderSignalBadge(ghs.signalWord)}
             ${glancePics}
           </div>
-          <div class="glance-row">${disposal.icon} ${escapeHtml(disposalType ? `${disposalType} 폐액` : "폐액 분류 정보 없음")}</div>
+          <div class="glance-row">${disposal.icon} ${escapeHtml(disposalType ? `${disposalType} 폐액` : (disposal.glance || "폐액 분류 정보 없음"))}</div>
           ${incompatCount
             ? `<button type="button" class="glance-incompat" data-jump-incompat>⚠️ 섞으면 위험한 물질 ${incompatCount}개</button>`
             : ""}
@@ -4032,7 +4065,7 @@
             ${majorHHtml}
             ${otherHtml}
           `
-        : `<div class="ghs-empty">PubChem에 등록된 GHS 유해성 분류가 없어요. 유해성이 낮거나 분류되지 않은 물질일 수 있으니 MSDS를 함께 확인하세요.</div>`;
+        : `<div class="ghs-empty">PubChem에 등록된 GHS 유해성 분류가 없어요. 유해성이 없다는 뜻은 아니니, 시약병 라벨과 MSDS를 꼭 확인하세요.</div>`;
 
       const physicalHtml = isAqueous
         ? `<div class="phys-aqueous-box">수용액 시약은 농도에 따라 끓는점, 밀도 등이 달라요. PubChem 값은 순수 물질(예: 염산은 염화수소 기체) 기준이라 실제 시약과 다르니, 시약병 라벨과 MSDS를 확인하세요.</div>`
@@ -4094,7 +4127,8 @@
                   <div class="disposal-icon" aria-hidden="true">${disposal.icon}</div>
                   <div>
                     <div class="disposal-label">${escapeHtml(disposal.title)}</div>
-                    <div class="disposal-desc">${escapeHtml(disposal.desc)}</div>
+                    ${disposal.desc ? `<div class="disposal-desc">${escapeHtml(disposal.desc)}</div>` : ""}
+                    ${disposal.note ? `<div class="disposal-warn">${escapeHtml(disposal.note)}</div>` : ""}
                   </div>
                 </div>
               </div>
@@ -4247,7 +4281,7 @@
           cas,
           ghs,
           physical: isAqueous ? null : physical,
-          disposal: getDisposalBlock(koreanName),
+          disposal: getDisposalBlock(koreanName, properties.MolecularFormula),
           isAqueous
         });
         renderReagentRelated(koreanName);
@@ -4382,12 +4416,12 @@
 
     // ===== 시약 목록 (사전 50종, PubChem 호출 없음) =====
     // 폐액 분류 → 화면 표시 이름과 배지 색 클래스
-    const DISPOSAL_LABEL = { "할로겐 유기": "할로젠 유기" };
+    const DISPOSAL_LABEL = { "할로젠 유기": "할로젠 유기" };
     const DISPOSAL_BADGE_CLASS = {
       "산성": "waste-acid",
       "염기성": "waste-base",
-      "할로겐 유기": "waste-halo",
-      "비할로겐 유기": "waste-organic",
+      "할로젠 유기": "waste-halo",
+      "비할로젠 유기": "waste-organic",
       "무기": "waste-inorg",
       "중금속": "waste-heavy",
       "산화제": "waste-oxid",
