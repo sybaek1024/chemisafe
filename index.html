@@ -55,6 +55,24 @@
       margin-bottom: 12px;
     }
 
+    /* 로고·제목은 홈으로 가는 버튼 */
+    .brand[role="button"],
+    .topbar-logo {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .brand[role="button"]:hover,
+    .topbar-logo:hover { opacity: 0.72; }
+
+    .brand[role="button"]:focus-visible,
+    .topbar-logo:focus-visible {
+      outline: 3px solid rgba(61, 184, 168, 0.55);
+      outline-offset: 3px;
+      border-radius: 14px;
+    }
+
     .logo {
       width: 52px;
       height: 52px;
@@ -109,7 +127,9 @@
       backdrop-filter: blur(12px);
       box-shadow: 0 4px 16px rgba(45, 120, 140, 0.08);
       transform: translateY(-110%);
-      transition: transform 0.35s ease;
+      /* 숨겨진 동안에는 Tab 키로 로고에 가지 않도록 (올라가는 애니메이션이 끝난 뒤 숨김) */
+      visibility: hidden;
+      transition: transform 0.35s ease, visibility 0s linear 0.35s;
       pointer-events: none;
     }
 
@@ -123,6 +143,8 @@
 
     body.searched .topbar {
       transform: translateY(0);
+      visibility: visible;
+      transition: transform 0.35s ease, visibility 0s;
       pointer-events: auto;
     }
 
@@ -732,6 +754,15 @@
       line-height: 1.4;
     }
 
+    /* 물리적 성질 값 바로 아래 측정 조건 (작고 연한 회색) */
+    .info-item .phys-cond {
+      margin-top: 2px;
+      font-size: 0.78em;
+      font-weight: 500;
+      color: #a3acb4;
+      line-height: 1.4;
+    }
+
     .phys-note {
       margin-top: 10px;
       font-size: 0.8rem;
@@ -912,6 +943,35 @@
       font-size: 0.85rem;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
+      /* 좁은 화면에서 버튼이 넘치지 않게: 이름과 화학식이 필요하면 줄바꿈 */
+      max-width: 100%;
+      min-width: 0;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      border-radius: 16px;
+    }
+
+    /* 시약 이름 옆 화학식: 이름보다 조금 작은 회색 (숫자는 <sub>) */
+    .name-formula {
+      display: inline-block;
+      font-size: 0.85em;
+      font-weight: 500;
+      color: #7d8791;
+      overflow-wrap: anywhere;
+    }
+
+    .name-formula sub { font-size: 0.75em; line-height: 0; }
+
+    .el-reagents .quick-btns button {
+      max-width: 100%;
+      min-width: 0;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      border-radius: 16px;
     }
 
     .incompat-box button:hover {
@@ -2022,13 +2082,13 @@
 <body>
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <button type="button" id="topbarHome" class="topbar-logo" aria-label="처음 화면으로">Ch</button>
+      <button type="button" id="topbarHome" class="topbar-logo" aria-label="케미세이프 홈으로 가기">Ch</button>
       <div id="topbarSlot" class="topbar-slot"></div>
     </div>
   </header>
   <div class="container">
     <header class="hero">
-      <div class="brand">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="케미세이프 홈으로 가기">
         <div class="logo" aria-hidden="true">Ch</div>
         <h1>케미<span>세이프</span></h1>
       </div>
@@ -3539,18 +3599,99 @@
       if (searched) searchInput.value = lastReagentQuery;
     }
 
-    // 상단 바의 Ch 로고: 처음 화면(큰 로고 + 시약 목록)으로 돌아감
+    // ===== 홈 화면 =====
+    // 지금 화면이 이미 처음 상태(홈)인지 확인
+    function isAtHome() {
+      const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab || "reagent";
+      return activeTab === "reagent" &&
+        reagentView === "list" &&
+        !document.body.classList.contains("searched") &&
+        reagentCategory === "all" &&
+        reagentFilter === "" &&
+        !reagentFormulaGroup &&
+        !searchInput.value &&
+        !equipDetailName &&
+        equipCategory === "all" &&
+        !equipSearchInput.value &&
+        !elemSearchInput.value &&
+        selectedElementZ === null &&
+        selectedGroup === null;
+    }
+
+    // 뒤로 가기로 돌아올 수 있게, 지금 화면의 상태를 저장
+    function captureScreenSnapshot() {
+      return {
+        tab: document.querySelector(".tab-btn.active")?.dataset.tab || "reagent",
+        reagentCategory,
+        reagentFilter,
+        formulaGroup: reagentFormulaGroup ? { names: reagentFormulaGroup.names.slice(), key: reagentFormulaGroup.key } : null,
+        equipCategory,
+        equipSearch: equipSearchInput.value,
+        elemSearch: elemSearchInput.value,
+        elemZ: selectedElementZ,
+        elemGroup: selectedGroup,
+        scrollY: Math.round(window.scrollY)
+      };
+    }
+
+    // 저장해 둔 화면 상태로 되돌림 (홈에서 뒤로 가기)
+    function restoreScreenSnapshot(snap) {
+      if (!snap) return;
+      reagentCategory = snap.reagentCategory || "all";
+      reagentFilter = snap.reagentFilter || "";
+      reagentFormulaGroup = snap.formulaGroup || null;
+      searchInput.value = reagentFilter;
+      renderReagentCategoryBar();
+      renderReagentList();
+
+      equipCategory = snap.equipCategory || "all";
+      equipSearchInput.value = snap.equipSearch || "";
+      refreshEquipmentView();
+
+      elemSearchInput.value = snap.elemSearch || "";
+      switchTab(snap.tab || "reagent");
+
+      const y = snap.scrollY || 0;
+      if (snap.tab === "element") {
+        ensureElementTab().then((ok) => {
+          if (!ok) return;
+          if (snap.elemGroup) selectGroup(snap.elemGroup);
+          else if (snap.elemZ) selectElement(snap.elemZ);
+          else if (snap.elemSearch) applyElementSearch(snap.elemSearch);
+          window.scrollTo(0, y);
+        });
+      } else {
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    }
+
+    // 모든 화면 상태를 처음 상태로 되돌림: 상단 바 해제, 시약 탭 + 전체 분류, 검색어·상세 화면·분류 선택 초기화, 맨 위로 스크롤
     function resetToHome() {
       searchSeq += 1;
       lastReagentQuery = "";
-      // 열려 있던 상세 화면의 기록은 현재 칸을 빈 기록으로 바꿔서 정리
-      try {
-        if (history.state && (history.state.reagentDetail || history.state.equipDetail)) history.replaceState(null, "");
-      } catch (error) { /* 무시 */ }
+      cancelPubchemSuggest();
+      hideSuggest();
+      searchBtn.disabled = false;
+
+      // 실험기구: 상세 화면 닫기, 분류·검색어 초기화
       if (equipDetailName) {
         equipRestoreScroll = false;
         hideEquipDetail();
       }
+      equipCategory = "all";
+      equipSearchInput.value = "";
+      refreshEquipmentView();
+
+      // 원소: 검색어·선택한 원소·분류 초기화
+      elemSearchInput.value = "";
+      selectedElementZ = null;
+      selectedGroup = null;
+      markSelectedElement(0);
+      applyGroupDim();
+      elementCard.dataset.mode = "";
+      elementCard.innerHTML = "";
+
+      // 시약: 상세 화면 닫기, 분류·검색어 초기화
       reagentCategory = "all";
       reagentFilter = "";
       reagentFormulaGroup = null;
@@ -3564,6 +3705,24 @@
       }
       switchTab("reagent");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // 로고·제목을 눌렀을 때: 홈 화면으로 이동. 휴대폰 뒤로 가기를 누르면 바로 전 화면으로 돌아오도록 기록을 남김
+    // options.history === "none": 뒤로·앞으로 가기로 열린 경우(기록을 건드리지 않음)
+    function goHome(options = {}) {
+      if (options.history !== "none" && !isAtHome()) {
+        try {
+          // 지금 칸에는 떠나는 화면의 상태를 저장하고, 홈은 새 칸으로 추가
+          const leaving = Object.assign({}, history.state || {}, { screen: captureScreenSnapshot() });
+          delete leaving.home; // 홈 기록에서 다른 화면으로 옮겨 간 경우, 이 칸은 더 이상 홈이 아님
+          // 눈에 보이는 화면이 이 칸의 상세 화면이 아니면(예: 상세를 연 뒤 다른 탭으로 옮김) 상세 정보는 빼고 탭 상태로 복원
+          if (!(reagentView === "detail" && isReagentTabActive())) delete leaving.reagentDetail;
+          if (!(equipDetailName && isEquipTabActive())) delete leaving.equipDetail;
+          history.replaceState(leaving, "");
+          history.pushState({ home: true }, "");
+        } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
+      }
+      resetToHome();
     }
 
     function escapeHtml(text) {
@@ -3585,6 +3744,12 @@
       return escapeHtml(formula).replace(/&#\d+;|(\d+)/g, (match, digits) =>
         digits ? `<sub>${digits}</sub>` : match
       );
+    }
+
+    // 버튼·카드에 쓰는 "한글 이름 + 화학식" (화학식은 이름보다 조금 작은 회색, 좁은 화면에서는 줄바꿈)
+    function nameWithFormulaHtml(koreanName) {
+      const formula = LAB_FORMULAS[koreanName];
+      return `${escapeHtml(koreanName)}${formula ? ` <span class="name-formula">${formulaToHtml(formula)}</span>` : ""}`;
     }
 
     function switchTab(tabName) {
@@ -3991,13 +4156,17 @@
           if (/>|greater than|above|over/.test(low)) out += " 이상";
           else if (/<|less than|below/.test(low)) out += " 미만";
           if (kind !== "flash" && /decomp/.test(low)) out += " (분해)";
-          if (kind === "flash") { if (/closed|c\.c\./.test(low)) out += " (밀폐식)"; else if (/open|o\.c\./.test(low)) out += " (개방식)"; }
-          return out;
+          if (kind === "flash") {
+            // 측정 방식은 값이 아니라 조건(cond)으로 따로 돌려줌
+            const method = /closed|c\.c\./.test(low) ? "밀폐식 측정" : /open|o\.c\./.test(low) ? "개방식 측정" : "측정 방식 정보 없음";
+            return { value: out, cond: method };
+          }
+          return { value: out, cond: "1기압 기준" };
         }
-        if (best) return best;
-        if (kind !== "flash" && vals.some(s => /decomp/i.test(s))) return "분해됨";
-        if (kind !== "flash" && vals.some(s => /sublim/i.test(s))) return "승화함";
-        return "정보 없음";
+        if (best) return { value: best, cond: "" };
+        if (kind !== "flash" && vals.some(s => /decomp/i.test(s))) return { value: "분해됨", cond: "" };
+        if (kind !== "flash" && vals.some(s => /sublim/i.test(s))) return { value: "승화함", cond: "" };
+        return { value: "정보 없음", cond: "" };
       }
       if (kind === "density") {
         for (const s of vals) {
@@ -4006,14 +4175,14 @@
           const m = s.match(new RegExp("(?:^|density[^0-9]{0,20}|sp\\.? ?gr[^0-9]{0,10}|specific gravity[^0-9]{0,10})" + num));
           if (!m) continue;
           const v = parseFloat(m[1]); if (!(v > 0.3 && v < 25)) continue;
-          const hasUnit = /g\/(cm|cu ?cm|ml)/.test(low);
+          // 비중(물과의 무게 비)도 g/cm³와 거의 같으므로 모두 "숫자 g/cm³" (소수점 둘째 자리)로 통일
           const t = s.match(new RegExp(num + "\\s*°\\s*C"));
-          const cond = t && parseFloat(t[1]) !== v ? ` (${fmt(parseFloat(t[1]))} °C)` : "";
-          return hasUnit ? `${v} g/cm³${cond}` : `비중 ${v}${cond}`;
+          const cond = t && parseFloat(t[1]) !== v ? `${fmt(parseFloat(t[1]))} °C 기준` : "측정 온도 정보 없음";
+          return { value: `${v.toFixed(2)} g/cm³`, cond };
         }
-        return "정보 없음";
+        return { value: "정보 없음", cond: "" };
       }
-      return "정보 없음";
+      return { value: "정보 없음", cond: "" };
     }
 
     // kind: 끓는점·녹는점 "temp", 밀도 "density", 인화점 "flash"
@@ -4023,7 +4192,7 @@
         const data = await fetchJson(url);
         return cleanPhys(collectPhysicalInfoValues(data?.Record || data), kind);
       } catch (error) {
-        return "정보 없음";
+        return { value: "정보 없음", cond: "" };
       }
     }
 
@@ -4168,7 +4337,7 @@
                 <div class="incompat-reason">${group.icon} ${escapeHtml(group.reason)}</div>
                 <div class="incompat-pills">
                   ${group.partners.map((partner) => `
-                    <button type="button" data-incompat-query="${escapeHtml(partner)}">${escapeHtml(partner)}</button>
+                    <button type="button" data-incompat-query="${escapeHtml(partner)}">${nameWithFormulaHtml(partner)}</button>
                   `).join("")}
                 </div>
               </div>`).join("")}</div>`
@@ -4281,11 +4450,22 @@
         physical
       } = payload;
       const phys = physical || {};
-      const boilingPoint = phys.boilingPoint || "정보 없음";
-      const meltingPoint = phys.meltingPoint || "정보 없음";
-      const density = phys.density || "정보 없음";
-      const flashPoint = phys.flashPoint || "정보 없음";
-      const hasFlashPoint = flashPoint && flashPoint !== "정보 없음";
+      // 물리적 성질 값: { value, cond } (값과 측정 조건)
+      const physItem = (item) => (item && typeof item === "object" && item.value ? item : { value: "정보 없음", cond: "" });
+      const boilingPoint = physItem(phys.boilingPoint);
+      const meltingPoint = physItem(phys.meltingPoint);
+      const density = physItem(phys.density);
+      const flashPoint = physItem(phys.flashPoint);
+      const hasFlashPoint = flashPoint.value !== "정보 없음";
+      const physCondHtml = (item) => (item.cond ? `<div class="phys-cond">${escapeHtml(item.cond)}</div>` : "");
+      // 밀도 설명 (정보 없음이면 붙이지 않음)
+      const densityNumber = density.value === "정보 없음" ? NaN : parseFloat(density.value);
+      let densityHint = "";
+      if (Number.isFinite(densityNumber)) {
+        if (densityNumber < 1) densityHint = "💧 물보다 가벼워서 물에 떠요";
+        else if (densityNumber > 1) densityHint = "⬇️ 물보다 무거워서 물에 가라앉아요";
+        else densityHint = "물과 밀도가 거의 같아요";
+      }
       const nameKo = koreanName || "한글 이름 미등록";
       const nameNote = (koreanName && REAGENT_NAME_NOTES[koreanName]) || "";
       const formulaHtml = formula
@@ -4376,16 +4556,30 @@
       const physicalHtml = isAqueous
         ? `<div class="phys-aqueous-box">수용액 시약은 농도에 따라 끓는점, 밀도 등이 달라요. PubChem 값은 순수 물질(예: 염산은 염화수소 기체) 기준이라 실제 시약과 다르니, 시약병 라벨과 MSDS를 확인하세요.</div>`
         : `<div class="info-grid">
-            <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(boilingPoint)}</div></div>
-            <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(meltingPoint)}</div></div>
-            <div class="info-item"><div class="label">밀도</div><div class="value">${escapeHtml(density)}</div></div>
+            <div class="info-item">
+              <div class="label">끓는점</div>
+              <div class="value">${escapeHtml(boilingPoint.value)}</div>
+              ${physCondHtml(boilingPoint)}
+            </div>
+            <div class="info-item">
+              <div class="label">녹는점</div>
+              <div class="value">${escapeHtml(meltingPoint.value)}</div>
+              ${physCondHtml(meltingPoint)}
+            </div>
+            <div class="info-item">
+              <div class="label">밀도</div>
+              <div class="value">${escapeHtml(density.value)}</div>
+              ${physCondHtml(density)}
+              ${densityHint ? `<div class="hint">${escapeHtml(densityHint)}</div>` : ""}
+            </div>
             <div class="info-item">
               <div class="label">인화점</div>
-              <div class="value">${escapeHtml(flashPoint)}</div>
+              <div class="value">${escapeHtml(flashPoint.value)}</div>
+              ${physCondHtml(flashPoint)}
               ${hasFlashPoint ? `<div class="hint">인화점이 낮을수록 불이 붙기 쉬워요</div>` : ""}
             </div>
           </div>
-          <p class="phys-note">물리적 성질은 PubChem에 보고된 값 중 하나이며, 측정 조건에 따라 다를 수 있어요.</p>`;
+          <p class="phys-note">물리적 성질은 PubChem에 보고된 값 중 하나이며, 측정 조건에 따라 다를 수 있어요. 밀도는 비중(물과의 무게 비)으로 보고된 값도 g/cm³로 통일해 보여줘요.</p>`;
 
       resultArea.innerHTML = `
         <article class="result-card">
@@ -4774,10 +4968,10 @@
     function renderReagentCard(item, compact = false) {
       return `
         <button type="button" class="reagent-card${compact ? " compact" : ""}" data-reagent-name="${escapeHtml(item.ko)}">
-          <div class="reagent-card-ko">${escapeHtml(item.ko)}</div>
+          <div class="reagent-card-ko">${compact ? nameWithFormulaHtml(item.ko) : escapeHtml(item.ko)}</div>
           <div class="reagent-card-en">${escapeHtml(item.en)}</div>
           <div class="reagent-card-row">
-            <span class="reagent-card-formula">${formulaToHtml(item.formula)}</span>
+            ${compact ? "" : `<span class="reagent-card-formula">${formulaToHtml(item.formula)}</span>`}
             <span class="waste-badge ${DISPOSAL_BADGE_CLASS[item.disposal] || "waste-general"}">${escapeHtml(disposalLabel(item.disposal))}</span>
           </div>
         </button>
@@ -5060,6 +5254,12 @@
       if (state.imgZoom) return;
       if (imgModalOpen) hideImageModal();
 
+      // 홈 기록으로 이동: 열려 있는 상세 화면이 없고 홈 상태가 아니면 홈 화면으로 (상세 화면에서 돌아온 경우는 아래에서 목록으로 닫음)
+      if (state.home && !equipDetailName && reagentView !== "detail") {
+        if (!isAtHome()) goHome({ history: "none" });
+        return;
+      }
+
       const equipName = state.equipDetail;
       const reagentName = state.reagentDetail;
 
@@ -5078,6 +5278,9 @@
       } else if (reagentView === "detail" && !equipName) {
         hideReagentDetail();
       }
+
+      // 홈으로 가기 전에 저장해 둔 화면(목록·기구·원소 탭 등)으로 되돌림
+      if (!equipName && !reagentName && !state.home && state.screen) restoreScreenSnapshot(state.screen);
     });
 
     function renderAccuracyPanel() {
@@ -5605,11 +5808,13 @@
       const blockLabel = info.block ? (ELEMENT_BLOCKS[info.block]?.ko || info.block) : "정보 없음";
       const stateLabel = info.state ? (ELEMENT_STATE_KO[info.state] || info.state) : "정보 없음";
       const density = String(info.density ?? "").trim();
+      const meltingText = formatKelvinAsCelsius(info.melting);
+      const boilingText = formatKelvinAsCelsius(info.boiling);
 
       const reagents = REAGENT_ELEMENT_INDEX.filter((item) => item.symbols.has(symbol));
       const reagentHtml = reagents.length
         ? `<div class="quick-btns">${reagents.map((item) =>
-            `<button type="button" data-reagent="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}</button>`
+            `<button type="button" data-reagent="${escapeHtml(item.ko)}">${nameWithFormulaHtml(item.ko)}</button>`
           ).join("")}</div>`
         : `<p class="el-empty">등록된 시약이 없어요</p>`;
 
@@ -5643,9 +5848,9 @@
               <div class="info-item"><div class="label">원자량</div><div class="value">${textOrNone(info.weight)}</div></div>
               <div class="info-item"><div class="label">분류</div><div class="value">${escapeHtml(blockLabel)}</div></div>
               <div class="info-item"><div class="label">상온 상태</div><div class="value">${escapeHtml(stateLabel)}</div></div>
-              <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(formatKelvinAsCelsius(info.melting))}</div></div>
-              <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(formatKelvinAsCelsius(info.boiling))}</div></div>
-              <div class="info-item"><div class="label">밀도</div><div class="value">${density ? escapeHtml(density) + " g/cm³" : "정보 없음"}</div></div>
+              <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(meltingText)}</div>${meltingText !== "정보 없음" ? `<div class="phys-cond">1기압 기준</div>` : ""}</div>
+              <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(boilingText)}</div>${boilingText !== "정보 없음" ? `<div class="phys-cond">1기압 기준</div>` : ""}</div>
+              <div class="info-item"><div class="label">밀도</div><div class="value">${density ? escapeHtml(density) + " g/cm³" : "정보 없음"}</div>${density ? `<div class="phys-cond">상온 기준</div>` : ""}</div>
               <div class="info-item span-2"><div class="label">전자 배치</div><div class="value">${formatElectronConfig(info.config)}</div></div>
             </div>
           </div>
@@ -6213,7 +6418,15 @@
       if (tile) showEquipDetail(tile.dataset.equip, { replace: true });
     });
 
-    topbarHome.addEventListener("click", resetToHome);
+    // 로고·제목: 홈 화면으로 (클릭, Enter, Space)
+    topbarHome.addEventListener("click", () => goHome());
+    const brandHome = document.getElementById("brandHome");
+    brandHome.addEventListener("click", () => goHome());
+    brandHome.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      goHome();
+    });
 
     renderReagentCategoryBar();
     renderReagentList();
