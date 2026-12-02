@@ -1179,6 +1179,48 @@
       font-size: 0.92rem;
     }
 
+    /* 같은 화학식을 가진 시약이 여러 개일 때 보여 주는 안내 */
+    .reagent-group-notice {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 12px 14px;
+      border: 1px solid #cfe5df;
+      border-radius: 12px;
+      background: #f2faf7;
+    }
+
+    .reagent-group-title {
+      flex: 1 1 100%;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--mint-dark);
+    }
+
+    .reagent-group-sub {
+      flex: 1 1 auto;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .reagent-group-formula {
+      font-weight: 800;
+      color: var(--text, #2b3a38);
+    }
+
+    .reagent-group-clear {
+      border: 1px solid #cfe5df;
+      background: #fff;
+      color: var(--mint-dark);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     #reagentDetailView .equip-back { margin-top: 2px; }
 
     /* 목록으로 돌아올 때 위치를 정확히 복원하기 위해 잠깐 애니메이션을 끔 */
@@ -2295,7 +2337,7 @@
     // 목록에서 쓰는 분류 이름("할로젠 유기", "비할로젠 유기")에 맞춰 줌
     const EXTRA_DISPOSAL_ALIAS = { "할로젠 유기": "할로젠 유기", "비할로젠 유기": "비할로젠 유기" };
 
-    const EXTRA_SEARCH_NAMES = { "염화코발트(II)": "cobaltous chloride" };
+    const EXTRA_SEARCH_NAMES = { "염화코발트(II)": "cobaltous chloride", "황화나트륨": "sodium sulphide" };
 
     const DISPOSAL_LABEL_FOR_TIP = { "할로젠 유기": "할로젠 유기" };
 
@@ -2344,6 +2386,166 @@
       if (key && !FORMULA_TO_KOREAN[key]) FORMULA_TO_KOREAN[key] = reagent.ko;
       const stripped = key.replace(/\(aq\)/g, "");
       if (stripped && stripped !== key && !FORMULA_TO_KOREAN[stripped]) FORMULA_TO_KOREAN[stripped] = reagent.ko;
+    }
+
+    // ===== 화학식 비교: 원소별 개수를 세어서 같은 화학식인지 판단 =====
+    // (예: C3H8O, (CH3)2CHOH, CH3CH2CH2OH 는 모두 C3H8O 로 같게 봄. 대소문자·괄호·아래첨자 표기 차이는 무시)
+    const FORMULA_ELEMENT_SET = new Set((
+      "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr " +
+      "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu " +
+      "Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr " +
+      "Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og"
+    ).split(" "));
+
+    function prepareFormulaText(text) {
+      return String(text || "")
+        .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) => SUBSCRIPT_TO_DIGIT[ch] || ch)
+        .replace(/\(aq\)/gi, "")
+        .replace(/[（\[［]/g, "(")
+        .replace(/[）\]］]/g, ")")
+        .replace(/[•·]/g, "·")
+        .replace(/\s+/g, "");
+    }
+
+    // 알파벳 덩어리(예: "CH", "cl")를 원소 기호 목록으로 쪼갬. strict=true면 대소문자를 그대로 지킴
+    function segmentLetterRun(run, strict) {
+      if (strict) {
+        const pieces = run.match(/[A-Z][a-z]*/g);
+        if (!pieces || pieces.join("") !== run) return [];
+        return pieces.every((piece) => FORMULA_ELEMENT_SET.has(piece)) ? [pieces] : [];
+      }
+      const lower = run.toLowerCase();
+      const results = [];
+      const walk = (index, acc) => {
+        if (results.length >= 24) return;
+        if (index === lower.length) {
+          results.push(acc.slice());
+          return;
+        }
+        for (const len of [1, 2]) {
+          if (index + len > lower.length) continue;
+          const part = lower.slice(index, index + len);
+          const symbol = part[0].toUpperCase() + part.slice(1);
+          if (!FORMULA_ELEMENT_SET.has(symbol)) continue;
+          acc.push(symbol);
+          walk(index + len, acc);
+          acc.pop();
+        }
+      };
+      walk(0, []);
+      return results;
+    }
+
+    // 원소 기호·숫자·괄호·"·" 토큰 목록 → 원소별 개수 Map (계산할 수 없으면 null)
+    function countFormulaTokens(tokens) {
+      const parts = [[]];
+      for (const token of tokens) {
+        if (token === "·") parts.push([]);
+        else parts[parts.length - 1].push(token);
+      }
+      const total = new Map();
+      const add = (map, element, amount) => map.set(element, (map.get(element) || 0) + amount);
+
+      for (const part of parts) {
+        if (!part.length) return null;
+        let multiplier = 1;
+        let start = 0;
+        if (/^\d+$/.test(part[0])) {
+          multiplier = Number(part[0]);
+          start = 1;
+        }
+        let top = new Map();
+        const stack = [];
+        for (let i = start; i < part.length; i += 1) {
+          const token = part[i];
+          if (token === "(") {
+            stack.push(top);
+            top = new Map();
+          } else if (token === ")") {
+            if (!stack.length) return null;
+            let times = 1;
+            if (i + 1 < part.length && /^\d+$/.test(part[i + 1])) {
+              times = Number(part[i + 1]);
+              i += 1;
+            }
+            const inner = top;
+            top = stack.pop();
+            inner.forEach((count, element) => add(top, element, count * times));
+          } else if (/^\d+$/.test(token)) {
+            return null;
+          } else {
+            let times = 1;
+            if (i + 1 < part.length && /^\d+$/.test(part[i + 1])) {
+              times = Number(part[i + 1]);
+              i += 1;
+            }
+            add(top, token, times);
+          }
+        }
+        if (stack.length) return null;
+        top.forEach((count, element) => add(total, element, count * multiplier));
+      }
+      return total;
+    }
+
+    // 원소별 개수 → 비교용 문자열 (Hill 순서: C, H, 나머지 알파벳순. 탄소가 없으면 전부 알파벳순)
+    function formulaCountsKey(counts) {
+      const elements = [...counts.keys()].filter((element) => counts.get(element) > 0);
+      if (!elements.length) return null;
+      const hasCarbon = elements.includes("C");
+      const rank = (element) => (hasCarbon && element === "C" ? 0 : hasCarbon && element === "H" ? 1 : 2);
+      elements.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      return elements.map((element) => element + (counts.get(element) > 1 ? counts.get(element) : "")).join("");
+    }
+
+    // 화학식 글자 → 가능한 비교용 문자열들. 대문자가 제대로 있으면 그대로 읽고, 안 되면 소문자로 본 모든 경우를 시도함
+    function formulaKeyCandidates(text) {
+      const prepared = prepareFormulaText(text);
+      if (!prepared || !/[A-Za-z]/.test(prepared) || !/^[A-Za-z0-9()·]+$/.test(prepared)) return new Set();
+      const tokens = prepared.match(/[A-Za-z]+|\d+|[()·]/g) || [];
+
+      for (const strict of [true, false]) {
+        const options = tokens.map((token) => (/^[A-Za-z]+$/.test(token) ? segmentLetterRun(token, strict) : [[token]]));
+        if (options.some((option) => !option.length)) continue;
+        let combos = [[]];
+        for (const option of options) {
+          const next = [];
+          for (const combo of combos) {
+            for (const choice of option) next.push(combo.concat(choice));
+          }
+          combos = next.slice(0, 200);
+        }
+        const keys = new Set();
+        for (const combo of combos) {
+          const counts = countFormulaTokens(combo);
+          const key = counts && formulaCountsKey(counts);
+          if (key) keys.add(key);
+        }
+        if (keys.size) return keys;
+      }
+      return new Set();
+    }
+
+    const ELEMENT_KEY_TO_REAGENTS = {};
+    for (const reagent of REAGENTS) {
+      const keys = formulaKeyCandidates(reagent.formula);
+      if (keys.size !== 1) continue;
+      const key = [...keys][0];
+      (ELEMENT_KEY_TO_REAGENTS[key] = ELEMENT_KEY_TO_REAGENTS[key] || []).push(reagent.ko);
+    }
+
+    // 사전에서 같은 화학식(원소별 개수가 같은)인 시약들. 시약 목록 순서로 돌려줌
+    function findReagentsByFormula(text) {
+      const keys = formulaKeyCandidates(text);
+      const names = new Set();
+      let firstKey = null;
+      keys.forEach((key) => {
+        (ELEMENT_KEY_TO_REAGENTS[key] || []).forEach((name) => {
+          names.add(name);
+          if (!firstKey) firstKey = key;
+        });
+      });
+      return { names: REAGENTS.filter((item) => names.has(item.ko)).map((item) => item.ko), key: firstKey };
     }
 
     function looksLikeFormulaQuery(query) {
@@ -3283,6 +3485,8 @@
     let reagentDetailName = null;
     let reagentCategory = "all";
     let reagentFilter = "";
+    // 같은 화학식을 가진 시약이 여러 개일 때: { names: [한글 이름들], key: 화학식 } (없으면 null)
+    let reagentFormulaGroup = null;
     let reagentListScrollY = 0;
     let reagentRestoreScroll = true;
 
@@ -3349,6 +3553,7 @@
       }
       reagentCategory = "all";
       reagentFilter = "";
+      reagentFormulaGroup = null;
       if (reagentView === "detail") {
         hideReagentDetail({ restoreScroll: false });
       } else {
@@ -3406,6 +3611,18 @@
           apiName: KOREAN_TO_API_NAME[trimmed],
           koreanName: trimmed,
           displayEnglish: KOREAN_TO_ENGLISH[trimmed]
+        };
+      }
+
+      // 화학식으로 검색했는데 사전에 같은 화학식(원소별 개수가 같음)을 가진 시약이 2개 이상이면 고르게 함
+      const sameFormula = findReagentsByFormula(trimmed);
+      if (sameFormula.names.length >= 2) {
+        return {
+          apiName: null,
+          koreanName: null,
+          displayEnglish: trimmed,
+          formulaGroup: sameFormula.names,
+          formulaGroupKey: sameFormula.key
         };
       }
 
@@ -4307,6 +4524,31 @@
       `;
     }
 
+    // 같은 화학식을 가진 시약이 여러 개일 때: 목록 화면으로 돌아와 해당 시약 카드만 보여 줌
+    function showFormulaGroup(query, resolved) {
+      reagentFormulaGroup = { names: resolved.formulaGroup, key: resolved.formulaGroupKey };
+      reagentFilter = query;
+      lastReagentQuery = query;
+      cancelPubchemSuggest();
+      hideSuggest();
+      searchBtn.disabled = false;
+
+      if (reagentView === "detail") {
+        // 상세 화면에서 검색한 경우: 상세 기록을 정리하고 목록으로 돌아감
+        try {
+          if (history.state && history.state.reagentDetail) history.replaceState(null, "");
+        } catch (error) { /* 무시 */ }
+        hideReagentDetail({ restoreScroll: false });
+      } else {
+        if (!isReagentTabActive()) switchTab("reagent");
+        renderReagentCategoryBar();
+        renderReagentList();
+      }
+      searchInput.value = query;
+      searchInput.blur();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function searchChemical(rawQuery, options = {}) {
       const query = normalizeQuery(rawQuery);
       if (!query) {
@@ -4316,6 +4558,14 @@
 
       const requestId = ++searchSeq;
       const resolved = resolveSearchName(query);
+
+      // 같은 화학식을 가진 시약이 여러 개면 상세 화면으로 가지 않고, 해당 시약 카드만 목록으로 보여 줌
+      if (resolved.formulaGroup) {
+        showFormulaGroup(query, resolved);
+        return;
+      }
+      // 다른 검색을 하면 이전 화학식 목록은 닫음 (목록 카드에서 들어온 경우는 돌아왔을 때 다시 보이도록 유지)
+      if (!options.keepFormulaGroup) reagentFormulaGroup = null;
       lastReagentQuery = query;
       openReagentDetailView(query, options);
       hideSuggest();
@@ -4560,6 +4810,26 @@
     }
 
     function renderReagentList() {
+      // 같은 화학식을 가진 시약이 여러 개일 때: 안내 + 해당 시약 카드만 보여 줌
+      if (reagentFormulaGroup) {
+        const groupItems = reagentFormulaGroup.names
+          .map((name) => REAGENTS.find((item) => item.ko === name))
+          .filter(Boolean);
+        reagentCatBar.style.display = "none";
+        reagentGrid.innerHTML = `
+          <div class="reagent-group-notice">
+            <div class="reagent-group-title">🔎 이 화학식을 가진 시약이 여러 개예요</div>
+            <div class="reagent-group-sub">
+              <span class="reagent-group-formula">${formulaToHtml(reagentFormulaGroup.key)}</span>
+              · ${groupItems.length}개 중에서 원하는 시약을 골라 주세요
+            </div>
+            <button type="button" class="reagent-group-clear" data-reagent-group-clear>전체 목록 보기</button>
+          </div>
+          ${groupItems.map((item) => renderReagentCard(item)).join("")}
+        `;
+        return;
+      }
+      reagentCatBar.style.display = "";
       const items = REAGENTS.filter((item) =>
         (reagentCategory === "all" || item.disposal === reagentCategory) &&
         reagentMatchesQuery(item, reagentFilter)
@@ -5617,13 +5887,22 @@
       const button = event.target.closest("[data-reagent-cat]");
       if (!button) return;
       reagentCategory = button.dataset.reagentCat;
+      reagentFormulaGroup = null;
       renderReagentCategoryBar();
       renderReagentList();
     });
 
     reagentGrid.addEventListener("click", (event) => {
+      if (event.target.closest("[data-reagent-group-clear]")) {
+        reagentFormulaGroup = null;
+        reagentFilter = "";
+        searchInput.value = "";
+        renderReagentCategoryBar();
+        renderReagentList();
+        return;
+      }
       const card = event.target.closest("[data-reagent-name]");
-      if (card) searchChemical(card.dataset.reagentName);
+      if (card) searchChemical(card.dataset.reagentName, { keepFormulaGroup: !!reagentFormulaGroup });
     });
 
     reagentDetailView.addEventListener("click", (event) => {
@@ -5651,6 +5930,7 @@
       }
       // 처음 화면(목록)에서는 입력하는 즉시 목록을 거르고, 상단 바(상세 화면)에서는 자동완성을 보여줌
       if (!document.body.classList.contains("searched")) {
+        reagentFormulaGroup = null;
         reagentFilter = searchInput.value;
         renderReagentList();
         hideSuggest();
