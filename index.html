@@ -226,6 +226,13 @@
       display: none;
     }
 
+    body.searched.equip-mode .equip-panel > .search-wrap,
+    body.searched.element-mode .element-panel > .search-wrap,
+    body.searched.equip-mode #afterSearchTools,
+    body.searched.element-mode #afterSearchTools {
+      display: none;
+    }
+
     body.searched #resultArea,
     body.searched #incompat-section,
     body.searched .result-card,
@@ -265,7 +272,8 @@
 
     .search-panel,
     .catalog-panel,
-    .equip-panel {
+    .equip-panel,
+    .element-panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -448,6 +456,14 @@
       color: var(--muted);
       margin-top: 4px;
       font-size: 0.86rem;
+    }
+
+    .name-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted);
+      font-weight: 500;
     }
 
     .aqueous-alert {
@@ -868,60 +884,281 @@
       font-weight: 500;
     }
 
-    .equip-list { display: grid; gap: 12px; margin-top: 16px; }
+    /* ===== 실험기구: 그림 카드 격자 + 상세 화면 ===== */
+    .equip-list { margin-top: 16px; }
 
-    .equip-card summary {
-      list-style: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 18px;
-      user-select: none;
-    }
-
-    .equip-card summary::-webkit-details-marker { display: none; }
-
-    .equip-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--mint-soft);
+    .equip-grid {
       display: grid;
-      place-items: center;
-      font-size: 1.35rem;
-      flex-shrink: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .equip-title {
-      font-weight: 800;
-      font-size: 1.05rem;
+    .equip-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 10px 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      font-family: inherit;
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
     }
+
+    .equip-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint);
+      box-shadow: 0 8px 18px rgba(61, 184, 168, 0.18);
+    }
+
+    .equip-tile-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .equip-tile .acc-badge { margin-left: 0; }
+
+    .equip-tile-en {
+      margin-top: -4px;
+      font-size: 0.74rem;
+      line-height: 1.25;
+      color: var(--muted);
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .equip-tile.compact .equip-tile-en { font-size: 0.68rem; margin-top: -3px; }
 
     .equip-hint {
-      color: var(--muted);
-      font-size: 0.84rem;
-    }
-
-    .equip-body {
-      padding: 0 18px 18px;
-      border-top: 1px solid #eef4f7;
-    }
-
-    .equip-body h4 {
-      margin: 14px 0 6px;
-      font-size: 0.9rem;
-      color: var(--sky);
-    }
-
-    .equip-body ol,
-    .equip-body ul {
-      padding-left: 18px;
+      margin-top: 8px;
+      font-size: 0.92rem;
       color: var(--text);
+    }
+
+    /* ===== 시약 목록 카드 격자 ===== */
+    .reagent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .reagent-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+      padding: 12px 12px 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      font-family: inherit;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .reagent-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint);
+      box-shadow: 0 8px 18px rgba(61, 184, 168, 0.18);
+    }
+
+    .reagent-card-ko {
+      font-weight: 800;
+      font-size: 0.98rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .reagent-card-en {
+      font-size: 0.74rem;
+      line-height: 1.3;
+      color: var(--muted);
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .reagent-card-formula {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #2f6f93;
+      overflow-wrap: anywhere;
+    }
+
+    .reagent-card .waste-badge { margin-top: auto; }
+    .reagent-card-formula { margin-bottom: 8px; }
+
+    .waste-badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+
+    .waste-acid { background: #fde0e0; color: #a02b2b; }
+    .waste-base { background: #dbe8fb; color: #24559c; }
+    .waste-halo { background: #ebe1fa; color: #5a3d9a; }
+    .waste-organic { background: #ffe5cc; color: #9a5600; }
+    .waste-inorg { background: #dde6ed; color: #3f5a6b; }
+    .waste-heavy { background: #ebdccd; color: #6b4423; }
+    .waste-oxid { background: #fff5bf; color: #7a6200; }
+    .waste-general { background: #dcf2dc; color: #2c6b34; }
+
+    .reagent-card.compact { padding: 8px 10px 10px; border-radius: 14px; }
+    .reagent-card.compact .reagent-card-ko { font-size: 0.86rem; }
+    .reagent-card.compact .reagent-card-formula { margin-top: 2px; font-size: 0.76rem; }
+
+    .reagent-related { margin: 22px 0; }
+    .reagent-related:empty { display: none; }
+
+    .reagent-related .reagent-grid {
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .reagent-empty {
+      grid-column: 1 / -1;
+      padding: 28px 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #reagentDetailView .equip-back { margin-top: 2px; }
+
+    /* 목록으로 돌아올 때 위치를 정확히 복원하기 위해 잠깐 애니메이션을 끔 */
+    body.instant .hero,
+    body.instant .topbar,
+    body.instant .tab-btn { transition: none; }
+
+    @media (max-width: 640px) {
+      .reagent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .reagent-card { padding: 10px 10px 10px; }
+      .search-panel { padding: 16px; }
+    }
+
+    .equip-tile.compact { padding: 6px 6px 8px; gap: 6px; border-radius: 14px; }
+    .equip-tile.compact .equip-tile-name { font-size: 0.78rem; }
+
+    .equip-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sky-soft), var(--mint-soft));
+    }
+
+    .equip-art-svg {
+      width: 78%;
+      height: 78%;
+      transition: opacity 0.2s;
+    }
+
+    .equip-art-svg svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .equip-art-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .equip-art.has-photo .equip-art-photo { opacity: 1; }
+    .equip-art.has-photo .equip-art-svg { opacity: 0; }
+
+    .equip-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+      border: 1px solid #c9e3f2;
+      background: var(--sky-soft);
+      color: #2f6f93;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .equip-back:hover { background: #dceff8; }
+
+    .equip-detail-card .card-head { text-align: center; }
+
+    .equip-hero-art {
+      width: min(240px, 70%);
+      margin: 0 auto 14px;
+    }
+
+    .equip-hero-art .equip-art {
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .equip-head-badge { margin-top: 10px; }
+    .equip-head-badge .acc-badge { margin-left: 0; font-size: 0.8rem; padding: 4px 12px; }
+
+    .equip-detail-card .glance-box .acc-note { margin-top: 0; }
+
+    .equip-warn {
+      background: #fff5f5;
+      border: 1px solid #f6c9c9;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: #8f2c2c;
+    }
+
+    .equip-warn-title { font-weight: 800; margin-bottom: 2px; }
+
+    .equip-detail-card .fold-body ol,
+    .equip-detail-card .fold-body ul {
+      margin: 0;
+      padding-left: 18px;
       font-size: 0.94rem;
     }
 
-    .equip-body li { margin: 4px 0; }
+    .equip-detail-card .fold-body li { margin: 4px 0; }
+
+    .equip-detail-card .detail-toggle { margin-bottom: 18px; }
+
+    .equip-related { margin: 22px 0; }
+
+    .equip-related .equip-grid {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .equip-tile { padding: 8px 8px 10px; }
+      .equip-hero-art { width: min(220px, 80%); }
+    }
 
     .accuracy-panel {
       background: linear-gradient(135deg, #fffaf0, #f0f8fd);
@@ -1184,6 +1421,280 @@
       font-size: 0.85rem;
     }
 
+    /* ===== 원소 탭 ===== */
+    .element-panel { padding: 16px; }
+    .element-panel > .search-wrap { margin-bottom: 14px; }
+
+    .pt-hint {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pt-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pt-group-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: #fff;
+      color: #2b3a44;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: box-shadow 0.12s, transform 0.12s;
+    }
+
+    .pt-group-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(45, 120, 140, 0.2); }
+
+    .pt-group-btn[aria-pressed="true"] {
+      font-weight: 800;
+      border-color: var(--mint-dark);
+      box-shadow: 0 0 0 2px var(--mint-dark);
+    }
+
+    .pt-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+
+    .pt-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 8px;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(45px, 1fr));
+      grid-template-rows: repeat(7, 58px) 14px repeat(2, 58px);
+      gap: 3px;
+      min-width: 861px;
+    }
+
+    .pt-cell,
+    .pt-ph {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      min-width: 0;
+      padding: 2px 1px;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      border-radius: 8px;
+      font-family: inherit;
+      color: #2b3a44;
+      line-height: 1.15;
+    }
+
+    .pt-cell {
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+    }
+
+    .pt-ph, .pt-row-label { transition: opacity 0.15s; }
+
+    .pt-tip {
+      position: fixed;
+      z-index: 60;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(30, 42, 50, 0.92);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .pt-tip[hidden] { display: none; }
+
+    .pt-cell.dim,
+    .pt-ph.dim,
+    .pt-row-label.dim { opacity: 0.25; }
+
+    .pt-cell.dim.selected { opacity: 1; }
+
+    .pt-cell:hover {
+      transform: scale(1.08);
+      z-index: 2;
+      box-shadow: 0 4px 12px rgba(45, 120, 140, 0.25);
+    }
+
+    .pt-cell.selected {
+      outline: 3px solid var(--mint-dark);
+      outline-offset: 0;
+      z-index: 3;
+      box-shadow: 0 6px 16px rgba(42, 154, 140, 0.4);
+    }
+
+    .pt-ph {
+      font-size: 0.6rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pt-row-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pt-num { font-size: 0.6rem; opacity: 0.75; }
+    .pt-sym { font-size: 1rem; font-weight: 800; }
+    .pt-name { font-size: 0.56rem; white-space: nowrap; letter-spacing: -0.02em; }
+    .pt-name.len5 { font-size: 0.5rem; }
+    .pt-name.len6 { font-size: 0.44rem; }
+
+    #elementCard { scroll-margin-top: 76px; }
+    .element-card { margin-bottom: 22px; }
+
+    .el-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    .el-badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .el-badge.heavy { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3b9b9; }
+    .el-badge.radio { background: #fff4c2; color: #8a6a00; border: 1px solid #ecd36c; }
+
+    .el-body { padding: 16px 24px 4px; }
+    .el-body .info-item.span-2 { grid-column: 1 / -1; }
+    .el-body .info-item sup { font-size: 0.7em; }
+
+    .el-heavy-note {
+      margin-top: 12px;
+      background: var(--danger-bg);
+      border: 1px solid #f3b9b9;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #a52f2f;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .el-reagents { padding: 8px 24px 14px; }
+
+    .el-sub-title {
+      margin: 8px 0 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .el-reagents .quick-btns button { font-size: 0.85rem; padding: 6px 12px; }
+    .el-empty { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+    .el-source {
+      padding: 0 24px 18px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .el-bohr {
+      padding: 18px 24px 6px;
+      text-align: center;
+      border-bottom: 1px solid var(--line, #e3eef0);
+    }
+
+    .el-bohr svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+    .el-bohr-shells { margin: 8px 0 0; font-size: 0.95rem; font-weight: 800; color: var(--mint-dark); }
+    .el-bohr-note { margin: 2px 0 12px; font-size: 0.74rem; color: var(--muted); }
+
+    .el-group-note { padding: 4px 24px 14px; }
+
+    .el-group-line {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .el-group-link {
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-right: 4px;
+      color: #2b3a44;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .el-group-link:hover { box-shadow: 0 0 0 2px var(--mint); }
+
+    .group-card { margin-bottom: 22px; }
+    .group-body { padding: 14px 24px 6px; }
+
+    .group-points {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.94rem;
+      line-height: 1.7;
+    }
+
+    .group-points li { margin-bottom: 4px; }
+
+    .group-caution {
+      margin: 10px 24px 18px;
+      background: #fff8e1;
+      border: 1px solid #f1dc9a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #7a5c00;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .el-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .el-chip {
+      border: 1px solid #b7e4dc;
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      border-radius: 999px;
+      min-width: 32px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .el-chip:hover { background: #d4f1ec; border-color: var(--mint); }
+
+    @media (max-width: 640px) {
+      .element-panel { padding: 12px; }
+      .el-body { padding: 14px 16px 4px; }
+      .el-body .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .el-reagents, .el-source, .el-group-note, .el-bohr, .group-body { padding-left: 16px; padding-right: 16px; }
+      .group-caution { margin-left: 16px; margin-right: 16px; }
+    }
+
     @media (max-width: 640px) {
       .container { width: calc(100% - 20px); padding-top: 24px; }
       .search-row { flex-direction: column; }
@@ -1250,40 +1761,37 @@
     <div class="tab-bar" role="tablist" aria-label="주요 기능">
       <button class="tab-btn active" type="button" data-tab="reagent" role="tab" aria-selected="true">시약 검색</button>
       <button class="tab-btn" type="button" data-tab="equipment" role="tab" aria-selected="false">실험기구 사용법</button>
+      <button class="tab-btn" type="button" data-tab="element" role="tab" aria-selected="false">원소</button>
     </div>
 
     <div id="afterSearchTools" class="after-tools"></div>
 
     <section id="tab-reagent" class="tab-panel active">
-      <div class="search-panel" id="searchPanel" aria-label="물질 검색">
-        <form id="searchForm" class="search-row">
-          <div class="search-wrap">
-            <input
-              id="searchInput"
-              class="search-input"
-              type="search"
-              placeholder="물질 이름 입력 (예: 염산, 아세톤, 에탄올)"
-              autocomplete="off"
-              required
-            />
-            <div id="suggestList" class="suggest-list" role="listbox" aria-label="자동완성 목록"></div>
-          </div>
-          <button id="searchBtn" class="primary-btn" type="submit">검색</button>
-        </form>
-        <div id="searchTools">
-          <button id="catalogToggle" class="secondary-btn" type="button">전체 시약 보기</button>
-          <p class="quick-label">자주 찾는 시약</p>
-          <div class="quick-btns">
-            <button type="button" data-query="염산">염산</button>
-            <button type="button" data-query="아세톤">아세톤</button>
-            <button type="button" data-query="에탄올">에탄올</button>
-            <button type="button" data-query="수산화나트륨">수산화나트륨</button>
-          </div>
+      <div id="reagentListView">
+        <div class="search-panel" id="searchPanel" aria-label="시약 목록과 검색">
+          <form id="searchForm" class="search-row">
+            <div class="search-wrap">
+              <input
+                id="searchInput"
+                class="search-input"
+                type="search"
+                placeholder="물질 이름 입력 (예: 염산, 아세톤, 에탄올)"
+                autocomplete="off"
+              />
+              <div id="suggestList" class="suggest-list" role="listbox" aria-label="자동완성 목록"></div>
+            </div>
+            <button id="searchBtn" class="primary-btn" type="submit">검색</button>
+          </form>
+          <div id="reagentCatBar" class="equip-cat-bar" aria-label="폐액 분류"></div>
+          <div id="reagentGrid" class="reagent-grid"></div>
         </div>
       </div>
 
-      <div id="catalogPanel" class="catalog-panel" aria-label="전체 시약 목록"></div>
-      <main id="resultArea" aria-live="polite"></main>
+      <div id="reagentDetailView" hidden>
+        <button type="button" class="equip-back" data-reagent-back>← 목록으로</button>
+        <main id="resultArea" aria-live="polite"></main>
+        <section id="reagentRelated" class="reagent-related"></section>
+      </div>
     </section>
 
     <section id="tab-equipment" class="tab-panel">
@@ -1301,6 +1809,23 @@
         <div id="accuracyPanel"></div>
         <div id="equipList" class="equip-list"></div>
       </div>
+      <div id="equipDetail" class="equip-detail" hidden></div>
+    </section>
+
+    <section id="tab-element" class="tab-panel">
+      <div class="element-panel">
+        <div class="search-wrap">
+          <input
+            id="elemSearchInput"
+            class="search-input"
+            type="search"
+            placeholder="원소 이름, 기호, 번호 검색 (예: 나트륨, Na, 11)"
+            autocomplete="off"
+          />
+        </div>
+        <div id="elementBody"></div>
+      </div>
+      <div id="elementCard" aria-live="polite"></div>
     </section>
 
     <details class="sources-panel">
@@ -1311,6 +1836,7 @@
           <li>유해·위험 문구 한국어 번역: 국내 GHS 한국어 표현(고용노동부 고시 「화학물질의 분류·표시 및 물질안전보건자료에 관한 기준」)을 참고하여 작성</li>
           <li>폐액 분류 및 섞으면 위험한 조합: 일반 실험실 안전 기준과 대학 실험실 폐액 처리 기준을 참고하여 제작자가 정리</li>
           <li>실험기구 부피 오차: Class A 유리기구 허용오차 대표값</li>
+          <li>원소 정보: PubChem 주기율표 데이터</li>
         </ul>
       </div>
     </details>
@@ -1365,7 +1891,7 @@
       { ko: "다이메틸설폭사이드", en: "dimethyl sulfoxide", formula: "(CH3)2SO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "아세토나이트릴", en: "acetonitrile", formula: "CH3CN", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "벤젠", en: "benzene", formula: "C6H6", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "자일렌", en: "xylene", searchName: "1330-20-7", formula: "C8H10", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
+      { ko: "자일렌", en: "xylene", searchName: "o-xylene", nameNote: "o-자일렌 기준 정보예요. 실험실 자일렌은 이성질체 혼합물이에요.", formula: "C8H10", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "페놀", en: "phenol", formula: "C6H5OH", disposal: "비할로겐 유기", tip: "페놀 폐액 지침에 따라 분리 수거하세요." },
       { ko: "폼알데하이드", en: "formaldehyde", formula: "HCHO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요.", aqueous: true },
       { ko: "메틸오렌지", en: "methyl orange", formula: "C14H14N3NaO3S", disposal: "비할로겐 유기", tip: "지시약 폐액은 비할로겐 유기 용기에 수거하세요." },
@@ -1375,6 +1901,7 @@
     const KOREAN_TO_ENGLISH = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.en]));
     // PubChem 검색에 쓰는 이름 (영어 이름과 다를 때만 searchName 지정, 화면 표시는 영어 이름 유지)
     const KOREAN_TO_API_NAME = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.searchName || r.en]));
+    const REAGENT_NAME_NOTES = Object.fromEntries(REAGENTS.filter((r) => r.nameNote).map((r) => [r.ko, r.nameNote]));
     const LAB_FORMULAS = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.formula]));
     const DISPOSAL_INFO = Object.fromEntries(REAGENTS.map((r) => [r.ko, { type: r.disposal, tip: r.tip }]));
     const AQUEOUS_REAGENTS = new Set(REAGENTS.filter((r) => r.aqueous).map((r) => r.ko));
@@ -1574,7 +2101,7 @@
       {
         id: "heat",
         label: "🔥 가열·분리",
-        names: ["핫플레이트·자석 교반기", "원심분리기", "분별깔때기"]
+        names: ["핫플레이트·자석 교반기", "핫배스(항온수조)", "원심분리기", "분별깔때기"]
       },
       {
         id: "safety",
@@ -1894,6 +2421,35 @@
         ]
       },
       {
+        name: "핫배스(항온수조)",
+        icon: "♨️",
+        photo: "images/핫배스.jpg",
+        hint: "물을 일정한 온도로 데워 시료를 간접 가열하는 장비",
+        use: "시료를 불이나 핫플레이트로 직접 가열하지 않고, 데운 물을 이용해 일정한 온도로 고르게 가열할 때 사용합니다. 효소 반응, 시료 녹이기, 일정 온도 유지가 필요한 실험에 써요.",
+        steps: [
+          "수조에 증류수를 최소 수위선 이상 채웁니다. (수돗물은 물때가 생겨요)",
+          "전원을 켜고 목표 온도를 설정한 뒤, 온도에 도달할 때까지 기다립니다.",
+          "별도의 온도계로 물의 실제 온도를 확인합니다.",
+          "시료 용기를 넣고, 물이 용기 안으로 들어가지 않도록 높이를 맞추거나 고정합니다.",
+          "사용 후 전원을 끄고, 물이 식은 뒤 물을 뺍니다."
+        ],
+        cautions: [
+          "물이 없거나 부족한 상태에서 히터를 켜지 마세요. 장비가 고장 나거나 화재가 날 수 있어요.",
+          "오래 쓰면 물이 증발해 수위가 낮아지니 중간중간 확인하세요.",
+          "100 °C 이상이 필요해 기름을 쓰는 오일 배스는 물이 튀어 들어가면 뜨거운 기름이 튈 수 있으니 특히 조심하세요."
+        ],
+        mistakes: [
+          "수위를 확인하지 않아 히터가 물 밖으로 드러나는 경우",
+          "설정 온도만 믿고 실제 물 온도를 확인하지 않는 실수"
+        ],
+        wash: [
+          "사용 후 전원을 끄고 물이 식으면 물을 모두 뺍니다.",
+          "부드러운 천으로 수조 안쪽을 닦습니다.",
+          "물때가 생겼으면 묽은 시트르산 용액으로 닦아낸 뒤 물로 헹굽니다.",
+          "물을 넣은 채로 오래 두면 세균이나 조류가 생기니, 완전히 말려서 보관합니다."
+        ]
+      },
+      {
         name: "흄후드",
         icon: "🌬️",
         hint: "유해 기체·증기 배출 공간",
@@ -2032,25 +2588,205 @@
       }
     ];
 
+    // 기구별 사진 파일 경로: images/기구이름.jpg (사진이 없거나 불러오지 못하면 아래 SVG 그림을 보여줌)
+    EQUIPMENT.forEach((item) => {
+      item.photo = item.photo || `images/${item.name}.jpg`;
+    });
+
+    // 기구 영문명 (목록 카드·상세 화면에 표시하고, 검색에도 사용)
+    const EQUIP_EN = {
+      "비커": "Beaker",
+      "삼각플라스크": "Erlenmeyer flask",
+      "메스실린더": "Graduated cylinder",
+      "메스피펫": "Graduated pipette",
+      "홀피펫": "Volumetric pipette",
+      "뷰렛": "Burette",
+      "부피플라스크": "Volumetric flask",
+      "마이크로피펫": "Micropipette",
+      "전자저울": "Electronic balance",
+      "pH 미터": "pH meter",
+      "핫플레이트·자석 교반기": "Hot plate & magnetic stirrer",
+      "핫배스(항온수조)": "Water bath",
+      "원심분리기": "Centrifuge",
+      "분별깔때기": "Separatory funnel",
+      "흄후드": "Fume hood",
+      "클린벤치": "Clean bench",
+      "자외선-가시광선 분광광도계": "UV-Vis spectrophotometer"
+    };
+    EQUIPMENT.forEach((item) => {
+      item.en = EQUIP_EN[item.name] || "";
+    });
+
+    // 기구별 선 그림 SVG (viewBox 0 0 120 120). 선은 민트, 액체·강조는 하늘색 계열
+    const EQUIP_SVG = {
+      "비커": `
+        <path d="M33 62 Q46 57 60 62 T87 62 V98 Q87 103 82 103 H38 Q33 103 33 98 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M32 22 V98 Q32 104 38 104 H82 Q88 104 88 98 V22"/>
+        <path d="M26 20 H94 M26 20 L21 15"/>
+        <path d="M88 38 H76 M88 50 H81 M88 62 H76 M88 74 H81 M88 86 H76" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "삼각플라스크": `
+        <path d="M35 76 Q47 71 60 76 T85 76 L96 98 Q99 104 92 104 H28 Q21 104 24 98 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M51 16 V44 L24 98 Q21 104 28 104 H92 Q99 104 96 98 L69 44 V16"/>
+        <path d="M46 16 H74"/>
+        <path d="M46 60 H54 M41 70 H49" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "메스실린더": `
+        <path d="M45 58 Q56 54 67 58 V96 H45 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M44 14 V96 M68 14 V96"/>
+        <path d="M39 14 H73 M39 14 L35 10"/>
+        <path d="M44 96 L36 106 Q34 109 38 109 H74 Q78 109 76 106 L68 96 Z"/>
+        <path d="M44 26 H54 M44 34 H49 M44 42 H54 M44 50 H49 M44 58 H54 M44 66 H49 M44 74 H54 M44 82 H49" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "메스피펫": `
+        <path d="M55 52 H65 V100 L62 112 H58 L55 100 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M54 6 V100 L58 114 H62 L66 100 V6 Z"/>
+        <path d="M50 6 H70"/>
+        <path d="M54 20 H61 M54 28 H58 M54 36 H61 M54 44 H58 M54 52 H61 M54 60 H58 M54 68 H61 M54 76 H58 M54 84 H61" stroke="#5ba8d4" stroke-width="2.5"/>`,
+      "홀피펫": `
+        <path d="M43 62 Q60 56 77 62 C78 76 66 80 64 88 V108 L60 116 L56 108 V88 C54 80 42 76 43 62 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M56 6 V30 C56 36 40 40 40 60 C40 80 56 84 56 88 V108 L60 116 L64 108 V88 C64 84 80 80 80 60 C80 40 64 36 64 30 V6 Z"/>
+        <path d="M52 18 H68" stroke="#5ba8d4"/>`,
+      "뷰렛": `
+        <path d="M49 38 Q60 34 71 38 V86 Q71 91 64 93 H56 Q49 91 49 86 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M48 6 V86 Q48 92 56 94 V110 L60 117 L64 110 V94 Q72 92 72 86 V6"/>
+        <path d="M44 6 H76"/>
+        <path d="M72 18 H62 M72 26 H66 M72 34 H62 M72 42 H66 M72 50 H62 M72 58 H66 M72 66 H62 M72 74 H66" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M52 98 H68 V106 H52 Z" fill="#fff"/>
+        <path d="M68 102 H84"/><circle cx="89" cy="102" r="4.5" fill="#fff"/>`,
+      "부피플라스크": `
+        <path d="M29 76 Q60 68 91 76 C95 92 86 104 60 105 C34 104 25 92 29 76 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M54 8 V44 C28 52 22 74 28 90 Q33 106 60 106 Q87 106 92 90 C98 74 92 52 66 44 V8"/>
+        <path d="M50 8 H70"/>
+        <path d="M50 26 H70" stroke="#5ba8d4"/>`,
+      "마이크로피펫": `
+        <path d="M56 86 H64 L61.5 114 H58.5 Z" fill="#cfe9f6"/>
+        <path d="M44 24 H76 V46 Q76 52 70 56 L68 86 H52 L50 56 Q44 52 44 46 Z" fill="#fff"/>
+        <path d="M50 6 H70 V14 H50 Z"/><path d="M60 14 V24"/>
+        <path d="M52 30 H68 V42 H52 Z" fill="#e6f7f4"/>
+        <path d="M55 36 H65" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M76 30 H82 V50 H76"/>`,
+      "전자저울": `
+        <path d="M30 60 H90 V66 H30 Z" fill="#cfe9f6"/>
+        <path d="M60 66 V74"/>
+        <path d="M14 74 H106 V100 Q106 104 102 104 H18 Q14 104 14 100 Z" fill="#fff"/>
+        <path d="M62 82 H96 V96 H62 Z" fill="#e6f7f4"/>
+        <text x="66" y="93" font-size="10" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">0.00 g</text>
+        <circle cx="28" cy="89" r="4"/><circle cx="44" cy="89" r="4"/>
+        <path d="M22 104 V109 M98 104 V109"/>`,
+      "pH 미터": `
+        <path d="M65 82 Q76 78 86 82 T107 82 V103 Q107 107 103 107 H69 Q65 107 65 103 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M64 62 V104 Q64 108 68 108 H104 Q108 108 108 104 V62"/>
+        <path d="M60 62 H112"/>
+        <path d="M20 16 H42 Q50 16 50 24 V80 Q50 88 42 88 H20 Q12 88 12 80 V24 Q12 16 20 16 Z" fill="#fff"/>
+        <path d="M18 24 H44 V42 H18 Z" fill="#e6f7f4"/>
+        <text x="21" y="38" font-size="12" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">7.0</text>
+        <circle cx="24" cy="58" r="4"/><circle cx="38" cy="58" r="4"/><circle cx="31" cy="74" r="4"/>
+        <path d="M50 30 C66 30 70 14 86 12"/>
+        <path d="M82 12 H90 V74 Q90 84 86 87 Q82 84 82 74 Z" fill="#fff"/>`,
+      "핫플레이트·자석 교반기": `
+        <path d="M41 46 H79 V69 H41 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M40 28 V69 H80 V28"/><path d="M36 28 H84"/>
+        <path d="M52 63 H68" stroke="#5ba8d4" stroke-width="5"/>
+        <path d="M52 20 q4 -4 0 -8 M68 20 q4 -4 0 -8" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M18 69 H102 V79 H18 Z"/>
+        <path d="M18 79 H102 V102 Q102 106 98 106 H22 Q18 106 18 102 Z" fill="#fff"/>
+        <circle cx="36" cy="93" r="7"/><path d="M36 93 V87"/>
+        <path d="M62 87 H92 V99 H62 Z" fill="#e6f7f4"/>`,
+      "핫배스(항온수조)": `
+        <path d="M22 52 Q34 47 46 52 T70 52 T98 52 V78 H22 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M16 34 V94 Q16 102 24 102 H96 Q104 102 104 94 V34"/>
+        <path d="M11 34 H109"/>
+        <path d="M22 52 Q34 47 46 52 T70 52 T98 52" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M22 64 Q34 59 46 64 T70 64 T98 64" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M16 80 H104"/>
+        <path d="M44 26 q4 -4 0 -8 M60 26 q4 -4 0 -8 M76 26 q4 -4 0 -8" stroke="#5ba8d4" stroke-width="2.5"/>
+        <path d="M24 86 H54 V97 H24 Z" fill="#e6f7f4"/>
+        <text x="28" y="95" font-size="9" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">37°C</text>
+        <circle cx="84" cy="91" r="7" fill="#fff"/><path d="M84 91 L88 86"/>
+        <path d="M26 102 V108 M94 102 V108"/>`,
+      "흄후드": `
+        <path d="M16 28 H104 V108 H16 Z" fill="#fff"/>
+        <path d="M48 28 V10 H72 V28"/>
+        <path d="M60 24 V14 M55 18 L60 13 L65 18" stroke="#5ba8d4"/>
+        <path d="M26 38 H94 V88 H26 Z" fill="#e8f4fb"/>
+        <path d="M38 80 L52 48 M50 80 L64 48" stroke="#fff" stroke-width="4"/>
+        <path d="M52 42 H68"/>
+        <path d="M57 58 V68 L47 86 H73 L63 68 V58"/><path d="M54 58 H66"/>
+        <path d="M16 92 H104"/><path d="M60 92 V108"/>`,
+      "클린벤치": `
+        <path d="M14 14 H106 V36 H14 Z" fill="#fff"/>
+        <path d="M26 20 V30 M38 20 V30 M50 20 V30 M62 20 V30 M74 20 V30 M86 20 V30 M98 20 V30"/>
+        <path d="M14 36 V84 M106 36 V84"/>
+        <path d="M36 46 V70 M31 64 L36 70 L41 64 M60 46 V70 M55 64 L60 70 L65 64 M84 46 V70 M79 64 L84 70 L89 64" stroke="#5ba8d4"/>
+        <path d="M10 84 H110" stroke-width="4"/>
+        <path d="M48 84 V80 H72 V84"/>
+        <path d="M20 84 V109 M100 84 V109"/>`,
+      "원심분리기": `
+        <path d="M20 54 Q20 22 60 22 Q100 22 100 54 Z" fill="#e8f4fb"/>
+        <path d="M32 54 Q32 34 60 34 Q88 34 88 54"/>
+        <path d="M44 48 H76" stroke="#5ba8d4"/>
+        <path d="M14 54 H106 V104 Q106 108 102 108 H18 Q14 108 14 104 Z" fill="#fff"/>
+        <path d="M24 68 H56 V86 H24 Z" fill="#e6f7f4"/>
+        <text x="28" y="81" font-size="10" font-family="monospace" font-weight="700" fill="#2a9a8c" stroke="none">rpm</text>
+        <circle cx="84" cy="80" r="10"/><path d="M84 80 V72"/>`,
+      "자외선-가시광선 분광광도계": `
+        <path d="M40 34 H52 V56 H40 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M40 20 H52 V56 H40 Z"/>
+        <path d="M14 46 H80" stroke="#5ba8d4" stroke-dasharray="4 5" stroke-width="2.5"/>
+        <path d="M10 56 H110 V102 Q110 106 106 106 H14 Q10 106 10 102 Z" fill="#fff"/>
+        <path d="M66 66 H102 V96 H66 Z" fill="#e6f7f4"/>
+        <path d="M70 90 Q78 68 84 82 T98 88" stroke="#5ba8d4"/>
+        <circle cx="24" cy="80" r="5"/><circle cx="44" cy="80" r="5"/>`,
+      "분별깔때기": `
+        <path d="M56 30 C44 36 37 46 36 58 H84 C83 46 76 36 64 30 Z" fill="#e6f7f4" stroke="none"/>
+        <path d="M36 58 H84 C84 70 76 78 66 84 L64 94 H56 L54 84 C44 78 36 70 36 58 Z" fill="#cfe9f6" stroke="none"/>
+        <path d="M56 14 V28 C34 40 30 62 54 84 L56 96 M64 14 V28 C86 40 90 62 66 84 L64 96"/>
+        <path d="M52 8 H68 V14 H52 Z"/>
+        <path d="M56 96 V100 M64 96 V100"/>
+        <path d="M50 100 H70 V108 H50 Z" fill="#fff"/>
+        <path d="M70 104 H88"/><circle cx="92" cy="104" r="4"/>
+        <path d="M57 108 V112 L60 117 L63 112 V108"/>`
+    };
+
+    function equipSvg(name) {
+      const body = EQUIP_SVG[name] || "";
+      return `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" fill="none" stroke="#2a9a8c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+    }
+
     const resultArea = document.getElementById("resultArea");
     const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
     const suggestList = document.getElementById("suggestList");
-    const catalogToggle = document.getElementById("catalogToggle");
-    const catalogPanel = document.getElementById("catalogPanel");
+    const reagentListView = document.getElementById("reagentListView");
+    const reagentDetailView = document.getElementById("reagentDetailView");
+    const reagentCatBar = document.getElementById("reagentCatBar");
+    const reagentGrid = document.getElementById("reagentGrid");
+    const reagentRelated = document.getElementById("reagentRelated");
     const equipSearchInput = document.getElementById("equipSearchInput");
     const equipList = document.getElementById("equipList");
     const equipCategoryBar = document.getElementById("equipCategoryBar");
     const searchPanel = document.getElementById("searchPanel");
-    const searchTools = document.getElementById("searchTools");
     const topbarSlot = document.getElementById("topbarSlot");
     const afterSearchTools = document.getElementById("afterSearchTools");
     const topbarHome = document.getElementById("topbarHome");
 
+    const REAGENT_PLACEHOLDER = "물질 이름 입력 (예: 염산, 아세톤, 에탄올)";
+    const EQUIP_PLACEHOLDER = "기구 이름 검색 (예: 뷰렛, 피펫, 흄후드)";
+
     let suggestIndex = -1;
     let searchSeq = 0;
     let equipCategory = "all";
+    const ELEMENT_PLACEHOLDER = "원소 이름, 기호, 번호 검색 (예: 나트륨, Na, 11)";
+
+    let lastReagentQuery = "";
+    let topbarMode = "reagent"; // "reagent" | "equipment" | "element"
+
+    // 시약 탭 상태: 목록(list) 또는 상세(detail). 목록으로 돌아올 때 쓰는 분류·검색어·스크롤 위치도 저장
+    let reagentView = "list";
+    let reagentDetailName = null;
+    let reagentCategory = "all";
+    let reagentFilter = "";
+    let reagentListScrollY = 0;
+    let reagentRestoreScroll = true;
 
     function isMobileLayout() {
       return window.matchMedia("(max-width: 640px)").matches;
@@ -2063,20 +2799,66 @@
     function enterSearchMode() {
       document.body.classList.add("searched");
       if (searchForm.parentElement !== topbarSlot) topbarSlot.appendChild(searchForm);
-      if (searchTools.parentElement !== afterSearchTools) afterSearchTools.appendChild(searchTools);
       if (!isReagentTabActive()) switchTab("reagent");
+      else syncTopbarForTab("reagent");
     }
 
+    // 상단 고정 바를 닫고 검색창을 시약 목록 화면(처음 화면)으로 되돌림
+    function leaveSearchMode() {
+      topbarMode = "reagent";
+      document.body.classList.remove("searched", "equip-mode", "element-mode");
+      if (searchForm.parentElement !== searchPanel) searchPanel.insertBefore(searchForm, searchPanel.firstChild);
+      searchInput.placeholder = REAGENT_PLACEHOLDER;
+      searchInput.required = false;
+      hideSuggest();
+    }
+
+    function syncTopbarForTab(tabName) {
+      const searched = document.body.classList.contains("searched");
+      const mode = searched && (tabName === "equipment" || tabName === "element") ? tabName : "reagent";
+      topbarMode = mode;
+      document.body.classList.toggle("equip-mode", mode === "equipment");
+      document.body.classList.toggle("element-mode", mode === "element");
+      hideSuggest();
+      if (mode === "equipment") {
+        searchInput.placeholder = EQUIP_PLACEHOLDER;
+        searchInput.required = false;
+        searchInput.value = equipSearchInput.value;
+        return;
+      }
+      if (mode === "element") {
+        searchInput.placeholder = ELEMENT_PLACEHOLDER;
+        searchInput.required = false;
+        searchInput.value = document.getElementById("elemSearchInput").value;
+        return;
+      }
+      searchInput.placeholder = REAGENT_PLACEHOLDER;
+      searchInput.required = searched;
+      if (searched) searchInput.value = lastReagentQuery;
+    }
+
+    // 상단 바의 Ch 로고: 처음 화면(큰 로고 + 시약 목록)으로 돌아감
     function resetToHome() {
       searchSeq += 1;
-      document.body.classList.remove("searched");
-      searchPanel.appendChild(searchForm);
-      searchPanel.appendChild(searchTools);
-      searchInput.value = "";
-      hideSuggest();
-      resultArea.innerHTML = "";
-      catalogPanel.classList.remove("show");
-      catalogToggle.textContent = "전체 시약 보기";
+      lastReagentQuery = "";
+      // 열려 있던 상세 화면의 기록은 현재 칸을 빈 기록으로 바꿔서 정리
+      try {
+        if (history.state && (history.state.reagentDetail || history.state.equipDetail)) history.replaceState(null, "");
+      } catch (error) { /* 무시 */ }
+      if (equipDetailName) {
+        equipRestoreScroll = false;
+        hideEquipDetail();
+      }
+      reagentCategory = "all";
+      reagentFilter = "";
+      if (reagentView === "detail") {
+        hideReagentDetail({ restoreScroll: false });
+      } else {
+        leaveSearchMode();
+        searchInput.value = "";
+        renderReagentCategoryBar();
+        renderReagentList();
+      }
       switchTab("reagent");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2109,7 +2891,9 @@
       document.querySelectorAll(".tab-panel").forEach((panel) => {
         panel.classList.toggle("active", panel.id === `tab-${tabName}`);
       });
-      hideSuggest();
+      syncTopbarForTab(tabName);
+      if (tabName !== "equipment") closeEquipDetail({ restoreScroll: false });
+      if (tabName === "element") ensureElementTab();
     }
 
     function resolveSearchName(query) {
@@ -2156,10 +2940,11 @@
       if (document.activeElement && typeof document.activeElement.blur === "function") {
         document.activeElement.blur();
       }
-      resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function showLoading() {
+      reagentRelated.innerHTML = "";
       resultArea.innerHTML = `
         <div class="status">
           <div class="loader" aria-hidden="true"></div>
@@ -2170,6 +2955,7 @@
     }
 
     function showMessage(title, body) {
+      reagentRelated.innerHTML = "";
       resultArea.innerHTML = `
         <div class="message-box">
           <strong>${escapeHtml(title)}</strong>
@@ -2179,13 +2965,30 @@
     }
 
     async function fetchJson(url) {
-      const response = await fetch(url);
-      if (!response.ok) {
-        const error = new Error(`HTTP ${response.status}`);
-        error.status = response.status;
-        throw error;
+      const load = async () => {
+        let response;
+        try {
+          response = await fetch(url);
+        } catch (error) {
+          const failed = new Error(error?.message || "Failed to fetch");
+          failed.network = true;
+          throw failed;
+        }
+        if (!response.ok) {
+          const error = new Error(`HTTP ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return response.json();
+      };
+
+      try {
+        return await load();
+      } catch (error) {
+        if (!(error.network || error.status === 503)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        return load();
       }
-      return response.json();
     }
 
     async function getCidByName(name) {
@@ -2276,7 +3079,7 @@
 
     function parseHStatementsFromTexts(texts) {
       // 비율 표기: "(99.9%)", "(> 99.9%)", "(< 1%)", "(≥ 50%)" 등 부등호 허용
-      const hPattern = /^((?:H\d{3}[A-Za-z]{0,2})(?:\s*\+\s*H\d{3}[A-Za-z]{0,2})*)\s*(?:\(\s*[<>≥≤]?\s*(\d+(?:\.\d+)?)\s*%\s*\))?\s*:\s*(.+)$/i;
+      const hPattern = /^((?:H\d{3}[A-Za-z]{0,2})(?:\s*\+\s*H\d{3}[A-Za-z]{0,2})*)\s*\**\s*(?:\(\s*[<>≥≤]?\s*(\d+(?:\.\d+)?)\s*%\s*\))?\s*:\s*(.+)$/i;
       const map = new Map();
       for (const text of texts) {
         const trimmed = String(text).trim();
@@ -2312,7 +3115,7 @@
 
     function findPreferredGhsBlocks(pugViewData) {
       const refs = buildReferenceMap(pugViewData);
-      const euStatements = [];        // ① EU 공식 분류 (Regulation (EC) No 1272/2008)
+      let euStatements = null;        // ① EU 공식 분류: 문서 순서상 첫 번째 블록만
       let echaStatements = null;      // ② ECHA 종합 분류: 문서 순서상 첫 번째 블록만
       const otherSourceStatements = [];
 
@@ -2324,7 +3127,7 @@
 
           const source = refs[String(info.ReferenceNumber)] || "";
           if (/1272\/2008/.test(source)) {
-            euStatements.push(...parsed);
+            if (euStatements === null) euStatements = parsed;
           } else if (/European Chemicals Agency/i.test(source)) {
             if (echaStatements === null) echaStatements = parsed;
           } else {
@@ -2333,7 +3136,7 @@
         }
       });
 
-      return { euStatements, echaStatements, otherSourceStatements };
+      return { euStatements: euStatements || [], echaStatements, otherSourceStatements };
     }
 
     function parseGhs(pugViewData) {
@@ -2658,6 +3461,7 @@
       const flashPoint = phys.flashPoint || "정보 없음";
       const hasFlashPoint = flashPoint && flashPoint !== "정보 없음";
       const nameKo = koreanName || "한글 이름 미등록";
+      const nameNote = (koreanName && REAGENT_NAME_NOTES[koreanName]) || "";
       const formulaHtml = formula
         ? `<span class="formula-value">${escapeHtml(toSubscriptFormula(formula))}</span>`
         : "정보 없음";
@@ -2758,6 +3562,7 @@
           <div class="card-head">
             <div class="name-ko">${escapeHtml(nameKo)}</div>
             <div class="name-en">${escapeHtml(englishName)}</div>
+            ${nameNote ? `<p class="name-note">${escapeHtml(nameNote)}</p>` : ""}
           </div>
           <div class="basic-row">
             ${structureHtml}
@@ -2765,6 +3570,7 @@
               <div class="info-item"><div class="label">화학식</div><div class="value">${formulaHtml}</div></div>
               <div class="info-item"><div class="label">영문명</div><div class="value">${escapeHtml(englishName || "정보 없음")}</div></div>
               <div class="info-item"><div class="label">분자량</div><div class="value">${weight ? escapeHtml(String(weight)) + " g/mol" : "정보 없음"}</div></div>
+              <div class="info-item"><div class="label">구성 원소</div><div class="value">${renderElementChips(formula)}</div></div>
             </div>
           </div>
           ${glanceHtml}
@@ -2810,16 +3616,93 @@
       `;
     }
 
-    async function searchChemical(rawQuery) {
+    // 시약 상세 화면 열기: 목록을 숨기고 상단 고정 바로 바꿈 (목록 상태 저장, 휴대폰 뒤로 가기 기록 추가)
+    // options.fromOtherTab: 다른 탭(원소 탭 등)에서 열 때 / options.history === "none": 기록을 건드리지 않음(뒤로·앞으로 가기)
+    function openReagentDetailView(query, options = {}) {
+      if (reagentView === "list") {
+        reagentListScrollY = (!options.fromOtherTab && isReagentTabActive()) ? window.scrollY : 0;
+      }
+      reagentView = "detail";
+      reagentDetailName = query;
+      reagentListView.hidden = true;
+      reagentDetailView.hidden = false;
+
+      if (options.history !== "none") {
+        try {
+          const state = { reagentDetail: query };
+          if (history.state && history.state.reagentDetail) history.replaceState(state, "");
+          else history.pushState(state, "");
+        } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
+      }
+      enterSearchMode();
+    }
+
+    // 시약 상세 화면 닫기: 목록과 처음 화면(큰 로고)을 되살리고, 저장해 둔 분류·검색어·스크롤 위치로 복원
+    function hideReagentDetail(options = {}) {
+      if (reagentView !== "detail") return;
+      const restore = options.restoreScroll !== false && reagentRestoreScroll && isReagentTabActive();
+      reagentRestoreScroll = true;
+      searchSeq += 1;
+      searchBtn.disabled = false;
+      reagentView = "list";
+      reagentDetailName = null;
+      reagentDetailView.hidden = true;
+      reagentListView.hidden = false;
+      resultArea.innerHTML = "";
+      reagentRelated.innerHTML = "";
+
+      document.body.classList.add("instant");
+      leaveSearchMode();
+      searchInput.value = reagentFilter;
+      renderReagentCategoryBar();
+      renderReagentList();
+      if (!isReagentTabActive()) {
+        const active = document.querySelector(".tab-btn.active");
+        syncTopbarForTab(active ? active.dataset.tab : "reagent");
+      }
+
+      const y = restore ? reagentListScrollY : null;
+      requestAnimationFrame(() => {
+        if (y !== null) window.scrollTo(0, y);
+        requestAnimationFrame(() => document.body.classList.remove("instant"));
+      });
+    }
+
+    // "← 목록으로": 기록을 한 칸 되돌리면(popstate) 목록이 다시 보임
+    function closeReagentDetail() {
+      if (reagentView !== "detail") return;
+      if (history.state && history.state.reagentDetail) history.back();
+      else hideReagentDetail();
+    }
+
+    function renderReagentRelated(koreanName) {
+      const info = koreanName ? DISPOSAL_INFO[koreanName] : null;
+      if (!info) {
+        reagentRelated.innerHTML = "";
+        return;
+      }
+      const others = REAGENTS.filter((item) => item.disposal === info.type && item.ko !== koreanName);
+      if (!others.length) {
+        reagentRelated.innerHTML = "";
+        return;
+      }
+      reagentRelated.innerHTML = `
+        <div class="equip-group-title">같은 폐액 분류의 다른 시약 · ${escapeHtml(disposalLabel(info.type))}</div>
+        <div class="reagent-grid">${others.map((item) => renderReagentCard(item, true)).join("")}</div>
+      `;
+    }
+
+    async function searchChemical(rawQuery, options = {}) {
       const query = normalizeQuery(rawQuery);
       if (!query) {
-        showMessage("검색어를 입력해 주세요", "예: 염산, 아세톤, 에탄올");
+        if (reagentView === "detail") showMessage("검색어를 입력해 주세요", "예: 염산, 아세톤, 에탄올");
         return;
       }
 
       const requestId = ++searchSeq;
       const resolved = resolveSearchName(query);
-      enterSearchMode();
+      lastReagentQuery = query;
+      openReagentDetailView(query, options);
       hideSuggest();
       searchInput.blur();
 
@@ -2838,12 +3721,22 @@
       try {
         const cid = await getCidByName(resolved.apiName);
         const skipPhysical = !!(resolved.koreanName && AQUEOUS_REAGENTS.has(resolved.koreanName));
-        const [properties, cas, ghs, physical] = await Promise.all([
+        const [propertiesRes, casRes, ghsRes, physicalRes] = await Promise.allSettled([
           getBasicProperties(cid),
           getCasNumber(cid),
           getGhsInfo(cid),
           skipPhysical ? Promise.resolve(null) : getPhysicalProperties(cid)
         ]);
+        const properties = propertiesRes.status === "fulfilled" ? propertiesRes.value : {};
+        const cas = casRes.status === "fulfilled" ? casRes.value : null;
+        const ghs = ghsRes.status === "fulfilled" ? ghsRes.value : {
+          signalWord: null,
+          majorStatements: [],
+          otherStatements: [],
+          majorPictograms: [],
+          otherPictograms: []
+        };
+        const physical = physicalRes.status === "fulfilled" ? physicalRes.value : null;
 
         if (requestId !== searchSeq) return;
 
@@ -2865,6 +3758,7 @@
           disposal: getDisposalBlock(koreanName),
           isAqueous
         });
+        renderReagentRelated(koreanName);
       } catch (error) {
         if (requestId !== searchSeq) return;
         if (error.status === 404) {
@@ -2872,7 +3766,7 @@
           showMessage(
             "검색 결과가 없어요",
             isKorean
-              ? `"${query}"은(는) 아직 한글 사전에 없는 시약이에요. 영어 이름(예: benzoic acid)이나 화학식으로 다시 검색해 보세요. "전체 시약 보기"에서 등록된 시약을 확인할 수 있어요.`
+              ? `"${query}"은(는) 아직 한글 사전에 없는 시약이에요. 영어 이름(예: benzoic acid)이나 화학식으로 다시 검색해 보세요. "← 목록으로"를 누르면 등록된 시약을 확인할 수 있어요.`
               : `"${query}"에 해당하는 물질을 찾지 못했습니다. 철자를 확인하거나 다른 이름으로 다시 검색해 보세요.`
           );
         } else {
@@ -2920,27 +3814,68 @@
       suggestIndex = -1;
     }
 
-    function renderCatalog() {
-      const groups = Object.fromEntries(DISPOSAL_ORDER.map((type) => [type, []]));
-      for (const item of REAGENTS) {
-        if (!groups[item.disposal]) groups[item.disposal] = [];
-        groups[item.disposal].push(item);
-      }
+    // ===== 시약 목록 (사전 50종, PubChem 호출 없음) =====
+    // 폐액 분류 → 화면 표시 이름과 배지 색 클래스
+    const DISPOSAL_LABEL = { "할로겐 유기": "할로젠 유기" };
+    const DISPOSAL_BADGE_CLASS = {
+      "산성": "waste-acid",
+      "염기성": "waste-base",
+      "할로겐 유기": "waste-halo",
+      "비할로겐 유기": "waste-organic",
+      "무기": "waste-inorg",
+      "중금속": "waste-heavy",
+      "산화제": "waste-oxid",
+      "일반": "waste-general"
+    };
 
-      catalogPanel.innerHTML = DISPOSAL_ORDER.map((type) => {
-        const list = groups[type] || [];
-        if (!list.length) return "";
-        return `
-          <div class="catalog-group">
-            <h3>${escapeHtml(type)} (${list.length})</h3>
-            <div class="catalog-chips">
-              ${list.map((item) => `
-                <button type="button" data-query="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}<span class="catalog-en">${escapeHtml(item.en)}</span></button>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
+    function disposalLabel(type) {
+      return DISPOSAL_LABEL[type] || type;
+    }
+
+    function renderReagentCard(item, compact = false) {
+      return `
+        <button type="button" class="reagent-card${compact ? " compact" : ""}" data-reagent-name="${escapeHtml(item.ko)}">
+          <div class="reagent-card-ko">${escapeHtml(item.ko)}</div>
+          <div class="reagent-card-en">${escapeHtml(item.en)}</div>
+          <div class="reagent-card-formula">${escapeHtml(toSubscriptFormula(item.formula))}</div>
+          <span class="waste-badge ${DISPOSAL_BADGE_CLASS[item.disposal] || "waste-general"}">${escapeHtml(disposalLabel(item.disposal))}</span>
+        </button>
+      `;
+    }
+
+    function reagentMatchesQuery(item, rawQuery) {
+      const q = normalizeQuery(rawQuery).toLowerCase();
+      if (!q) return true;
+      const qFormula = normalizeFormulaKey(rawQuery);
+      return item.ko.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q) ||
+        item.formula.toLowerCase().includes(q) ||
+        (qFormula && normalizeFormulaKey(item.formula).includes(qFormula));
+    }
+
+    function renderReagentCategoryBar() {
+      const buttons = [{ id: "all", label: "전체", count: REAGENTS.length }].concat(
+        DISPOSAL_ORDER.map((type) => ({
+          id: type,
+          label: disposalLabel(type),
+          count: REAGENTS.filter((item) => item.disposal === type).length
+        }))
+      );
+      reagentCatBar.innerHTML = buttons.map((button) => `
+        <button type="button" class="equip-cat-btn${button.id === reagentCategory ? " active" : ""}" data-reagent-cat="${escapeHtml(button.id)}">
+          ${escapeHtml(button.label)}<span class="equip-cat-count">${button.count}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderReagentList() {
+      const items = REAGENTS.filter((item) =>
+        (reagentCategory === "all" || item.disposal === reagentCategory) &&
+        reagentMatchesQuery(item, reagentFilter)
+      );
+      reagentGrid.innerHTML = items.length
+        ? items.map((item) => renderReagentCard(item)).join("")
+        : `<div class="reagent-empty">목록에 없는 시약이에요. 영어 이름이나 화학식을 입력하고 검색 버튼(Enter)을 누르면 PubChem에서 찾아볼 수 있어요.</div>`;
     }
 
     function getCategoryCount(category) {
@@ -2963,40 +3898,35 @@
     function matchesEquipSearch(item, q) {
       if (!q) return true;
       return item.name.toLowerCase().includes(q) ||
+        (item.en || "").toLowerCase().includes(q) ||
         item.hint.toLowerCase().includes(q) ||
         item.use.toLowerCase().includes(q);
     }
 
-    function renderEquipCard(item) {
-      const accClass = item.accuracy ? ACCURACY_STYLE[item.accuracy.level] : "";
-      const badge = item.accuracy
-        ? `<span class="acc-badge ${accClass}">부피 정확도: ${escapeHtml(item.accuracy.level)}</span>`
-        : "";
-      const accNote = item.accuracy
-        ? `<div class="acc-note ${accClass}">📐 ${escapeHtml(item.accuracy.note)}</div>`
-        : "";
+    function equipArtHtml(item) {
+      const src = encodeURI(item.photo || `images/${item.name}.jpg`);
       return `
-        <details class="equip-card">
-          <summary>
-            <div class="equip-icon" aria-hidden="true">${item.icon}</div>
-            <div>
-              <div class="equip-title">${escapeHtml(item.name)}${badge}</div>
-              <div class="equip-hint">${escapeHtml(item.hint)}</div>
-            </div>
-          </summary>
-          <div class="equip-body">
-            ${accNote}
-            <h4>용도</h4>
-            <p>${escapeHtml(item.use)}</p>
-            <h4>사용 순서</h4>
-            <ol>${item.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
-            <h4>주의사항</h4>
-            <ul>${item.cautions.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
-            <h4>자주 하는 실수</h4>
-            <ul>${item.mistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul>
-            ${item.wash ? `<h4>🫧 세척 방법</h4><ol>${item.wash.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ol>` : ""}
-          </div>
-        </details>
+        <div class="equip-art" role="img" aria-label="${escapeHtml(item.name)} 그림">
+          <div class="equip-art-svg">${equipSvg(item.name)}</div>
+          <img class="equip-art-photo" src="${escapeHtml(src)}" alt=""
+               onload="this.parentElement.classList.add('has-photo')" onerror="this.remove()" />
+        </div>
+      `;
+    }
+
+    function equipAccuracyBadge(item) {
+      if (!item.accuracy) return "";
+      return `<span class="acc-badge ${ACCURACY_STYLE[item.accuracy.level]}">부피 정확도: ${escapeHtml(item.accuracy.level)}</span>`;
+    }
+
+    function renderEquipTile(item, compact = false) {
+      return `
+        <button type="button" class="equip-tile${compact ? " compact" : ""}" data-equip="${escapeHtml(item.name)}">
+          ${equipArtHtml(item)}
+          <div class="equip-tile-name">${escapeHtml(item.name)}</div>
+          ${item.en ? `<div class="equip-tile-en">${escapeHtml(item.en)}</div>` : ""}
+          ${compact ? "" : equipAccuracyBadge(item)}
+        </button>
       `;
     }
 
@@ -3021,7 +3951,7 @@
 
         html = groups.map((group) => `
           <div class="equip-group-title">${escapeHtml(group.label)}</div>
-          ${group.items.map(renderEquipCard).join("")}
+          <div class="equip-grid">${group.items.map((item) => renderEquipTile(item)).join("")}</div>
         `).join("");
       } else {
         const filtered = EQUIPMENT.filter((item) =>
@@ -3031,11 +3961,153 @@
           equipList.innerHTML = `<div class="empty-equip">해당하는 실험기구가 없어요. 다른 이름으로 검색해 보세요.</div>`;
           return;
         }
-        html = filtered.map(renderEquipCard).join("");
+        html = `<div class="equip-grid">${filtered.map((item) => renderEquipTile(item)).join("")}</div>`;
       }
 
       equipList.innerHTML = html;
     }
+
+    // ===== 실험기구 상세 화면 =====
+    const equipPanel = document.querySelector("#tab-equipment .equip-panel");
+    const equipDetail = document.getElementById("equipDetail");
+    let equipDetailName = null;
+    let equipListScrollY = 0;
+    let equipRestoreScroll = true;
+
+    try { history.scrollRestoration = "manual"; } catch (error) { /* 무시 */ }
+
+    function findEquipment(name) {
+      return EQUIPMENT.find((item) => item.name === name) || null;
+    }
+
+    function isEquipTabActive() {
+      return document.getElementById("tab-equipment")?.classList.contains("active");
+    }
+
+    function renderEquipDetail(item) {
+      const accClass = item.accuracy ? ACCURACY_STYLE[item.accuracy.level] : "";
+      const category = EQUIP_CATEGORIES.find((cat) => cat.names && cat.names.includes(item.name));
+      const related = category
+        ? category.names.map(findEquipment).filter((other) => other && other.name !== item.name)
+        : [];
+
+      const accRow = item.accuracy
+        ? `<div class="acc-note ${accClass}">📐 ${escapeHtml(item.accuracy.note)}</div>`
+        : "";
+      const washFold = item.wash && item.wash.length
+        ? `<details class="result-fold" open>
+            <summary>🫧 세척 방법</summary>
+            <div class="fold-body"><ol>${item.wash.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ol></div>
+          </details>`
+        : "";
+
+      return `
+        <button type="button" class="equip-back" data-equip-back>← 목록으로</button>
+        <article class="result-card equip-detail-card">
+          <div class="card-head">
+            <div class="equip-hero-art">${equipArtHtml(item)}</div>
+            <div class="name-ko">${escapeHtml(item.name)}</div>
+            ${item.en ? `<div class="name-en">${escapeHtml(item.en)}</div>` : ""}
+            <div class="equip-hint">${escapeHtml(item.hint)}</div>
+            ${item.accuracy ? `<div class="equip-head-badge">${equipAccuracyBadge(item)}</div>` : ""}
+          </div>
+          <div class="glance-box">
+            <div class="glance-label">한눈에 보기</div>
+            <div class="glance-row">💡 <span><strong>용도</strong> ${escapeHtml(item.use)}</span></div>
+            <div class="equip-warn">
+              <div class="equip-warn-title">⚠️ 가장 중요한 주의</div>
+              <div>${escapeHtml(item.cautions[0] || "")}</div>
+            </div>
+            ${accRow}
+          </div>
+          <button type="button" class="detail-toggle" data-equip-toggle aria-expanded="false">자세히 보기 ▾</button>
+          <div class="detail-more" hidden>
+            <details class="result-fold" open>
+              <summary>사용 순서</summary>
+              <div class="fold-body"><ol>${item.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></div>
+            </details>
+            <details class="result-fold" open>
+              <summary>주의사항</summary>
+              <div class="fold-body"><ul>${item.cautions.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul></div>
+            </details>
+            <details class="result-fold" open>
+              <summary>자주 하는 실수</summary>
+              <div class="fold-body"><ul>${item.mistakes.map((m) => `<li>${escapeHtml(m)}</li>`).join("")}</ul></div>
+            </details>
+            ${washFold}
+          </div>
+        </article>
+        ${related.length ? `
+          <section class="equip-related">
+            <div class="equip-group-title">같은 분류의 다른 기구 · ${escapeHtml(category.label)}</div>
+            <div class="equip-grid">${related.map((other) => renderEquipTile(other, true)).join("")}</div>
+          </section>` : ""}
+      `;
+    }
+
+    // options: { push } 목록에서 열기(기록 추가) / { replace } 상세에서 다른 기구로 이동(기록 교체) / 둘 다 false면 뒤로·앞으로 가기로 열림
+    function showEquipDetail(name, options = {}) {
+      const item = findEquipment(name);
+      if (!item) return;
+
+      if (!equipDetailName) equipListScrollY = window.scrollY;
+      equipDetailName = name;
+
+      equipDetail.innerHTML = renderEquipDetail(item);
+      equipDetail.hidden = false;
+      equipPanel.hidden = true;
+
+      try {
+        if (options.push) history.pushState({ equipDetail: name }, "");
+        else if (options.replace) history.replaceState({ equipDetail: name }, "");
+      } catch (error) { /* 기록 저장을 지원하지 않는 환경에서는 무시 */ }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hideEquipDetail() {
+      const restore = equipRestoreScroll && isEquipTabActive();
+      equipRestoreScroll = true;
+      equipDetailName = null;
+      equipDetail.hidden = true;
+      equipDetail.innerHTML = "";
+      equipPanel.hidden = false;
+      if (restore) {
+        const y = equipListScrollY;
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    }
+
+    // 상세 화면 닫기: 기록을 한 칸 되돌리면(popstate) 목록이 다시 보임
+    function closeEquipDetail(options = {}) {
+      if (!equipDetailName) return;
+      equipRestoreScroll = options.restoreScroll !== false;
+      if (history.state && history.state.equipDetail) history.back();
+      else hideEquipDetail();
+    }
+
+    // 뒤로·앞으로 가기: 기구 상세와 시약 상세를 각각 열고 닫음
+    window.addEventListener("popstate", (event) => {
+      const state = event.state || {};
+      const equipName = state.equipDetail;
+      const reagentName = state.reagentDetail;
+
+      if (equipName) {
+        if (!isEquipTabActive()) switchTab("equipment");
+        showEquipDetail(equipName);
+      } else if (equipDetailName) {
+        hideEquipDetail();
+      }
+
+      if (reagentName) {
+        if (reagentView !== "detail" || reagentDetailName !== reagentName) {
+          if (!isReagentTabActive()) switchTab("reagent");
+          searchChemical(reagentName, { history: "none" });
+        }
+      } else if (reagentView === "detail" && !equipName) {
+        hideReagentDetail();
+      }
+    });
 
     function renderAccuracyPanel() {
       const show = equipCategory === "all" || equipCategory === "volume";
@@ -3077,16 +4149,812 @@
       renderEquipment();
     }
 
+    // ===== 원소 탭 =====
+    const PERIODIC_TABLE_URL = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/periodictable/JSON";
+    const elemSearchInput = document.getElementById("elemSearchInput");
+    const elementBody = document.getElementById("elementBody");
+    const elementCard = document.getElementById("elementCard");
+
+    // 원자번호 순서 (1~118): [원소 기호, 한글 이름]. 대한화학회 표기를 따르고, 이름이 바뀐 원소는 예전 이름을 괄호로 함께 표기
+    const ELEMENT_LIST = [
+      ["H", "수소"], ["He", "헬륨"], ["Li", "리튬"], ["Be", "베릴륨"], ["B", "붕소"], ["C", "탄소"],
+      ["N", "질소"], ["O", "산소"], ["F", "플루오린(플루오르)"], ["Ne", "네온"],
+      ["Na", "나트륨(소듐)"], ["Mg", "마그네슘"], ["Al", "알루미늄"], ["Si", "규소"], ["P", "인"],
+      ["S", "황"], ["Cl", "염소"], ["Ar", "아르곤"],
+      ["K", "칼륨(포타슘)"], ["Ca", "칼슘"], ["Sc", "스칸듐"], ["Ti", "타이타늄(티타늄)"], ["V", "바나듐"],
+      ["Cr", "크로뮴(크롬)"], ["Mn", "망가니즈(망간)"], ["Fe", "철"], ["Co", "코발트"], ["Ni", "니켈"],
+      ["Cu", "구리"], ["Zn", "아연"], ["Ga", "갈륨"], ["Ge", "저마늄(게르마늄)"], ["As", "비소"],
+      ["Se", "셀레늄(셀렌)"], ["Br", "브로민(브롬)"], ["Kr", "크립톤"],
+      ["Rb", "루비듐"], ["Sr", "스트론튬"], ["Y", "이트륨"], ["Zr", "지르코늄"], ["Nb", "나이오븀(니오븀)"],
+      ["Mo", "몰리브데넘(몰리브덴)"], ["Tc", "테크네튬"], ["Ru", "루테늄"], ["Rh", "로듐"], ["Pd", "팔라듐"],
+      ["Ag", "은"], ["Cd", "카드뮴"], ["In", "인듐"], ["Sn", "주석"], ["Sb", "안티모니"],
+      ["Te", "텔루륨(텔루르)"], ["I", "아이오딘(요오드)"], ["Xe", "제논(크세논)"],
+      ["Cs", "세슘"], ["Ba", "바륨"], ["La", "란타넘(란탄)"], ["Ce", "세륨"], ["Pr", "프라세오디뮴"],
+      ["Nd", "네오디뮴"], ["Pm", "프로메튬"], ["Sm", "사마륨"], ["Eu", "유로퓸"], ["Gd", "가돌리늄"],
+      ["Tb", "터븀(테르븀)"], ["Dy", "디스프로슘"], ["Ho", "홀뮴"], ["Er", "어븀(에르븀)"], ["Tm", "툴륨"],
+      ["Yb", "이터븀"], ["Lu", "루테튬"], ["Hf", "하프늄"], ["Ta", "탄탈럼(탄탈)"], ["W", "텅스텐"],
+      ["Re", "레늄"], ["Os", "오스뮴"], ["Ir", "이리듐"], ["Pt", "백금"], ["Au", "금"], ["Hg", "수은"],
+      ["Tl", "탈륨"], ["Pb", "납"], ["Bi", "비스무트"], ["Po", "폴로늄"], ["At", "아스타틴"], ["Rn", "라돈"],
+      ["Fr", "프랑슘"], ["Ra", "라듐"], ["Ac", "악티늄"], ["Th", "토륨"], ["Pa", "프로트악티늄"],
+      ["U", "우라늄"], ["Np", "넵투늄"], ["Pu", "플루토늄"], ["Am", "아메리슘"], ["Cm", "퀴륨"],
+      ["Bk", "버클륨"], ["Cf", "캘리포늄"], ["Es", "아인슈타이늄"], ["Fm", "페르뮴"], ["Md", "멘델레븀"],
+      ["No", "노벨륨"], ["Lr", "로렌슘"], ["Rf", "러더퍼듐"], ["Db", "더브늄"], ["Sg", "시보귬"],
+      ["Bh", "보륨"], ["Hs", "하슘"], ["Mt", "마이트너륨"], ["Ds", "다름슈타튬"], ["Rg", "뢴트게늄"],
+      ["Cn", "코페르니슘"], ["Nh", "니호늄"], ["Fl", "플레로븀"], ["Mc", "모스코븀"], ["Lv", "리버모륨"],
+      ["Ts", "테네신"], ["Og", "오가네손"]
+    ];
+
+    const ELEMENT_SYMBOLS = ELEMENT_LIST.map((item) => item[0]);
+    const ELEMENT_SYMBOL_SET = new Set(ELEMENT_SYMBOLS);
+
+    // 원자번호 순서 영문 이름 (검색과 툴팁에 사용)
+    const ELEMENT_EN = [
+      "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon",
+      "Sodium", "Magnesium", "Aluminum", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon",
+      "Potassium", "Calcium", "Scandium", "Titanium", "Vanadium", "Chromium", "Manganese", "Iron", "Cobalt", "Nickel",
+      "Copper", "Zinc", "Gallium", "Germanium", "Arsenic", "Selenium", "Bromine", "Krypton",
+      "Rubidium", "Strontium", "Yttrium", "Zirconium", "Niobium", "Molybdenum", "Technetium", "Ruthenium", "Rhodium",
+      "Palladium", "Silver", "Cadmium", "Indium", "Tin", "Antimony", "Tellurium", "Iodine", "Xenon",
+      "Cesium", "Barium", "Lanthanum", "Cerium", "Praseodymium", "Neodymium", "Promethium", "Samarium", "Europium",
+      "Gadolinium", "Terbium", "Dysprosium", "Holmium", "Erbium", "Thulium", "Ytterbium", "Lutetium",
+      "Hafnium", "Tantalum", "Tungsten", "Rhenium", "Osmium", "Iridium", "Platinum", "Gold", "Mercury",
+      "Thallium", "Lead", "Bismuth", "Polonium", "Astatine", "Radon",
+      "Francium", "Radium", "Actinium", "Thorium", "Protactinium", "Uranium", "Neptunium", "Plutonium", "Americium",
+      "Curium", "Berkelium", "Californium", "Einsteinium", "Fermium", "Mendelevium", "Nobelium", "Lawrencium",
+      "Rutherfordium", "Dubnium", "Seaborgium", "Bohrium", "Hassium", "Meitnerium", "Darmstadtium", "Roentgenium",
+      "Copernicium", "Nihonium", "Flerovium", "Moscovium", "Livermorium", "Tennessine", "Oganesson"
+    ];
+    // 영국식 등 다른 철자 (원자번호)
+    const ELEMENT_EN_ALIASES = { aluminium: 13, sulphur: 16, caesium: 55 };
+
+    // GroupBlock(PubChem 값) → 한국어 이름과 연한 파스텔 배경색
+    const ELEMENT_BLOCKS = {
+      "Alkali metal": { ko: "알칼리 금속", color: "#ffd0d0" },
+      "Alkaline earth metal": { ko: "알칼리 토금속", color: "#ffdcb8" },
+      "Transition metal": { ko: "전이 금속", color: "#fff0b3" },
+      "Post-transition metal": { ko: "전이후 금속", color: "#d6e4ee" },
+      "Metalloid": { ko: "준금속", color: "#d3efc2" },
+      "Nonmetal": { ko: "비금속", color: "#c9f0e6" },
+      "Halogen": { ko: "할로젠", color: "#c8e6fa" },
+      "Noble gas": { ko: "비활성 기체", color: "#e1d4f7" },
+      "Lanthanide": { ko: "란타넘족", color: "#ffd3ee" },
+      "Actinide": { ko: "악티늄족", color: "#e9d2c2" }
+    };
+    const ELEMENT_BLOCK_UNKNOWN_COLOR = "#eceff1";
+
+    // 분류(GroupBlock)별 특징 카드 내용. points는 특징 문장, caution은 "🧪 실험실 주의" 문장(없으면 표시하지 않음)
+    const GROUP_INFO = {
+      "Alkali metal": {
+        sub: "1족, 수소 제외",
+        points: [
+          "가장 바깥 전자껍질에 전자가 1개 있어서, 전자 1개를 잃고 +1 이온이 되기 쉬워요.",
+          "칼로 자를 수 있을 만큼 무르고, 반응성이 매우 커요.",
+          "물과 격렬하게 반응해 수소 기체를 내고 염기성 용액을 만들어요."
+        ],
+        caution: "나트륨, 칼륨은 공기·물과 닿지 않도록 석유 속에 보관하고, 물에 닿으면 불이 날 수 있어요."
+      },
+      "Alkaline earth metal": {
+        sub: "2족",
+        points: [
+          "가장 바깥 전자껍질에 전자가 2개 있어서 +2 이온이 되기 쉬워요.",
+          "알칼리 금속보다 반응성이 작지만, 칼슘 등은 물과 반응해 수소를 내요.",
+          "불꽃 반응에서 고유한 색을 내요. (칼슘: 주황빛 빨간색, 스트론튬: 빨간색, 바륨: 황록색)"
+        ],
+        caution: "마그네슘 가루나 리본은 불이 붙으면 아주 밝게 타므로 직접 쳐다보지 마세요."
+      },
+      "Transition metal": {
+        sub: "3~12족",
+        points: [
+          "d 오비탈에 전자가 채워지는 원소들로, 여러 가지 산화수를 가질 수 있어요.",
+          "색깔이 있는 화합물을 많이 만들고(예: 황산구리 수용액은 파란색), 촉매로 많이 쓰여요."
+        ],
+        caution: "크로뮴, 카드뮴, 수은, 니켈, 구리, 은이 들어간 폐액은 중금속 폐액으로 분리해요."
+      },
+      "Post-transition metal": {
+        sub: "",
+        points: [
+          "전이 금속 오른쪽에 있는 금속들(알루미늄, 주석, 납 등)이에요.",
+          "전이 금속보다 무르고 녹는점이 낮은 편이에요."
+        ],
+        caution: "납, 탈륨은 독성이 강하므로 중금속 폐액으로 분리해요."
+      },
+      "Metalloid": {
+        sub: "",
+        points: [
+          "금속과 비금속의 중간 성질을 가져요.",
+          "규소, 저마늄은 반도체 재료로 쓰여요."
+        ],
+        caution: "비소 화합물은 독성이 매우 강해요."
+      },
+      "Nonmetal": {
+        sub: "",
+        points: [
+          "전자를 얻거나 서로 전자를 공유해 결합하기 쉬워요.",
+          "탄소, 수소, 산소, 질소, 인, 황은 생명체를 이루는 주요 원소예요."
+        ],
+        caution: "흰인(백린)은 공기 중에서 저절로 불이 붙을 수 있어요."
+      },
+      "Halogen": {
+        sub: "17족",
+        points: [
+          "가장 바깥 전자껍질에 전자가 7개 있어서, 전자 1개를 얻어 -1 이온이 되기 쉬워요.",
+          "두 원자가 결합한 분자로 존재하고, 상온에서 플루오린·염소는 기체, 브로민은 액체, 아이오딘은 고체예요."
+        ],
+        caution: "염소, 브로민 기체는 독성이 있어 흄후드에서 다루고, 할로젠이 들어간 유기 폐액은 할로젠 유기 폐액으로 분리해요."
+      },
+      "Noble gas": {
+        sub: "18족",
+        points: [
+          "가장 바깥 전자껍질이 꽉 차 있어서 다른 원소와 거의 반응하지 않아요.",
+          "원자 하나로 이루어진 기체로 존재하고, 네온사인이나 냉각제(액체 헬륨) 등에 쓰여요."
+        ],
+        caution: "독성은 없지만, 좁은 공간에 많이 새면 산소가 부족해져 질식할 수 있어요."
+      },
+      "Lanthanide": {
+        sub: "57~71번",
+        points: [
+          "4f 오비탈에 전자가 채워지는 원소들로, 서로 성질이 매우 비슷해요.",
+          "주로 +3 이온이 되고, 희토류라고도 불러요.",
+          "네오디뮴 자석처럼 강한 영구자석, 디스플레이 형광체 등에 쓰여요."
+        ],
+        caution: ""
+      },
+      "Actinide": {
+        sub: "89~103번",
+        points: [
+          "5f 오비탈에 전자가 채워지는 원소들로, 모두 방사성 원소예요.",
+          "우라늄, 플루토늄은 원자력 발전의 연료로 쓰여요.",
+          "우라늄보다 무거운 원소는 대부분 인공적으로 만들어졌어요."
+        ],
+        caution: ""
+      }
+    };
+
+    // ===== 보어 원자 모형 =====
+    // 비활성 기체 핵심([He] 등)을 풀어 쓰기 위한 전자 배치
+    const NOBLE_CORE_CONFIG = {
+      He: "1s2",
+      Ne: "[He] 2s2 2p6",
+      Ar: "[Ne] 3s2 3p6",
+      Kr: "[Ar] 4s2 3d10 4p6",
+      Xe: "[Kr] 5s2 4d10 5p6",
+      Rn: "[Xe] 6s2 4f14 5d10 6p6"
+    };
+
+    // "[Xe]6s2 4f14 5d10" 같은 문자열 → [{ n, count }, ...] (해석할 수 없으면 null)
+    function parseElectronConfig(raw, depth = 0) {
+      if (depth > 6) return null;
+      // "[Xe]6s2"처럼 붙어 있는 표기도 "[Xe] 6s2"로 나눠서 읽음
+      const text = String(raw || "").replace(/\([^)]*\)/g, " ").replace(/\]/g, "] ").trim();
+      if (!text) return null;
+      const orbitals = [];
+      for (const token of text.split(/\s+/)) {
+        const core = token.match(/^\[([A-Z][a-z]?)\]$/);
+        if (core) {
+          const coreConfig = NOBLE_CORE_CONFIG[core[1]];
+          const sub = coreConfig ? parseElectronConfig(coreConfig, depth + 1) : null;
+          if (!sub) return null;
+          orbitals.push(...sub);
+          continue;
+        }
+        const match = token.match(/^(\d)[spdfg](\d+)$/);
+        if (!match) return null;
+        orbitals.push({ n: Number(match[1]), count: Number(match[2]) });
+      }
+      return orbitals;
+    }
+
+    // 껍질(n)별 전자 수 배열. 계산할 수 없거나 전자 수 합이 원자번호와 다르면 null
+    function bohrShells(config, z) {
+      const orbitals = parseElectronConfig(config);
+      if (!orbitals || !orbitals.length) return null;
+      const sums = [];
+      orbitals.forEach(({ n, count }) => {
+        if (n < 1 || n > 9) return;
+        sums[n - 1] = (sums[n - 1] || 0) + count;
+      });
+      const shells = [];
+      for (let i = 0; i < sums.length; i += 1) {
+        if (!sums[i]) return null;
+        shells.push(sums[i]);
+      }
+      const total = shells.reduce((a, b) => a + b, 0);
+      return total === z ? shells : null;
+    }
+
+    function renderBohrModel(z, symbol, config, color) {
+      const shells = bohrShells(config, z);
+      if (!shells) return "";
+      const nucleusR = 20;
+      const firstR = 36;
+      const lastMax = 118;
+      const step = shells.length > 1 ? Math.min(24, (lastMax - firstR) / (shells.length - 1)) : 0;
+      const outerR = firstR + (shells.length - 1) * step;
+      const size = Math.round((outerR + 9) * 2);   // 껍질 수에 맞춰 그림 영역을 꼭 맞게
+      const c = size / 2;
+      const widthPx = Math.min(280, Math.max(130, Math.round(size * 1.3)));
+      const parts = [];
+      shells.forEach((count, i) => {
+        const r = firstR + i * step;
+        parts.push(`<circle cx="${c}" cy="${c}" r="${r.toFixed(1)}" fill="none" stroke="#b7d3dc" stroke-width="1.4"/>`);
+        for (let k = 0; k < count; k += 1) {
+          const angle = -Math.PI / 2 + (2 * Math.PI * k) / count;
+          const x = c + r * Math.cos(angle);
+          const y = c + r * Math.sin(angle);
+          parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#2a9a8c"/>`);
+        }
+      });
+      const fontSize = symbol.length > 1 ? 14 : 17;
+      const shellText = shells.join(", ");
+      return `
+        <div class="el-bohr">
+          <svg viewBox="0 0 ${size} ${size}" style="max-width:${widthPx}px" role="img" aria-label="${escapeHtml(symbol)} 보어 원자 모형, 전자껍질 ${escapeHtml(shellText)}">
+            ${parts.join("")}
+            <circle cx="${c}" cy="${c}" r="${nucleusR}" fill="${color}" stroke="#2a9a8c" stroke-width="2"/>
+            <text x="${c}" y="${c}" text-anchor="middle" dominant-baseline="central" font-size="${fontSize}" font-weight="800" fill="#2b3a44" font-family="inherit">${escapeHtml(symbol)}</text>
+          </svg>
+          <p class="el-bohr-shells">전자껍질: ${escapeHtml(shellText)}</p>
+          <p class="el-bohr-note">보어 원자 모형 (단순화한 그림이에요)</p>
+        </div>
+      `;
+    }
+
+    const HEAVY_METAL_SYMBOLS = new Set(["Pb", "Cr", "Hg", "Cd", "As", "Ag", "Cu", "Ni"]);
+
+    const ELEMENT_STATE_KO = {
+      "Gas": "기체",
+      "Solid": "고체",
+      "Liquid": "액체",
+      "Expected to be a Solid": "고체 (예상)",
+      "Expected to be a Gas": "기체 (예상)"
+    };
+
+    let elementData = null;      // 불러온 뒤 저장해 두는 주기율표 데이터 (원자번호 → 정보)
+    let elementPromise = null;
+    let selectedElementZ = null;
+    let selectedGroup = null;    // 선택한 분류(GroupBlock 값), 없으면 전체
+
+    function isRadioactiveElement(z) {
+      return z === 43 || z === 61 || z >= 84;
+    }
+
+    function elementShortName(z) {
+      return (ELEMENT_LIST[z - 1]?.[1] || "").split("(")[0];
+    }
+
+    // 화학식에서 원소 기호 추출: 대문자 1글자 + 소문자 0~1글자 (Cl과 C를 구분)
+    function elementsInFormula(formula) {
+      const found = [];
+      if (!formula) return found;
+      const pattern = /[A-Z][a-z]?/g;
+      let match;
+      while ((match = pattern.exec(String(formula))) !== null) {
+        const symbol = match[0];
+        if (ELEMENT_SYMBOL_SET.has(symbol) && !found.includes(symbol)) found.push(symbol);
+      }
+      return found;
+    }
+
+    const REAGENT_ELEMENT_INDEX = REAGENTS.map((reagent) => ({
+      ko: reagent.ko,
+      symbols: new Set(elementsInFormula(reagent.formula))
+    }));
+
+    function renderElementChips(formula) {
+      const symbols = elementsInFormula(formula);
+      if (!symbols.length) return "정보 없음";
+      return `<div class="el-chips">${symbols.map((symbol) => {
+        const z = ELEMENT_SYMBOLS.indexOf(symbol) + 1;
+        return `<button type="button" class="el-chip" data-element="${escapeHtml(symbol)}" title="${escapeHtml(ELEMENT_LIST[z - 1][1])}">${escapeHtml(symbol)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    function parsePeriodicTable(json) {
+      const columns = json?.Table?.Columns?.Column;
+      const rows = json?.Table?.Row;
+      if (!Array.isArray(columns) || !Array.isArray(rows) || rows.length < 100) {
+        throw new Error("Unexpected periodic table format");
+      }
+      const data = {};
+      for (const row of rows) {
+        const item = {};
+        columns.forEach((name, idx) => { item[name] = row.Cell?.[idx] ?? ""; });
+        const z = Number(item.AtomicNumber);
+        if (!z) continue;
+        data[z] = {
+          z,
+          symbol: item.Symbol,
+          nameEn: item.Name,
+          weight: item.AtomicWeight,
+          config: item.ElectronConfiguration,
+          state: item.StandardState,
+          melting: item.MeltingPoint,
+          boiling: item.BoilingPoint,
+          density: item.Density,
+          block: item.GroupBlock
+        };
+      }
+      return data;
+    }
+
+    // 처음 한 번만 불러오고, 그 뒤에는 저장해 둔 데이터를 사용
+    function loadPeriodicTable() {
+      if (elementData) return Promise.resolve(elementData);
+      if (!elementPromise) {
+        elementPromise = fetchJson(PERIODIC_TABLE_URL)
+          .then((json) => {
+            elementData = parsePeriodicTable(json);
+            return elementData;
+          })
+          .catch((error) => {
+            elementPromise = null;
+            throw error;
+          });
+      }
+      return elementPromise;
+    }
+
+    function showElementLoading() {
+      elementBody.innerHTML = `
+        <div class="status">
+          <div class="loader" aria-hidden="true"></div>
+          <p>주기율표를 불러오는 중이에요…</p>
+        </div>
+      `;
+    }
+
+    function showElementError() {
+      elementBody.innerHTML = `
+        <div class="message-box">
+          <strong>주기율표 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</strong>
+          <button type="button" class="secondary-btn" data-element-retry>다시 시도</button>
+        </div>
+      `;
+    }
+
+    // 원자번호 → 주기율표 칸 위치 (행 1~7은 본표, 9·10행은 란타넘족/악티늄족)
+    function elementGridPosition(z) {
+      if (z === 1) return { row: 1, col: 1 };
+      if (z === 2) return { row: 1, col: 18 };
+      if (z <= 4) return { row: 2, col: z - 2 };
+      if (z <= 10) return { row: 2, col: z + 8 };
+      if (z <= 12) return { row: 3, col: z - 10 };
+      if (z <= 18) return { row: 3, col: z };
+      if (z <= 36) return { row: 4, col: z - 18 };
+      if (z <= 54) return { row: 5, col: z - 36 };
+      if (z <= 56) return { row: 6, col: z - 54 };
+      if (z <= 71) return { row: 9, col: z - 57 + 3 };
+      if (z <= 86) return { row: 6, col: z - 68 };
+      if (z <= 88) return { row: 7, col: z - 86 };
+      if (z <= 103) return { row: 10, col: z - 89 + 3 };
+      return { row: 7, col: z - 100 };
+    }
+
+    function elementBlockColor(block) {
+      return ELEMENT_BLOCKS[block]?.color || ELEMENT_BLOCK_UNKNOWN_COLOR;
+    }
+
+    function renderPeriodicTable() {
+      if (!elementData) return;
+
+      const groupButtonsHtml = `
+        <div class="pt-groups" role="group" aria-label="분류 선택">
+          <button type="button" class="pt-group-btn" data-group="" aria-pressed="${selectedGroup ? "false" : "true"}">전체</button>
+          ${Object.keys(ELEMENT_BLOCKS).map((key) => `
+            <button type="button" class="pt-group-btn" data-group="${escapeHtml(key)}"
+                    style="background:${ELEMENT_BLOCKS[key].color}"
+                    aria-pressed="${selectedGroup === key ? "true" : "false"}">${escapeHtml(ELEMENT_BLOCKS[key].ko)}</button>
+          `).join("")}
+        </div>
+      `;
+
+      const cells = [];
+      for (let z = 1; z <= 118; z += 1) {
+        const info = elementData[z] || {};
+        const pos = elementGridPosition(z);
+        const symbol = ELEMENT_SYMBOLS[z - 1];
+        const shortName = elementShortName(z);
+        const lenClass = shortName.length >= 6 ? "len6" : shortName.length === 5 ? "len5" : "";
+        cells.push(`
+          <button type="button" class="pt-cell" data-z="${z}" data-block="${escapeHtml(info.block || "")}"
+                  data-tip="${escapeHtml(ELEMENT_LIST[z - 1][1])} / ${escapeHtml(ELEMENT_EN[z - 1])}"
+                  style="grid-row:${pos.row};grid-column:${pos.col};background:${elementBlockColor(info.block)}"
+                  aria-label="${escapeHtml(ELEMENT_LIST[z - 1][1])} ${escapeHtml(ELEMENT_EN[z - 1])} ${escapeHtml(symbol)} ${z}번">
+            <span class="pt-num">${z}</span>
+            <span class="pt-sym">${escapeHtml(symbol)}</span>
+            <span class="pt-name ${lenClass}">${escapeHtml(shortName)}</span>
+          </button>
+        `);
+      }
+
+      // 란타넘족/악티늄족 자리 표시와 아래 두 줄의 이름표
+      cells.push(`<div class="pt-ph" data-block="Lanthanide" style="grid-row:6;grid-column:3;background:${ELEMENT_BLOCKS.Lanthanide.color}">57–71</div>`);
+      cells.push(`<div class="pt-ph" data-block="Actinide" style="grid-row:7;grid-column:3;background:${ELEMENT_BLOCKS.Actinide.color}">89–103</div>`);
+      cells.push(`<div class="pt-row-label" data-block="Lanthanide" style="grid-row:9;grid-column:1 / 3">란타넘족</div>`);
+      cells.push(`<div class="pt-row-label" data-block="Actinide" style="grid-row:10;grid-column:1 / 3">악티늄족</div>`);
+
+      elementBody.innerHTML = `
+        <p class="pt-hint">원소를 누르면 아래에 정보가 나와요. 분류 버튼을 누르면 그 분류만 진하게 보여요. 휴대폰에서는 표를 옆으로 밀어서 볼 수 있어요.</p>
+        ${groupButtonsHtml}
+        <div class="pt-scroll"><div class="pt-grid">${cells.join("")}</div></div>
+      `;
+
+      applyGroupDim();
+      if (selectedElementZ) markSelectedElement(selectedElementZ);
+      const pending = normalizeQuery(elemSearchInput.value);
+      if (pending) applyElementSearch(pending);
+    }
+
+    async function ensureElementTab() {
+      if (elementData) {
+        if (!elementBody.querySelector(".pt-grid")) renderPeriodicTable();
+        return true;
+      }
+      showElementLoading();
+      try {
+        await loadPeriodicTable();
+        renderPeriodicTable();
+        return true;
+      } catch (error) {
+        console.error(error);
+        showElementError();
+        return false;
+      }
+    }
+
+    function formatKelvinAsCelsius(raw) {
+      const kelvin = parseFloat(raw);
+      if (!Number.isFinite(kelvin)) return "정보 없음";
+      return `${Math.round((kelvin - 273.15) * 10) / 10} °C`;
+    }
+
+    function formatElectronConfig(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return "정보 없음";
+      return escapeHtml(text).replace(/(\d)([spdf])(\d+)/g, "$1$2<sup>$3</sup>");
+    }
+
+    function textOrNone(raw) {
+      const text = String(raw ?? "").trim();
+      return text ? escapeHtml(text) : "정보 없음";
+    }
+
+    function renderElementCard(z) {
+      const info = elementData?.[z] || {};
+      const symbol = ELEMENT_SYMBOLS[z - 1];
+      const nameKo = ELEMENT_LIST[z - 1][1];
+      const heavy = HEAVY_METAL_SYMBOLS.has(symbol);
+      const radioactive = isRadioactiveElement(z);
+
+      const badges = [
+        heavy ? `<span class="el-badge heavy">⚠️ 중금속</span>` : "",
+        radioactive ? `<span class="el-badge radio">☢️ 방사성</span>` : ""
+      ].join("");
+
+      const blockLabel = info.block ? (ELEMENT_BLOCKS[info.block]?.ko || info.block) : "정보 없음";
+      const stateLabel = info.state ? (ELEMENT_STATE_KO[info.state] || info.state) : "정보 없음";
+      const density = String(info.density ?? "").trim();
+
+      const reagents = REAGENT_ELEMENT_INDEX.filter((item) => item.symbols.has(symbol));
+      const reagentHtml = reagents.length
+        ? `<div class="quick-btns">${reagents.map((item) =>
+            `<button type="button" data-reagent="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}</button>`
+          ).join("")}</div>`
+        : `<p class="el-empty">등록된 시약이 없어요</p>`;
+
+      const groupInfo = info.block ? GROUP_INFO[info.block] : null;
+      const groupNoteHtml = groupInfo ? `
+          <div class="el-group-note">
+            <div class="el-sub-title">분류 특징</div>
+            <p class="el-group-line">
+              <button type="button" class="el-group-link" data-group="${escapeHtml(info.block)}"
+                      style="background:${ELEMENT_BLOCKS[info.block].color}" title="${escapeHtml(ELEMENT_BLOCKS[info.block].ko)} 전체 특징 보기">${escapeHtml(ELEMENT_BLOCKS[info.block].ko)}</button> ${escapeHtml(groupInfo.points[0])}
+            </p>
+          </div>
+      ` : "";
+
+      const bohrHtml = renderBohrModel(z, symbol, info.config, elementBlockColor(info.block));
+
+      elementCard.dataset.mode = "element";
+      elementCard.innerHTML = `
+        <article class="result-card element-card">
+          ${bohrHtml}
+          <div class="card-head">
+            <div class="name-ko">${escapeHtml(nameKo)}</div>
+            <div class="name-en">${escapeHtml(info.nameEn || "정보 없음")}</div>
+            ${badges ? `<div class="el-badges">${badges}</div>` : ""}
+            ${heavy ? `<div class="el-heavy-note">이 원소가 들어간 폐액은 중금속 폐액으로 분리해요. 학교 폐액 지침을 확인하세요.</div>` : ""}
+          </div>
+          <div class="el-body">
+            <div class="info-grid">
+              <div class="info-item"><div class="label">기호</div><div class="value">${escapeHtml(symbol)}</div></div>
+              <div class="info-item"><div class="label">원자번호</div><div class="value">${z}</div></div>
+              <div class="info-item"><div class="label">원자량</div><div class="value">${textOrNone(info.weight)}</div></div>
+              <div class="info-item"><div class="label">분류</div><div class="value">${escapeHtml(blockLabel)}</div></div>
+              <div class="info-item"><div class="label">상온 상태</div><div class="value">${escapeHtml(stateLabel)}</div></div>
+              <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(formatKelvinAsCelsius(info.melting))}</div></div>
+              <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(formatKelvinAsCelsius(info.boiling))}</div></div>
+              <div class="info-item"><div class="label">밀도</div><div class="value">${density ? escapeHtml(density) + " g/cm³" : "정보 없음"}</div></div>
+              <div class="info-item span-2"><div class="label">전자 배치</div><div class="value">${formatElectronConfig(info.config)}</div></div>
+            </div>
+          </div>
+          <div class="el-reagents">
+            <div class="el-sub-title">이 원소가 들어 있는 등록 시약</div>
+            ${reagentHtml}
+          </div>
+          ${groupNoteHtml}
+          <div class="el-source">출처: PubChem 주기율표</div>
+        </article>
+      `;
+    }
+
+    // 선택한 분류만 진하게, 나머지는 흐리게 (전체이면 모두 진하게)
+    function applyGroupDim() {
+      elementBody.querySelectorAll(".pt-cell, .pt-ph, .pt-row-label").forEach((el) => {
+        el.classList.toggle("dim", Boolean(selectedGroup) && el.dataset.block !== selectedGroup);
+      });
+      elementBody.querySelectorAll(".pt-group-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String((btn.dataset.group || null) === selectedGroup));
+      });
+    }
+
+    function renderGroupCard(key) {
+      const meta = ELEMENT_BLOCKS[key];
+      const info = GROUP_INFO[key];
+      if (!meta || !info) return;
+      elementCard.dataset.mode = "group";
+      elementCard.innerHTML = `
+        <article class="result-card group-card">
+          <div class="card-head">
+            <div class="name-ko"><span class="pt-swatch" style="background:${meta.color}"></span>${escapeHtml(meta.ko)}</div>
+            ${info.sub ? `<div class="name-en">${escapeHtml(info.sub)}</div>` : ""}
+          </div>
+          <div class="group-body">
+            <ul class="group-points">
+              ${info.points.map((text) => `<li>${escapeHtml(text)}</li>`).join("")}
+            </ul>
+          </div>
+          ${info.caution ? `<div class="group-caution">🧪 실험실 주의: ${escapeHtml(info.caution)}</div>` : ""}
+        </article>
+      `;
+    }
+
+    function selectGroup(key) {
+      selectedGroup = key && ELEMENT_BLOCKS[key] ? key : null;
+      applyGroupDim();
+      if (selectedGroup) {
+        // 분류를 고르면 원소 선택은 해제하고 분류 특징 카드를 보여줌
+        selectedElementZ = null;
+        markSelectedElement(0);
+        renderGroupCard(selectedGroup);
+        const rect = elementCard.getBoundingClientRect();
+        if (rect.top > window.innerHeight - 40) {
+          elementCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else if (elementCard.dataset.mode === "group") {
+        elementCard.innerHTML = "";
+        elementCard.dataset.mode = "";
+      }
+    }
+
+    function markSelectedElement(z) {
+      elementBody.querySelectorAll(".pt-cell.selected").forEach((cell) => cell.classList.remove("selected"));
+      const cell = elementBody.querySelector(`.pt-cell[data-z="${z}"]`);
+      if (cell) cell.classList.add("selected");
+    }
+
+    function selectElement(z, options = {}) {
+      selectedElementZ = z;
+      markSelectedElement(z);
+      renderElementCard(z);
+      if (options.scroll) elementCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function findElementZByQuery(query) {
+      const raw = normalizeQuery(query);
+      if (!raw) return null;
+      const lower = raw.toLowerCase();
+
+      if (/^\d+$/.test(raw)) {
+        const number = Number(raw);
+        return number >= 1 && number <= 118 ? number : null;
+      }
+
+      if (ELEMENT_EN_ALIASES[lower]) return ELEMENT_EN_ALIASES[lower];
+
+      // 영문 이름은 대소문자 구분 없이 비교 (내장 목록 + PubChem 이름)
+      const items = ELEMENT_LIST.map((item, idx) => ({
+        z: idx + 1,
+        symbol: item[0].toLowerCase(),
+        koNames: item[1].split(/[()]/).map((part) => part.trim()).filter(Boolean),
+        ens: [ELEMENT_EN[idx], elementData?.[idx + 1]?.nameEn]
+          .map((name) => String(name || "").toLowerCase())
+          .filter(Boolean)
+      }));
+
+      const matchers = [
+        (item) => item.symbol === lower,
+        (item) => item.koNames.includes(raw) || item.ens.includes(lower),
+        (item) => item.koNames.some((name) => name.startsWith(raw)) || item.ens.some((name) => name.startsWith(lower)),
+        (item) => item.koNames.some((name) => name.includes(raw)) || item.ens.some((name) => name.includes(lower))
+      ];
+      for (const matcher of matchers) {
+        const found = items.find(matcher);
+        if (found) return found.z;
+      }
+      return null;
+    }
+
+    function applyElementSearch(query, options = {}) {
+      if (!elementData) return; // 데이터를 불러온 뒤 대기 중인 검색어가 자동으로 적용됨
+      const raw = normalizeQuery(query);
+      if (!raw) return;
+      const z = findElementZByQuery(raw);
+      if (z) {
+        selectElement(z, options);
+      } else {
+        selectedElementZ = null;
+        markSelectedElement(0);
+        elementCard.dataset.mode = "";
+        elementCard.innerHTML = `
+          <div class="message-box">
+            <strong>일치하는 원소가 없어요</strong>
+            <p>원소 이름, 기호, 번호(1~118)로 다시 검색해 보세요.</p>
+          </div>
+        `;
+      }
+    }
+
+    async function openElementBySymbol(symbol) {
+      const z = ELEMENT_SYMBOLS.indexOf(symbol) + 1;
+      if (!z) return;
+      elemSearchInput.value = "";
+      switchTab("element");
+      const ok = await ensureElementTab();
+      if (!ok) return;
+      selectElement(z, { scroll: true });
+    }
+
+    // 원소 탭 등 다른 곳에서 시약으로 이동: 시약 상세 화면으로 열기
+    function openReagentFromElement(name) {
+      searchInput.value = name;
+      searchChemical(name, { fromOtherTab: true });
+    }
+
+    elemSearchInput.addEventListener("input", () => {
+      applyElementSearch(elemSearchInput.value);
+    });
+
+    elemSearchInput.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      applyElementSearch(elemSearchInput.value, { scroll: true });
+      elemSearchInput.blur();
+    });
+
+    // PC에서 칸에 마우스를 올리면 "한글 이름 / 영문 이름" 툴팁 (표가 가로 스크롤이라 잘리지 않도록 화면 기준 위치로 표시)
+    const ptTip = document.createElement("div");
+    ptTip.className = "pt-tip";
+    ptTip.setAttribute("role", "tooltip");
+    ptTip.hidden = true;
+    document.body.appendChild(ptTip);
+
+    function hidePtTip() {
+      ptTip.hidden = true;
+    }
+
+    elementBody.addEventListener("mouseover", (event) => {
+      const cell = event.target.closest(".pt-cell");
+      if (!cell || !window.matchMedia("(hover: hover)").matches) {
+        hidePtTip();
+        return;
+      }
+      ptTip.textContent = cell.dataset.tip || "";
+      ptTip.hidden = false;
+      const rect = cell.getBoundingClientRect();
+      const tipRect = ptTip.getBoundingClientRect();
+      const left = Math.min(Math.max(8, rect.left + rect.width / 2 - tipRect.width / 2), window.innerWidth - tipRect.width - 8);
+      const above = rect.top - tipRect.height - 8;
+      ptTip.style.left = `${left}px`;
+      ptTip.style.top = `${above >= 8 ? above : rect.bottom + 8}px`;
+    });
+
+    elementBody.addEventListener("mouseout", (event) => {
+      if (!event.relatedTarget || !event.relatedTarget.closest || !event.relatedTarget.closest(".pt-cell")) hidePtTip();
+    });
+
+    window.addEventListener("scroll", hidePtTip, { passive: true });
+
+    elementBody.addEventListener("click", (event) => {
+      if (event.target.closest("[data-element-retry]")) {
+        ensureElementTab();
+        return;
+      }
+      const groupBtn = event.target.closest(".pt-group-btn");
+      if (groupBtn) {
+        selectGroup(groupBtn.dataset.group || null);
+        return;
+      }
+      const cell = event.target.closest(".pt-cell");
+      if (!cell) return;
+      selectElement(Number(cell.dataset.z), { scroll: true });
+    });
+
+    elementCard.addEventListener("click", (event) => {
+      const groupLink = event.target.closest("[data-group]");
+      if (groupLink) {
+        selectGroup(groupLink.dataset.group);
+        return;
+      }
+      const button = event.target.closest("[data-reagent]");
+      if (button) openReagentFromElement(button.dataset.reagent);
+    });
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (topbarMode === "equipment") {
+        closeEquipDetail({ restoreScroll: false });
+        equipSearchInput.value = searchInput.value;
+        renderEquipment(searchInput.value);
+        return;
+      }
+      if (topbarMode === "element") {
+        elemSearchInput.value = searchInput.value;
+        applyElementSearch(searchInput.value, { scroll: true });
+        searchInput.blur();
+        return;
+      }
       searchChemical(searchInput.value);
     });
 
+    // 시약 목록: 분류 버튼, 카드 → 상세 화면
+    reagentCatBar.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-reagent-cat]");
+      if (!button) return;
+      reagentCategory = button.dataset.reagentCat;
+      renderReagentCategoryBar();
+      renderReagentList();
+    });
+
+    reagentGrid.addEventListener("click", (event) => {
+      const card = event.target.closest("[data-reagent-name]");
+      if (card) searchChemical(card.dataset.reagentName);
+    });
+
+    reagentDetailView.addEventListener("click", (event) => {
+      if (event.target.closest("[data-reagent-back]")) {
+        closeReagentDetail();
+        return;
+      }
+      const card = event.target.closest("#reagentRelated [data-reagent-name]");
+      if (card) searchChemical(card.dataset.reagentName);
+    });
+
     searchInput.addEventListener("input", () => {
+      if (topbarMode === "equipment") {
+        closeEquipDetail({ restoreScroll: false });
+        equipSearchInput.value = searchInput.value;
+        renderEquipment(searchInput.value);
+        hideSuggest();
+        return;
+      }
+      if (topbarMode === "element") {
+        elemSearchInput.value = searchInput.value;
+        applyElementSearch(searchInput.value);
+        hideSuggest();
+        return;
+      }
+      // 처음 화면(목록)에서는 입력하는 즉시 목록을 거르고, 상단 바(상세 화면)에서는 자동완성을 보여줌
+      if (!document.body.classList.contains("searched")) {
+        reagentFilter = searchInput.value;
+        renderReagentList();
+        hideSuggest();
+        return;
+      }
       renderSuggest(searchInput.value);
     });
 
@@ -3126,27 +4994,6 @@
       if (!event.target.closest(".search-wrap")) hideSuggest();
     });
 
-    document.querySelectorAll(".quick-btns button").forEach((button) => {
-      button.addEventListener("click", () => {
-        searchInput.value = button.dataset.query;
-        searchChemical(button.dataset.query);
-      });
-    });
-
-    catalogToggle.addEventListener("click", () => {
-      const willShow = !catalogPanel.classList.contains("show");
-      catalogPanel.classList.toggle("show", willShow);
-      catalogToggle.textContent = willShow ? "전체 시약 닫기" : "전체 시약 보기";
-      if (willShow) renderCatalog();
-    });
-
-    catalogPanel.addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-query]");
-      if (!button) return;
-      searchInput.value = button.dataset.query;
-      searchChemical(button.dataset.query);
-    });
-
     function openDetailPanel(article) {
       const panel = article?.querySelector(".detail-more");
       const toggle = article?.querySelector("[data-detail-toggle]");
@@ -3172,6 +5019,12 @@
           toggle.setAttribute("aria-expanded", "false");
           toggle.textContent = "자세히 보기 ▾";
         }
+        return;
+      }
+
+      const elementChip = event.target.closest("[data-element]");
+      if (elementChip) {
+        openElementBySymbol(elementChip.dataset.element);
         return;
       }
 
@@ -3205,18 +5058,37 @@
       refreshEquipmentView();
     });
 
-    equipList.addEventListener("toggle", (event) => {
-      const details = event.target;
-      if (!(details instanceof HTMLDetailsElement) || !details.classList.contains("equip-card")) return;
-      if (!details.open) return;
-      equipList.querySelectorAll("details.equip-card[open]").forEach((card) => {
-        if (card !== details) card.open = false;
-      });
-      details.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, true);
+    equipList.addEventListener("click", (event) => {
+      const tile = event.target.closest(".equip-tile[data-equip]");
+      if (tile) showEquipDetail(tile.dataset.equip, { push: true });
+    });
+
+    equipDetail.addEventListener("click", (event) => {
+      if (event.target.closest("[data-equip-back]")) {
+        closeEquipDetail();
+        return;
+      }
+
+      const toggle = event.target.closest("[data-equip-toggle]");
+      if (toggle) {
+        const panel = equipDetail.querySelector(".detail-more");
+        if (!panel) return;
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        toggle.textContent = willOpen ? "간단히 보기 ▴" : "자세히 보기 ▾";
+        if (willOpen) panel.querySelectorAll("details.result-fold").forEach((section) => { section.open = true; });
+        return;
+      }
+
+      const tile = event.target.closest(".equip-tile[data-equip]");
+      if (tile) showEquipDetail(tile.dataset.equip, { replace: true });
+    });
 
     topbarHome.addEventListener("click", resetToHome);
 
+    renderReagentCategoryBar();
+    renderReagentList();
     refreshEquipmentView();
   </script>
 </body>
