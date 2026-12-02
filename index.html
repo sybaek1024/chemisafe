@@ -2244,7 +2244,52 @@
       "요소 | urea | CH4N2O | 일반",
       "아스코르브산 | ascorbic acid | C6H8O6 | 일반",
       "트리스 | tris(hydroxymethyl)aminomethane | C4H11NO3 | 일반",
-      "소듐도데실설페이트 | sodium dodecyl sulfate | C12H25NaO4S | 일반"
+      "소듐도데실설페이트 | sodium dodecyl sulfate | C12H25NaO4S | 일반",
+      // ----- 추가 36종 -----
+      // 산성
+      "황산수소나트륨 | sodium bisulfate | NaHSO4 | 산성",
+      "메테인설폰산 | methanesulfonic acid | CH3SO3H | 산성",
+      "p-톨루엔설폰산 | p-toluenesulfonic acid | CH3C6H4SO3H | 산성",
+      // 염기성
+      "소듐 메톡사이드 | sodium methoxide | CH3ONa | 염기성 | 물과 격렬하게 반응하고 불이 붙기 쉬워요. 물과 닿지 않게 보관하세요.",
+      "산화칼슘 | calcium oxide | CaO | 염기성 | 물과 반응할 때 열이 많이 나요.",
+      "황화나트륨 | sodium sulfide | Na2S | 염기성 | 산과 섞이면 독성 황화수소 기체가 발생해요. 산성 폐액과 절대 섞지 마세요.",
+      // 비할로젠 유기
+      "tert-부탄올 | tert-butanol | (CH3)3COH | 비할로젠 유기",
+      "메틸 tert-부틸 에테르 | methyl tert-butyl ether | CH3OC(CH3)3 | 비할로젠 유기",
+      "사이클로헥산온 | cyclohexanone | C6H10O | 비할로젠 유기",
+      "벤질 알코올 | benzyl alcohol | C6H5CH2OH | 비할로젠 유기",
+      "2-메톡시에탄올 | 2-methoxyethanol | CH3OCH2CH2OH | 비할로젠 유기 | 생식독성이 있어요. 흄후드에서 다루세요.",
+      "N-메틸-2-피롤리돈 | N-methyl-2-pyrrolidone | C5H9NO | 비할로젠 유기 | 생식독성이 있어요. 피부에 닿지 않게 하세요.",
+      "다이메틸아세트아마이드 | N,N-dimethylacetamide | CH3CON(CH3)2 | 비할로젠 유기",
+      "부틸 아세테이트 | butyl acetate | CH3COOC4H9 | 비할로젠 유기",
+      "메틸 아세테이트 | methyl acetate | CH3COOCH3 | 비할로젠 유기",
+      "스타이렌 | styrene | C8H8 | 비할로젠 유기",
+      "1-옥탄올 | 1-octanol | C8H17OH | 비할로젠 유기",
+      "다이에틸아민 | diethylamine | (C2H5)2NH | 비할로젠 유기",
+      "티몰블루 | thymol blue | C27H30O5S | 비할로젠 유기",
+      "다이페닐아민 | diphenylamine | (C6H5)2NH | 비할로젠 유기",
+      "1,10-페난트롤린 | 1,10-phenanthroline | C12H8N2 | 비할로젠 유기",
+      // 할로젠 유기
+      "트라이클로로아세트산 | trichloroacetic acid | CCl3COOH | 할로젠 유기 | 강한 산이에요. 염기성 폐액과 섞지 마세요.",
+      "클로로아세트산 | chloroacetic acid | ClCH2COOH | 할로젠 유기 | 독성이 강하고 피부에 화상을 일으켜요.",
+      "벤질 클로라이드 | benzyl chloride | C6H5CH2Cl | 할로젠 유기 | 눈물이 나게 하는 자극성 물질이에요. 흄후드에서 다루세요.",
+      "1-브로모부테인 | 1-bromobutane | C4H9Br | 할로젠 유기",
+      "브로모크레졸퍼플 | bromocresol purple | C21H16Br2O5S | 할로젠 유기",
+      // 무기
+      "염화스트론튬 | strontium chloride | SrCl2 | 무기",
+      // 일반
+      "염화리튬 | lithium chloride | LiCl | 일반",
+      // 중금속
+      "질산바륨 | barium nitrate | Ba(NO3)2 | 중금속 | 바륨 화합물은 독성이 있고, 산화제이기도 해요. 유기물과 섞지 마세요.",
+      "산화크로뮴(VI) | chromium trioxide | CrO3 | 중금속 | 강한 산화제이고 발암성이 있어요. 유기물과 절대 섞지 마세요.",
+      "질산니켈(II) | nickel nitrate | Ni(NO3)2 | 중금속",
+      "질산코발트(II) | cobalt nitrate | Co(NO3)2 | 중금속",
+      "아세트산구리(II) | cupric acetate | Cu(CH3COO)2 | 중금속",
+      "질산아연 | zinc nitrate | Zn(NO3)2 | 중금속",
+      // 산화제
+      "아질산나트륨 | sodium nitrite | NaNO2 | 산화제 | 독성이 있어요. 산과 섞이면 유독한 질소산화물 기체가 생겨요.",
+      "브로민산칼륨 | potassium bromate | KBrO3 | 산화제"
     ];
 
     // 목록에서 쓰는 분류 이름("할로젠 유기", "비할로젠 유기")에 맞춰 줌
@@ -2361,7 +2406,44 @@
       "phenol": "페놀",
       "formaldehyde": "폼알데하이드", "formalin": "폼알데하이드",
       "methyl orange": "메틸오렌지",
-      "bromothymol blue": "브로모티몰블루", "btb": "브로모티몰블루"
+      "bromothymol blue": "브로모티몰블루", "btb": "브로모티몰블루",
+      // 추가 36종: 영문명 + 화학식
+      "sodium bisulfate": "황산수소나트륨", "nahso4": "황산수소나트륨",
+      "methanesulfonic acid": "메테인설폰산", "ch3so3h": "메테인설폰산",
+      "p-toluenesulfonic acid": "p-톨루엔설폰산", "ch3c6h4so3h": "p-톨루엔설폰산",
+      "sodium methoxide": "소듐 메톡사이드", "ch3ona": "소듐 메톡사이드",
+      "calcium oxide": "산화칼슘", "cao": "산화칼슘",
+      "sodium sulfide": "황화나트륨", "na2s": "황화나트륨",
+      "tert-butanol": "tert-부탄올", "(ch3)3coh": "tert-부탄올",
+      "methyl tert-butyl ether": "메틸 tert-부틸 에테르", "ch3oc(ch3)3": "메틸 tert-부틸 에테르",
+      "cyclohexanone": "사이클로헥산온", "c6h10o": "사이클로헥산온",
+      "benzyl alcohol": "벤질 알코올", "c6h5ch2oh": "벤질 알코올",
+      "2-methoxyethanol": "2-메톡시에탄올", "ch3och2ch2oh": "2-메톡시에탄올",
+      "n-methyl-2-pyrrolidone": "N-메틸-2-피롤리돈", "c5h9no": "N-메틸-2-피롤리돈",
+      "n,n-dimethylacetamide": "다이메틸아세트아마이드", "ch3con(ch3)2": "다이메틸아세트아마이드",
+      "butyl acetate": "부틸 아세테이트", "ch3cooc4h9": "부틸 아세테이트",
+      "methyl acetate": "메틸 아세테이트", "ch3cooch3": "메틸 아세테이트",
+      "styrene": "스타이렌", "c8h8": "스타이렌",
+      "1-octanol": "1-옥탄올", "c8h17oh": "1-옥탄올",
+      "diethylamine": "다이에틸아민", "(c2h5)2nh": "다이에틸아민",
+      "thymol blue": "티몰블루", "c27h30o5s": "티몰블루",
+      "diphenylamine": "다이페닐아민", "(c6h5)2nh": "다이페닐아민",
+      "1,10-phenanthroline": "1,10-페난트롤린", "c12h8n2": "1,10-페난트롤린",
+      "trichloroacetic acid": "트라이클로로아세트산", "ccl3cooh": "트라이클로로아세트산",
+      "chloroacetic acid": "클로로아세트산", "clch2cooh": "클로로아세트산",
+      "benzyl chloride": "벤질 클로라이드", "c6h5ch2cl": "벤질 클로라이드",
+      "1-bromobutane": "1-브로모부테인", "c4h9br": "1-브로모부테인",
+      "bromocresol purple": "브로모크레졸퍼플", "c21h16br2o5s": "브로모크레졸퍼플",
+      "strontium chloride": "염화스트론튬", "srcl2": "염화스트론튬",
+      "lithium chloride": "염화리튬", "licl": "염화리튬",
+      "barium nitrate": "질산바륨", "ba(no3)2": "질산바륨",
+      "chromium trioxide": "산화크로뮴(VI)", "cro3": "산화크로뮴(VI)",
+      "nickel nitrate": "질산니켈(II)", "ni(no3)2": "질산니켈(II)",
+      "cobalt nitrate": "질산코발트(II)", "co(no3)2": "질산코발트(II)",
+      "cupric acetate": "아세트산구리(II)", "cu(ch3coo)2": "아세트산구리(II)",
+      "zinc nitrate": "질산아연", "zn(no3)2": "질산아연",
+      "sodium nitrite": "아질산나트륨", "nano2": "아질산나트륨",
+      "potassium bromate": "브로민산칼륨", "kbro3": "브로민산칼륨"
     };
 
     const DISPOSAL_ORDER = ["산성", "염기성", "할로젠 유기", "비할로젠 유기", "무기", "중금속", "산화제", "일반"];
@@ -3794,9 +3876,11 @@
       },
       {
         groupA: ["과망가니즈산칼륨", "다이크로뮴산칼륨", "질산", "과산화수소", "차아염소산나트륨",
-          "과염소산", "질산칼륨", "질산나트륨", "질산암모늄", "과황산암모늄", "염소산칼륨", "아이오딘산칼륨", "크로뮴산칼륨"],
+          "과염소산", "질산칼륨", "질산나트륨", "질산암모늄", "과황산암모늄", "염소산칼륨", "아이오딘산칼륨", "크로뮴산칼륨",
+          "산화크로뮴(VI)", "질산바륨", "아질산나트륨", "브로민산칼륨"],
         groupB: ["에탄올", "메탄올", "아세톤", "헥세인", "에틸아세테이트", "톨루엔", "아이소프로판올", "다이에틸에테르", "테트라하이드로퓨란", "자일렌", "벤젠",
-          "1-프로판올", "1-부탄올", "사이클로헥세인", "펜테인", "헵테인", "메틸에틸케톤", "다이메틸폼아마이드", "1,4-다이옥세인", "아세트알데하이드", "피리딘", "트라이에틸아민"],
+          "1-프로판올", "1-부탄올", "사이클로헥세인", "펜테인", "헵테인", "메틸에틸케톤", "다이메틸폼아마이드", "1,4-다이옥세인", "아세트알데하이드", "피리딘", "트라이에틸아민",
+          "tert-부탄올", "메틸 tert-부틸 에테르", "사이클로헥산온", "부틸 아세테이트", "메틸 아세테이트", "스타이렌"],
         reason: "발열, 화재·폭발 위험"
       },
       {
@@ -3818,6 +3902,11 @@
         groupA: ["티오황산나트륨", "아황산나트륨"],
         groupB: ["염산", "황산", "질산"],
         reason: "독성 이산화황 기체 발생"
+      },
+      {
+        groupA: ["황화나트륨"],
+        groupB: ["염산", "황산", "질산", "인산", "아세트산", "폼산", "황산수소나트륨"],
+        reason: "독성 황화수소 기체 발생"
       }
     ];
 
@@ -4414,7 +4503,7 @@
       paintSuggest(true);
     }
 
-    // ===== 시약 목록 (사전 50종, PubChem 호출 없음) =====
+    // ===== 시약 목록 (사전 등록 시약, PubChem 호출 없음) =====
     // 폐액 분류 → 화면 표시 이름과 배지 색 클래스
     const DISPOSAL_LABEL = { "할로젠 유기": "할로젠 유기" };
     const DISPOSAL_BADGE_CLASS = {
