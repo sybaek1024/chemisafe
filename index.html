@@ -1307,7 +1307,7 @@
       <summary>📚 정보 출처</summary>
       <div class="sources-body">
         <ul>
-          <li>위험 표시 정보(그림문자, 신호어, 유해·위험 문구), 화학식, 분자량, CAS 번호, 분자 구조: PubChem (미국 국립보건원 산하 국립생물공학정보센터 운영 공개 화학 데이터베이스)</li>
+          <li>위험 표시 정보(그림문자, 신호어, 유해·위험 문구), 화학식, 분자량, CAS 번호, 분자 구조: PubChem (미국 국립보건원 산하 국립생물공학정보센터 운영 공개 화학 데이터베이스). EU 공식 분류(CLP 규정)와 유럽화학물질청(ECHA) 종합 분류를 우선 사용</li>
           <li>유해·위험 문구 한국어 번역: 국내 GHS 한국어 표현(고용노동부 고시 「화학물질의 분류·표시 및 물질안전보건자료에 관한 기준」)을 참고하여 작성</li>
           <li>폐액 분류 및 섞으면 위험한 조합: 일반 실험실 안전 기준과 대학 실험실 폐액 처리 기준을 참고하여 제작자가 정리</li>
           <li>실험기구 부피 오차: Class A 유리기구 허용오차 대표값</li>
@@ -1365,7 +1365,7 @@
       { ko: "다이메틸설폭사이드", en: "dimethyl sulfoxide", formula: "(CH3)2SO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "아세토나이트릴", en: "acetonitrile", formula: "CH3CN", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "벤젠", en: "benzene", formula: "C6H6", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
-      { ko: "자일렌", en: "xylene", formula: "C8H10", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
+      { ko: "자일렌", en: "xylene", searchName: "1330-20-7", formula: "C8H10", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요." },
       { ko: "페놀", en: "phenol", formula: "C6H5OH", disposal: "비할로겐 유기", tip: "페놀 폐액 지침에 따라 분리 수거하세요." },
       { ko: "폼알데하이드", en: "formaldehyde", formula: "HCHO", disposal: "비할로겐 유기", tip: "비할로겐 유기 폐액 용기에 수거하세요.", aqueous: true },
       { ko: "메틸오렌지", en: "methyl orange", formula: "C14H14N3NaO3S", disposal: "비할로겐 유기", tip: "지시약 폐액은 비할로겐 유기 용기에 수거하세요." },
@@ -1373,6 +1373,8 @@
     ];
 
     const KOREAN_TO_ENGLISH = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.en]));
+    // PubChem 검색에 쓰는 이름 (영어 이름과 다를 때만 searchName 지정, 화면 표시는 영어 이름 유지)
+    const KOREAN_TO_API_NAME = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.searchName || r.en]));
     const LAB_FORMULAS = Object.fromEntries(REAGENTS.map((r) => [r.ko, r.formula]));
     const DISPOSAL_INFO = Object.fromEntries(REAGENTS.map((r) => [r.ko, { type: r.disposal, tip: r.tip }]));
     const AQUEOUS_REAGENTS = new Set(REAGENTS.filter((r) => r.aqueous).map((r) => r.ko));
@@ -1482,12 +1484,15 @@
       H281: "냉동액화가스 포함: 극저온성 화상 또는 손상을 일으킬 수 있음",
       H282: "가압하 극저온 가스 포함: 극저온성 화상 또는 손상을 일으킬 수 있음",
       H290: "금속을 부식시킬 수 있음", H300: "삼키면 치명적임", H301: "삼키면 유독함", H302: "삼키면 유해함",
-      H304: "삼켜서 기도로 유입되면 치명적일 수 있음", H310: "피부와 접촉하면 치명적임",
-      H311: "피부와 접촉하면 유독함", H312: "피부와 접촉하면 유해함",
+      H303: "삼키면 유해할 수 있음", H304: "삼켜서 기도로 유입되면 치명적일 수 있음",
+      H305: "삼켜서 기도로 유입되면 유해할 수 있음", H310: "피부와 접촉하면 치명적임",
+      H311: "피부와 접촉하면 유독함", H312: "피부와 접촉하면 유해함", H313: "피부와 접촉하면 유해할 수 있음",
       H314: "피부에 심한 화상과 눈 손상을 일으킴", H315: "피부에 자극을 일으킴",
+      H316: "경미한 피부 자극을 일으킴",
       H317: "알레르기성 피부 반응을 일으킬 수 있음", H318: "눈에 심한 손상을 일으킴",
-      H319: "눈에 심한 자극을 일으킴", H330: "흡입하면 치명적임", H331: "흡입하면 유독함",
-      H332: "흡입하면 유해함", H334: "흡입 시 알레르기성 반응, 천식 또는 호흡 곤란을 일으킬 수 있음",
+      H319: "눈에 심한 자극을 일으킴", H320: "눈에 자극을 일으킴",
+      H330: "흡입하면 치명적임", H331: "흡입하면 유독함",
+      H332: "흡입하면 유해함", H333: "흡입하면 유해할 수 있음", H334: "흡입 시 알레르기성 반응, 천식 또는 호흡 곤란을 일으킬 수 있음",
       H335: "호흡기 자극을 일으킬 수 있음", H336: "졸음 또는 현기증을 일으킬 수 있음",
       H340: "유전적인 결함을 일으킬 수 있음", H341: "유전적인 결함을 일으킬 것으로 의심됨",
       H350: "암을 일으킬 수 있음", H350i: "흡입하면 암을 일으킬 수 있음", H351: "암을 일으킬 것으로 의심됨",
@@ -1502,7 +1507,7 @@
       H362: "모유를 먹는 아이에게 유해할 수 있음", H370: "장기에 손상을 일으킴",
       H371: "장기에 손상을 일으킬 수 있음", H372: "장기간 또는 반복 노출되면 장기에 손상을 일으킴",
       H373: "장기간 또는 반복 노출되면 장기에 손상을 일으킬 수 있음",
-      H400: "수생생물에 매우 유독함", H410: "장기적인 영향에 의해 수생생물에 매우 유독함",
+      H400: "수생생물에 매우 유독함", H401: "수생생물에 유독함", H402: "수생생물에 유해함", H410: "장기적인 영향에 의해 수생생물에 매우 유독함",
       H411: "장기적인 영향에 의해 수생생물에 유독함", H412: "장기적인 영향에 의해 수생생물에 유해함",
       H413: "장기적인 영향에 의해 수생생물에 유해할 수 있음",
       H420: "대기 오존층을 파괴하여 공중보건 및 환경에 유해함"
@@ -1516,18 +1521,20 @@
     const H_TO_PICTOGRAMS = {
       H200: ["GHS01"], H201: ["GHS01"], H202: ["GHS01"], H203: ["GHS01"], H204: ["GHS01"], H205: ["GHS01"],
       H220: ["GHS02"], H221: ["GHS02"], H222: ["GHS02"], H223: ["GHS02"], H224: ["GHS02"], H225: ["GHS02"],
-      H226: ["GHS02"], H227: ["GHS02"], H228: ["GHS02"], H229: ["GHS04"], H230: ["GHS02"], H231: ["GHS02"],
+      H226: ["GHS02"], H227: [], H228: ["GHS02"], H229: [], H230: [], H231: [],
       H232: ["GHS02"], H240: ["GHS01"], H241: ["GHS01", "GHS02"], H242: ["GHS02"], H250: ["GHS02"],
       H251: ["GHS02"], H252: ["GHS02"], H260: ["GHS02"], H261: ["GHS02"],
       H270: ["GHS03"], H271: ["GHS03"], H272: ["GHS03"], H280: ["GHS04"], H281: ["GHS04"], H282: ["GHS04"],
-      H290: ["GHS05"], H300: ["GHS06"], H301: ["GHS06"], H302: ["GHS07"], H304: ["GHS08"],
-      H310: ["GHS06"], H311: ["GHS06"], H312: ["GHS07"], H314: ["GHS05"], H315: ["GHS07"], H317: ["GHS07"],
-      H318: ["GHS05"], H319: ["GHS07"], H330: ["GHS06"], H331: ["GHS06"], H332: ["GHS07"], H334: ["GHS08"],
+      H290: ["GHS05"], H300: ["GHS06"], H301: ["GHS06"], H302: ["GHS07"], H303: [], H304: ["GHS08"], H305: ["GHS08"],
+      H310: ["GHS06"], H311: ["GHS06"], H312: ["GHS07"], H313: [], H314: ["GHS05"], H315: ["GHS07"],
+      H316: [], H317: ["GHS07"],
+      H318: ["GHS05"], H319: ["GHS07"], H320: [], H330: ["GHS06"], H331: ["GHS06"], H332: ["GHS07"],
+      H333: [], H334: ["GHS08"],
       H335: ["GHS07"], H336: ["GHS07"], H340: ["GHS08"], H341: ["GHS08"], H350: ["GHS08"], H350i: ["GHS08"],
       H351: ["GHS08"], H360: ["GHS08"], H360D: ["GHS08"], H360F: ["GHS08"], H360FD: ["GHS08"],
       H360Fd: ["GHS08"], H360Df: ["GHS08"], H361: ["GHS08"], H361d: ["GHS08"], H361f: ["GHS08"],
       H361fd: ["GHS08"], H362: ["GHS08"], H370: ["GHS08"], H371: ["GHS08"], H372: ["GHS08"], H373: ["GHS08"],
-      H400: ["GHS09"], H410: ["GHS09"], H411: ["GHS09"], H412: ["GHS09"], H413: ["GHS09"], H420: ["GHS07"]
+      H400: ["GHS09"], H401: [], H402: [], H410: ["GHS09"], H411: ["GHS09"], H412: [], H413: [], H420: ["GHS07"]
     };
 
     // 정확도 기준: Class A 유리기구 대표 허용오차 (ASTM 기준 대표값, 제품·용량마다 다름)
@@ -2112,7 +2119,7 @@
 
       if (KOREAN_TO_ENGLISH[trimmed]) {
         return {
-          apiName: KOREAN_TO_ENGLISH[trimmed],
+          apiName: KOREAN_TO_API_NAME[trimmed],
           koreanName: trimmed,
           displayEnglish: KOREAN_TO_ENGLISH[trimmed]
         };
@@ -2121,7 +2128,7 @@
       if (ALIAS_TO_KOREAN[lower]) {
         const koreanName = ALIAS_TO_KOREAN[lower];
         return {
-          apiName: KOREAN_TO_ENGLISH[koreanName],
+          apiName: KOREAN_TO_API_NAME[koreanName],
           koreanName,
           displayEnglish: KOREAN_TO_ENGLISH[koreanName]
         };
@@ -2130,7 +2137,7 @@
       if (FORMULA_TO_KOREAN[formulaKey]) {
         const koreanName = FORMULA_TO_KOREAN[formulaKey];
         return {
-          apiName: KOREAN_TO_ENGLISH[koreanName],
+          apiName: KOREAN_TO_API_NAME[koreanName],
           koreanName,
           displayEnglish: KOREAN_TO_ENGLISH[koreanName]
         };
@@ -2268,7 +2275,8 @@
     }
 
     function parseHStatementsFromTexts(texts) {
-      const hPattern = /^((?:H\d{3}[A-Za-z]{0,2})(?:\s*\+\s*H\d{3}[A-Za-z]{0,2})*)\s*(?:\((\d+(?:\.\d+)?)%\))?\s*:\s*(.+)$/i;
+      // 비율 표기: "(99.9%)", "(> 99.9%)", "(< 1%)", "(≥ 50%)" 등 부등호 허용
+      const hPattern = /^((?:H\d{3}[A-Za-z]{0,2})(?:\s*\+\s*H\d{3}[A-Za-z]{0,2})*)\s*(?:\(\s*[<>≥≤]?\s*(\d+(?:\.\d+)?)\s*%\s*\))?\s*:\s*(.+)$/i;
       const map = new Map();
       for (const text of texts) {
         const trimmed = String(text).trim();
@@ -2278,86 +2286,101 @@
 
         const percent = match[2] != null ? Number(match[2]) : null;
         const english = cleanEnglishHText(match[3]);
+        // 원문 끝의 "[Danger ...]" / "[Warning ...]" 에서 신호어 추출
+        const signalMatch = match[3].match(/\[\s*(Danger|Warning)\b[^\]]*\]\s*$/i);
+        const signal = signalMatch ? (/^danger$/i.test(signalMatch[1]) ? "Danger" : "Warning") : null;
         const codes = match[1]
           .split(/\s*\+\s*/)
           .map((part) => normalizeHCode(part.trim()))
           .filter(Boolean);
 
         for (const code of codes) {
-          if (!map.has(code)) map.set(code, { code, percent, english });
+          if (!map.has(code)) map.set(code, { code, percent, english, signal });
         }
       }
       return Array.from(map.values()).sort((a, b) => a.code.localeCompare(b.code));
     }
 
-    function extractPictogramsFromTexts(texts) {
-      const set = new Set();
-      for (const text of texts) {
-        const match = String(text).match(/GHS0[1-9]/i);
-        if (match) set.add(match[0].toUpperCase());
+    // 출처 판별을 위해 Record.Reference의 ReferenceNumber → SourceName 표를 만든다
+    function buildReferenceMap(pugViewData) {
+      const refs = {};
+      for (const ref of pugViewData?.Record?.Reference || []) {
+        if (ref?.ReferenceNumber != null) refs[String(ref.ReferenceNumber)] = String(ref.SourceName || "");
       }
-      return Array.from(set).sort();
+      return refs;
     }
 
     function findPreferredGhsBlocks(pugViewData) {
-      const hBlocks = [];
-      const signalTexts = [];
-      const pictogramTexts = [];
+      const refs = buildReferenceMap(pugViewData);
+      const euStatements = [];        // ① EU 공식 분류 (Regulation (EC) No 1272/2008)
+      let echaStatements = null;      // ② ECHA 종합 분류: 문서 순서상 첫 번째 블록만
+      const otherSourceStatements = [];
 
       walkSections(pugViewData?.Record?.Section || [], (section) => {
         for (const info of section.Information || []) {
-          const name = String(info.Name || "");
-          const strings = getInfoStrings(info);
-          if (!strings.length) continue;
-          if (/signal/i.test(name)) signalTexts.push(...strings);
-          if (/pictogram/i.test(name)) pictogramTexts.push(...strings);
-          if (/hazard statement/i.test(name)) {
-            const parsed = parseHStatementsFromTexts(strings);
-            if (!parsed.length) continue;
-            hBlocks.push({
-              statements: parsed,
-              withPercent: parsed.filter((item) => item.percent != null).length,
-              total: parsed.length
-            });
+          if (!/hazard statement/i.test(String(info.Name || ""))) continue;
+          const parsed = parseHStatementsFromTexts(getInfoStrings(info));
+          if (!parsed.length) continue;
+
+          const source = refs[String(info.ReferenceNumber)] || "";
+          if (/1272\/2008/.test(source)) {
+            euStatements.push(...parsed);
+          } else if (/European Chemicals Agency/i.test(source)) {
+            if (echaStatements === null) echaStatements = parsed;
+          } else {
+            otherSourceStatements.push(...parsed);
           }
         }
       });
 
-      hBlocks.sort((a, b) => {
-        if (b.withPercent !== a.withPercent) return b.withPercent - a.withPercent;
-        return b.total - a.total;
-      });
-
-      return {
-        statements: hBlocks[0]?.statements || [],
-        signalTexts,
-        pictogramTexts
-      };
+      return { euStatements, echaStatements, otherSourceStatements };
     }
 
     function parseGhs(pugViewData) {
-      const { statements, signalTexts, pictogramTexts } = findPreferredGhsBlocks(pugViewData);
-
-      let signalWord = null;
-      for (const text of signalTexts) {
-        if (/^danger$/i.test(text.trim())) { signalWord = "Danger"; break; }
-        if (/^warning$/i.test(text.trim())) signalWord = "Warning";
-      }
-
-      if (!signalWord) {
-        for (const text of collectStrings(pugViewData?.Record?.Section || [])) {
-          if (/^danger$/i.test(text)) { signalWord = "Danger"; break; }
-          if (/^warning$/i.test(text)) signalWord = "Warning";
-        }
-      }
+      const { euStatements, echaStatements, otherSourceStatements } = findPreferredGhsBlocks(pugViewData);
 
       const major = [];
       const other = [];
-      for (const item of statements) {
-        if (item.percent == null || item.percent >= 50) major.push(item);
-        else other.push(item);
+      const seen = new Map(); // code -> 이미 담긴 항목
+
+      // 같은 코드는 한 번만 담고, 먼저 담긴 항목에 신호어 정보가 없으면 보충
+      const addUnique = (list, item) => {
+        const existing = seen.get(item.code);
+        if (existing) {
+          if (!existing.signal && item.signal) existing.signal = item.signal;
+          return;
+        }
+        const copy = { ...item };
+        seen.set(item.code, copy);
+        list.push(copy);
+      };
+
+      const hasOfficial = euStatements.length > 0 || (echaStatements && echaStatements.length > 0);
+
+      // ① EU 공식 분류는 전부 주요 분류
+      for (const item of euStatements) addUnique(major, item);
+      // ② ECHA 종합 분류: 비율 없음 또는 50% 이상 → 주요, 50% 미만 → 기타
+      for (const item of echaStatements || []) {
+        if (item.percent == null || item.percent >= 50) addUnique(major, item);
+      }
+      for (const item of echaStatements || []) {
+        if (item.percent != null && item.percent < 50) addUnique(other, item);
+      }
+      // ①②가 모두 없으면 다른 출처의 분류는 전부 "기타"
+      if (!hasOfficial) {
+        for (const item of otherSourceStatements) addUnique(other, item);
       }
 
+      const byCode = (a, b) => a.code.localeCompare(b.code);
+      major.sort(byCode);
+      other.sort(byCode);
+
+      // 신호어: 주요 분류의 원문 [Danger ...] / [Warning ...] 기준
+      let signalWord = null;
+      if (major.some((item) => item.signal === "Danger")) signalWord = "Danger";
+      else if (major.some((item) => item.signal === "Warning")) signalWord = "Warning";
+
+      // 그림문자: 주요 분류의 H 코드로만 결정 (PubChem 그림문자 목록은 사용하지 않음)
       const majorPics = new Set();
       const otherPics = new Set();
       for (const item of major) pictogramsForHCode(item.code).forEach((p) => majorPics.add(p));
@@ -2365,13 +2388,6 @@
         pictogramsForHCode(item.code).forEach((p) => {
           if (!majorPics.has(p)) otherPics.add(p);
         });
-      }
-
-      for (const pic of extractPictogramsFromTexts(pictogramTexts)) {
-        if (!majorPics.has(pic) && !otherPics.has(pic)) {
-          if (major.length) otherPics.add(pic);
-          else majorPics.add(pic);
-        }
       }
 
       return {
@@ -2633,12 +2649,13 @@
         ghs,
         disposal,
         isAqueous,
-        physical = {}
+        physical
       } = payload;
-      const boilingPoint = physical.boilingPoint || "정보 없음";
-      const meltingPoint = physical.meltingPoint || "정보 없음";
-      const density = physical.density || "정보 없음";
-      const flashPoint = physical.flashPoint || "정보 없음";
+      const phys = physical || {};
+      const boilingPoint = phys.boilingPoint || "정보 없음";
+      const meltingPoint = phys.meltingPoint || "정보 없음";
+      const density = phys.density || "정보 없음";
+      const flashPoint = phys.flashPoint || "정보 없음";
       const hasFlashPoint = flashPoint && flashPoint !== "정보 없음";
       const nameKo = koreanName || "한글 이름 미등록";
       const formulaHtml = formula
