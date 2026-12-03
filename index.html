@@ -2915,12 +2915,7 @@
     }
 
     /* ======================= 태블릿 (641~1099px) ======================= */
-    @media (min-width: 641px) and (max-width: 1099px) {
-      .reagent-grid,
-      .equip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-      .equip-related .equip-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-    }
+    /* (태블릿·PC 목록 열 개수는 아래 "카드 목록" 규칙에서 한 번에 정함) */
 
     /* 태블릿·PC: 카드 높이와 안쪽 여백을 똑같이 */
     @media (min-width: 641px) {
@@ -2936,13 +2931,8 @@
 
     /* ======================= PC (1100px~) ======================= */
     @media (min-width: 1100px) {
-      .container { width: min(1200px, calc(100% - 48px)); }
-      .topbar-inner { width: min(1200px, calc(100% - 48px)); }
-
-      .reagent-grid,
-      .equip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-      .equip-related .equip-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+      .container { width: min(1360px, calc(100% - 48px)); }
+      .topbar-inner { width: min(1360px, calc(100% - 48px)); }
 
       /* 상세: 왼쪽 큰 칸 + 오른쪽 작은 칸 */
       .detail-layout {
@@ -2954,51 +2944,61 @@
       .detail-main { min-width: 0; }
       .detail-side .result-fold:last-child { border-bottom: 0; }
 
-      /* 시약 탭: 왼쪽에 고정 분류 사이드바 */
-      #reagentListView .search-panel {
-        display: grid;
-        grid-template-columns: 236px minmax(0, 1fr);
-        grid-template-areas:
-          "form form"
-          "hint hint"
-          "cat grid";
-        column-gap: 24px;
-        align-items: start;
-      }
-      #reagentListView .search-panel > #searchForm { grid-area: form; }
-      #reagentListView .search-panel > .search-hint { grid-area: hint; }
-      #reagentListView .search-panel > #reagentCatBar { grid-area: cat; }
-      #reagentListView .search-panel > #reagentGrid { grid-area: grid; margin-top: 14px; }
-
+      /* 시약·실험기구 탭: 가운데 정렬된 컨테이너 안에 [분류 사이드바 카드] + [본문 카드]
+         (사이드바 왼쪽에는 컨테이너 바깥 여백 24px 이상이 항상 남음) */
+      #reagentListView .search-panel,
       .equip-panel {
+        position: relative;
         display: grid;
-        grid-template-columns: 236px minmax(0, 1fr);
-        grid-template-areas:
-          "search search"
-          "cat acc"
-          "cat list";
+        grid-template-columns: 248px minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
         column-gap: 24px;
         align-items: start;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
       }
-      .equip-panel > .search-wrap { grid-area: search; }
-      .equip-panel > #equipCategoryBar { grid-area: cat; }
-      .equip-panel > #accuracyPanel { grid-area: acc; }
-      .equip-panel > #equipList { grid-area: list; margin-top: 14px; }
+      #reagentListView .search-panel::before,
+      .equip-panel::before {
+        content: "";
+        grid-column: 2;
+        grid-row: 1 / -1;
+        align-self: stretch;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      #reagentListView .search-panel > #searchForm { grid-column: 2; grid-row: 1; margin: 22px 22px 0; }
+      #reagentListView .search-panel > .search-hint { grid-column: 2; grid-row: 2; margin: 8px 24px 0; }
+      #reagentListView .search-panel > #reagentGrid { grid-column: 2; grid-row: 3; margin: 14px 22px 22px; }
+      .equip-panel > .search-wrap { grid-column: 2; grid-row: 1; margin: 22px 22px 0; }
+      .equip-panel > #accuracyPanel { grid-column: 2; grid-row: 2; margin: 0 22px; }
+      .equip-panel > #equipList { grid-column: 2; grid-row: 3; margin: 14px 22px 22px; }
       #accuracyPanel:empty { display: none; }
 
       #reagentCatBar,
       #equipCategoryBar {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        align-self: start;
         position: sticky;
-        top: 84px;
+        top: 24px;
+        z-index: 2;
         flex-direction: column;
         flex-wrap: nowrap;
         align-items: stretch;
         gap: 6px;
-        max-height: calc(100vh - 108px);
+        max-height: calc(100vh - 48px);
         overflow-x: hidden;
         overflow-y: auto;
-        margin: 14px 0 0;
-        padding: 0 4px 0 0;
+        margin: 0;
+        padding: 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
       }
       #reagentCatBar .equip-cat-btn,
       #equipCategoryBar .equip-cat-btn {
@@ -3031,6 +3031,81 @@
     }
 
     body.searched #reagentListView .search-panel { display: none; }
+
+    /* 기구 이름의 영문 약자는 작은 둥근 칩으로 따로 */
+    .eq-abbr {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #e3f1fa;
+      color: #2f6f93;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.6;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .name-ko .eq-abbr { font-size: 0.8rem; margin-left: 8px; letter-spacing: 0; }
+    .equip-cat-line { margin-top: 6px; }
+    .equip-cat-line .cat-badge { margin: 0; padding: 2px 12px; font-size: 0.78rem; }
+    /* 카드 제목은 최대 2줄, 영문명은 1줄 */
+    .equip-tile .equip-tile-name,
+    .equip-tile.long-name .equip-tile-name { -webkit-line-clamp: 2; }
+    @media (min-width: 1100px) {
+      .equip-grid > .equip-tile:not(.compact) { height: 112px; min-height: 0; }
+    }
+
+    /* ===== 카드 목록 (태블릿·PC): 시약 카드 최소 220px, 기구 카드 최소 300px ===== */
+    @media (min-width: 641px) {
+      /* 오른쪽에도 24px 이상 여백, 가로 스크롤 없음 */
+      html { overflow-x: hidden; }
+      .container,
+      .topbar-inner { width: min(1360px, calc(100% - 48px)); }
+
+      .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+      .equip-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .equip-related .equip-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+      .reagent-grid > *,
+      .equip-grid > * { min-width: 0; }
+
+      /* 시약 카드: 한글 이름 → 영문명 → (화학식 + 분류 배지), 최대 너비 280px */
+      .reagent-card {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        border: 1px solid var(--border);
+      }
+      .reagent-card .reagent-card-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px 8px;
+        margin-top: auto;
+        padding-top: 8px;
+      }
+      .reagent-card .waste-badge { margin-left: 0; }
+      .equip-tile { box-sizing: border-box; border: 1px solid var(--border); }
+
+      /* 원소 탭의 등록 시약 */
+      .el-reagents .quick-btns {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 8px 12px;
+      }
+      .el-reagents .quick-btns button {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 280px;
+        min-height: 44px;
+      }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .sk-line, .sk-block { animation: none; }
@@ -4017,12 +4092,6 @@
         names: ["비커", "삼각플라스크", "메스실린더", "메스피펫", "홀피펫", "뷰렛", "부피플라스크", "마이크로피펫"]
       },
       {
-        id: "measure",
-        icon: "microscope",
-        label: "측정·분석",
-        names: ["전자저울", "pH 미터", "자외선-가시광선 분광광도계"]
-      },
-      {
         id: "heat",
         icon: "flame",
         label: "가열·분리",
@@ -4560,7 +4629,7 @@
       {
         name: "전도도계",
         icon: "🔌",
-        en: "conductivity meter",
+        en: "Conductivity meter",
         hint: "용액에 이온이 얼마나 녹아 있는지 전기가 통하는 정도로 재는 기기",
         steps: [
           "전극을 증류수로 헹구고 물기를 가볍게 찍어 냅니다.",
@@ -4596,7 +4665,7 @@
       {
         name: "형광 분광기",
         icon: "✨",
-        en: "fluorescence spectrometer",
+        en: "Fluorescence spectrometer",
         hint: "빛을 쬔 물질이 내는 형광의 세기를 재는 기기",
         steps: [
           "기기를 켜고 램프가 안정될 때까지 예열합니다.",
@@ -4615,7 +4684,7 @@
       {
         name: "원자흡수분광기 (AAS)",
         icon: "🔥",
-        en: "atomic absorption spectrometer",
+        en: "Atomic absorption spectrometer",
         hint: "불꽃 속 금속 원자가 빛을 흡수하는 정도로 금속 농도를 재는 기기",
         steps: [
           "재려는 원소의 램프를 끼우고 전류와 파장을 맞춘 뒤 예열합니다.",
@@ -4634,7 +4703,7 @@
       {
         name: "유도결합플라스마 분광기 (ICP-OES/MS)",
         icon: "⚡",
-        en: "inductively coupled plasma spectrometer",
+        en: "Inductively coupled plasma spectrometer",
         hint: "아주 뜨거운 플라스마로 여러 금속 원소를 한꺼번에 재는 기기",
         steps: [
           "아르곤 가스 압력, 냉각수, 배기 장치를 확인하고 기기를 켭니다.",
@@ -4653,7 +4722,7 @@
       {
         name: "기체 크로마토그래피 (GC)",
         icon: "💨",
-        en: "gas chromatography",
+        en: "Gas chromatography",
         hint: "시료를 기체로 만들어 긴 관에서 성분별로 갈라 내는 기기",
         steps: [
           "운반 기체와 검출기 가스의 압력을 확인합니다.",
@@ -4672,7 +4741,7 @@
       {
         name: "고성능 액체 크로마토그래피 (HPLC)",
         icon: "💧",
-        en: "high-performance liquid chromatography",
+        en: "High-performance liquid chromatography",
         hint: "액체 시료를 높은 압력으로 관에 흘려 성분별로 갈라 내는 기기",
         steps: [
           "이동상 용매 병을 확인하고 기포를 뺍니다(탈기).",
@@ -4691,7 +4760,7 @@
       {
         name: "핵자기공명 분광기 (NMR)",
         icon: "🧲",
-        en: "nuclear magnetic resonance spectrometer",
+        en: "Nuclear magnetic resonance spectrometer",
         hint: "강한 자석 속에서 원자핵 신호를 읽어 분자 구조를 알아내는 기기",
         steps: [
           "시료를 중수소화 용매에 녹여 NMR 튜브에 넣고 뚜껑을 닫은 뒤 겉면을 닦습니다.",
@@ -4729,7 +4798,7 @@
       {
         name: "주사전자현미경 (SEM)",
         icon: "🔬",
-        en: "scanning electron microscope",
+        en: "Scanning electron microscope",
         hint: "전자 빔으로 시료 표면을 수만 배까지 확대해 보는 현미경",
         steps: [
           "건조한 시료를 시료대에 붙이고, 필요하면 금속을 얇게 코팅합니다.",
@@ -4748,7 +4817,7 @@
       {
         name: "열중량 분석기 (TGA)",
         icon: "🌡️",
-        en: "thermogravimetric analyzer",
+        en: "Thermogravimetric analyzer",
         hint: "가열하면서 시료의 무게 변화를 재서 열에 견디는 정도를 알아내는 기기",
         steps: [
           "분석 기체(질소 또는 공기)와 유량을 확인하고 기기를 켭니다.",
@@ -4767,7 +4836,7 @@
       {
         name: "시차주사열량계 (DSC)",
         icon: "🧊",
-        en: "differential scanning calorimeter",
+        en: "Differential scanning calorimeter",
         hint: "시료가 열을 흡수하거나 내놓는 양으로 녹는점과 상 변화를 알아내는 기기",
         steps: [
           "질소 기체를 흘려 보내며 기기를 켭니다.",
@@ -7548,8 +7617,26 @@
       return !!(category && category.names.includes(item.name));
     }
 
+    // 기구가 속한 분류 이름 (상세 화면 제목 아래 배지에 사용)
+    function equipCategoryLabel(item) {
+      const category = EQUIP_CATEGORIES.find((cat) => cat.names && cat.names.includes(item.name));
+      return category ? category.label : "";
+    }
+
     function equipCategoryBadge(item) {
-      return isAnalysisItem(item) ? `<span class="cat-badge">분석 기기</span>` : "";
+      const label = equipCategoryLabel(item);
+      return label ? `<div class="equip-cat-line"><span class="cat-badge">${escapeHtml(label)}</span></div>` : "";
+    }
+
+    // "고성능 액체 크로마토그래피 (HPLC)" → 본문 + 영문 약자 칩 (한글 보충 설명 괄호는 그대로 둠)
+    function equipNameParts(name) {
+      const match = /^(.*?)\s*\(([A-Za-z0-9][A-Za-z0-9\-\/·. ]*)\)\s*$/.exec(name);
+      return match ? { main: match[1], abbr: match[2] } : { main: name, abbr: "" };
+    }
+
+    function equipNameHtml(name) {
+      const parts = equipNameParts(name);
+      return escapeHtml(parts.main) + (parts.abbr ? `<span class="eq-abbr">${escapeHtml(parts.abbr)}</span>` : "");
     }
 
     function equipArtHtml(item) {
@@ -7577,10 +7664,9 @@
         <button type="button" class="equip-tile${compact ? " compact" : ""}${longName ? " long-name" : ""}" data-equip="${escapeHtml(item.name)}"${longName ? ` title="${escapeHtml(item.name)}"` : ""}>
           ${equipArtHtml(item)}
           <div class="equip-tile-text">
-            <div class="equip-tile-name">${escapeHtml(item.name)}</div>
+            <div class="equip-tile-name">${equipNameHtml(item.name)}</div>
             ${item.en ? `<div class="equip-tile-en">${escapeHtml(item.en)}</div>` : ""}
             ${compact ? "" : equipAccuracyBadge(item, true)}
-            ${compact ? "" : equipCategoryBadge(item)}
           </div>
         </button>
       `;
@@ -7708,8 +7794,9 @@
             <button type="button" class="equip-back round-back" data-equip-back aria-label="목록으로 돌아가기">←</button>
             ${favButtonHtml("equip", item.name)}
             <div class="equip-hero-art">${equipArtHtml(item)}</div>
-            <div class="name-ko">${escapeHtml(item.name)}</div>
+            <div class="name-ko">${equipNameHtml(item.name)}</div>
             ${item.en ? `<div class="name-en">${escapeHtml(item.en)}</div>` : ""}
+            ${equipCategoryBadge(item)}
             <div class="equip-hint">${escapeHtml(item.hint)}</div>
             ${item.accuracy ? `<div class="equip-head-badge">${equipAccuracyBadge(item)}</div>` : ""}
           </div>
