@@ -3056,25 +3056,24 @@
       .equip-grid > .equip-tile:not(.compact) { height: 112px; min-height: 0; }
     }
 
-    /* ===== 카드 목록 (태블릿·PC): 시약 카드 최소 220px, 기구 카드 최소 300px ===== */
+    /* ===== 카드 목록 (태블릿·PC): 태블릿 200px / PC 220px, 기구 카드 최소 300px ===== */
     @media (min-width: 641px) {
       /* 오른쪽에도 24px 이상 여백, 가로 스크롤 없음 */
       html { overflow-x: hidden; }
       .container,
       .topbar-inner { width: min(1360px, calc(100% - 48px)); }
 
-      .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+      .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
       .equip-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .reagent-related .reagent-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
       .equip-related .equip-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
       .reagent-grid > *,
       .equip-grid > * { min-width: 0; }
 
-      /* 시약 카드: 한글 이름 → 영문명 → (화학식 + 분류 배지), 최대 너비 280px */
+      /* 시약 카드: 한글 이름 → 영문명 → (화학식 + 분류 배지) */
       .reagent-card {
         box-sizing: border-box;
         width: 100%;
-        max-width: 280px;
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -3096,20 +3095,70 @@
       /* 원소 탭의 등록 시약 */
       .el-reagents .quick-btns {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
         gap: 8px 12px;
       }
       .el-reagents .quick-btns button {
         box-sizing: border-box;
         width: 100%;
-        max-width: 280px;
         min-height: 44px;
       }
     }
 
+    /* PC(1100px~): 시약 카드 최소 220px로 4~5열 */
+    @media (min-width: 1100px) {
+      .reagent-grid,
+      .reagent-related .reagent-grid,
+      .el-reagents .quick-btns { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    }
+
+    /* ===== 맨 위로 버튼 ===== */
+    .to-top {
+      position: fixed;
+      right: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      z-index: 145;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 48px;
+      height: 48px;
+      min-height: 0;
+      padding: 0;
+      border: 1.5px solid var(--mint);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--teal);
+      box-shadow: 0 6px 16px rgba(45, 120, 140, 0.2);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s, bottom 0.2s ease, background 0.15s, border-color 0.15s;
+    }
+    .to-top .ic { width: 22px; height: 22px; margin: 0; vertical-align: 0; color: var(--teal); }
+    .to-top.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s, bottom 0.2s ease, background 0.15s, border-color 0.15s;
+    }
+    .to-top:hover { background: var(--mint-soft); border-color: var(--teal); }
+    .to-top:focus-visible { outline: 3px solid rgba(61, 184, 168, 0.45); outline-offset: 2px; }
+    body.has-compare-bar .to-top { bottom: calc(80px + env(safe-area-inset-bottom)); }
+    body.modal-open .to-top { opacity: 0; visibility: hidden; pointer-events: none; }
+    @media (max-width: 640px) {
+      .to-top { right: 16px; bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 16px); }
+      body.has-compare-bar .to-top { bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + 74px); }
+    }
     @media (prefers-reduced-motion: reduce) {
       .sk-line, .sk-block { animation: none; }
       .toast { transition: none; }
+      .to-top, .to-top.show { transition: none; }
     }
   </style>
   <script>
@@ -3242,6 +3291,7 @@
   <div id="compareBar" class="compare-bar" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <nav id="bottomNav" class="bottom-nav" aria-label="하단 메뉴"></nav>
+  <button type="button" id="toTopBtn" class="to-top" aria-label="맨 위로 가기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
 
   <script>
     const REAGENTS = [
@@ -5908,56 +5958,56 @@
       resultArea.innerHTML = stateCardHtml({ kind: "empty", icon: "info", title, desc: body });
     }
 
-    // 철자가 비슷한 등록 시약 찾기 (편집 거리 + 부분 일치)
-    function editDistance(a, b) {
-      if (a === b) return 0;
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-      for (let i = 1; i <= a.length; i++) {
-        const cur = [i];
-        for (let j = 1; j <= b.length; j++) {
-          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    // 이름이 실제로 비슷한 등록 시약만 찾기
+    // 조건: (1) 입력이 한글 이름·영문명·화학식의 앞부분과 같거나, (2) 같은 글자가 절반 이상 겹칠 때
+    function charOverlapRatio(a, b) {
+      // 순서를 지키며 겹치는 글자 수(최장 공통 부분 문자열 길이) ÷ 더 긴 쪽 글자 수
+      const x = Array.from(a);
+      const y = Array.from(b);
+      let prev = new Array(y.length + 1).fill(0);
+      for (let i = 1; i <= x.length; i++) {
+        const cur = [0];
+        for (let j = 1; j <= y.length; j++) {
+          cur[j] = x[i - 1] === y[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
         }
         prev = cur;
       }
-      return prev[b.length];
+      return prev[y.length] / Math.max(x.length, y.length);
     }
 
     function similarReagents(query, count = 3) {
       const q = normalizeQuery(query).toLowerCase().replace(/\s+/g, "");
-      if (!q) return REAGENTS.slice(0, count);
-      const scored = REAGENTS.map((item) => {
-        const names = [item.ko.replace(/\s+/g, "").toLowerCase(), item.en.replace(/\s+/g, "").toLowerCase()];
-        let best = Infinity;
+      if (q.length < 2) return [];
+      const found = [];
+      for (const item of REAGENTS) {
+        const names = [item.ko, item.en, item.formula]
+          .filter(Boolean)
+          .map((name) => String(name).replace(/\s+/g, "").toLowerCase());
+        let best = 0;
         for (const name of names) {
-          let score = editDistance(q, name) / Math.max(q.length, name.length);
-          if (name.includes(q) || q.includes(name)) score = Math.min(score, 0.15);
-          else {
-            // 앞부분이 같은 정도 (예: "염산" ↔ "염산암모늄")
-            let common = 0;
-            while (common < q.length && common < name.length && q[common] === name[common]) common++;
-            score = Math.min(score, 1 - common / Math.max(q.length, name.length) - 0.05);
-          }
-          best = Math.min(best, score);
+          if (name.startsWith(q) || q.startsWith(name)) best = Math.max(best, 1);
+          else best = Math.max(best, charOverlapRatio(q, name));
         }
-        return { item, score: best };
-      });
-      scored.sort((a, b) => a.score - b.score);
-      return scored.slice(0, count).map((entry) => entry.item);
+        if (best >= 0.5) found.push({ item, score: best });
+      }
+      found.sort((a, b) => b.score - a.score);
+      return found.slice(0, count).map((entry) => entry.item);
     }
 
     function showNotFound(query, body) {
       clearReagentExtras();
       const similar = similarReagents(query, 3);
+      const similarHtml = similar.length
+        ? `<div class="state-sub">비슷한 등록 시약</div>
+          <div class="state-suggest">${similar.map((item) => `
+            <button type="button" class="state-chip" data-reagent-name="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}<small>${formulaToHtml(item.formula)}</small></button>`).join("")}</div>`
+        : "";
       resultArea.innerHTML = stateCardHtml({
         kind: "empty",
         icon: "searchx",
         title: "찾는 시약이 없어요",
         desc: body || `"${query}"에 해당하는 물질을 찾지 못했어요. 철자를 확인해 보세요.`,
-        body: `<div class="state-sub">비슷한 등록 시약</div>
-          <div class="state-suggest">${similar.map((item) => `
-            <button type="button" class="state-chip" data-reagent-name="${escapeHtml(item.ko)}">${escapeHtml(item.ko)}<small>${formulaToHtml(item.formula)}</small></button>`).join("")}</div>
+        body: `${similarHtml}
           <p class="state-hint">영어 이름이나 CAS 번호로 검색해 보세요</p>`,
         actions: `<button type="button" class="state-btn" data-reagent-back>${ico("list")} 목록으로 돌아가기</button>`
       });
@@ -9840,6 +9890,25 @@
       if (sameHash(location.hash, currentScreenHash())) return;
       applyHashScreen();
     });
+
+    // ===== 맨 위로 버튼: 1화면 이상 내려가면 나타나고, 누르면 스크롤 위치만 맨 위로 =====
+    (function () {
+      const toTopBtn = document.getElementById("toTopBtn");
+      if (!toTopBtn) return;
+      function updateToTop() {
+        const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        toTopBtn.classList.toggle("show", y > window.innerHeight);
+      }
+      window.addEventListener("scroll", updateToTop, { passive: true });
+      window.addEventListener("resize", updateToTop);
+      window.addEventListener("pageshow", updateToTop);
+      toTopBtn.addEventListener("click", () => {
+        const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, left: 0, behavior: reduce ? "auto" : "smooth" });
+        toTopBtn.blur();
+      });
+      updateToTop();
+    })();
   </script>
 </body>
 </html>
