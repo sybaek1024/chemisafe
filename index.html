@@ -800,6 +800,7 @@
     .signal-badge.danger { background: var(--danger-bg); color: var(--danger); }
     .signal-badge.warning { background: #fff4e5; color: #e08a2b; }
     .signal-badge.none { background: #eef2f5; color: var(--muted); }
+    .signal-note { margin-left: 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
 
     .ghs-note {
       font-size: 0.8rem;
@@ -3781,6 +3782,11 @@
       if (key && !FORMULA_TO_KOREAN[key]) FORMULA_TO_KOREAN[key] = reagent.ko;
       const stripped = key.replace(/\(aq\)/g, "");
       if (stripped && stripped !== key && !FORMULA_TO_KOREAN[stripped]) FORMULA_TO_KOREAN[stripped] = reagent.ko;
+      // 결정수(·H2O, ·4H2O 등)가 붙은 화학식은 결정수를 뺀 화학식으로도 찾아지게 함 (같은 화학식의 시약이 따로 있으면 그쪽을 유지)
+      if (/[·•]/.test(String(reagent.formula || ""))) {
+        const anhydrous = normalizeFormulaKey(String(reagent.formula).split(/[·•]/)[0]);
+        if (anhydrous && !FORMULA_TO_KOREAN[anhydrous]) FORMULA_TO_KOREAN[anhydrous] = reagent.ko;
+      }
     }
 
     // ===== 화학식 비교: 원소별 개수를 세어서 같은 화학식인지 판단 =====
@@ -6305,6 +6311,12 @@
       let signalWord = null;
       if (major.some((item) => item.signal === "Danger")) signalWord = "Danger";
       else if (major.some((item) => item.signal === "Warning")) signalWord = "Warning";
+      // PubChem에 신호어가 없는데 H 코드가 있으면 H 코드로 정함
+      let signalFromH = false;
+      if (!signalWord) {
+        const derived = signalWordFromHCodes(major.map((item) => item.code));
+        if (derived) { signalWord = derived; signalFromH = true; }
+      }
 
       // 그림문자: 주요 분류의 H 코드로만 결정 (PubChem 그림문자 목록은 사용하지 않음)
       const majorPics = new Set();
@@ -6318,11 +6330,24 @@
 
       return {
         signalWord,
+        signalFromH,
         majorStatements: major,
         otherStatements: other,
         majorPictograms: Array.from(majorPics).sort(),
         otherPictograms: Array.from(otherPics).sort()
       };
+    }
+
+    // H 코드로 신호어 정하기 (H361fd 같은 뒤 글자는 무시하고 앞 4자리로 판단)
+    const DANGER_H_CODES = new Set(["H200", "H201", "H202", "H203", "H205", "H220", "H222", "H224", "H225", "H240", "H241", "H250", "H260", "H270", "H271",
+      "H300", "H301", "H304", "H310", "H311", "H314", "H318", "H330", "H331", "H334", "H340", "H350", "H360", "H370", "H372"]);
+    const WARNING_H_CODES = new Set(["H204", "H226", "H242", "H261", "H272", "H302", "H312", "H315", "H317", "H319", "H332", "H335", "H336",
+      "H341", "H351", "H361", "H371", "H373"]);
+    function signalWordFromHCodes(codes) {
+      const bases = (codes || []).map((code) => (String(code).match(/^H\d{3}/) || [""])[0]).filter(Boolean);
+      if (bases.some((code) => DANGER_H_CODES.has(code))) return "Danger";
+      if (bases.some((code) => WARNING_H_CODES.has(code))) return "Warning";
+      return null;
     }
 
     async function getGhsInfo(cid) {
@@ -6378,36 +6403,86 @@
       return bag;
     }
 
-    function cleanPhys(values, kind) {
-      const vals = (values || []).map(v => String(v).replace(/\s+/g, " ").trim()).filter(v => v && !/^https?:/i.test(v));
-      const num = "(-?\\d+(?:\\.\\d+)?)";
+    function cleanPhys(values, kind, opts = {}) {
+      const vals = (values || []).map(v => String(v).replace(/\u2212/g, "-").replace(/\s+/g, " ").trim()).filter(v => v && !/^https?:/i.test(v));
+      const NUM = "-?\\d+(?:\\.\\d+)?";
+      const num = "(" + NUM + ")";
       const fmt = n => { const x = Math.round(n * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
+      const toC = (v, unit) => (unit === "F" ? (v - 32) * 5 / 9 : v);
+
+      // 문장 속 온도를 °C로 읽기. 범위("100-110 °C", "135–136 °C", "176 to 178 °C", °F 포함)이면 lo/hi, 단일값이면 lo=hi
+      // 숫자 바로 앞의 "-"가 다른 숫자 뒤에 붙어 있으면 마이너스가 아니라 범위 표시로 읽는다
+      const parseTemp = (s) => {
+        const range = s.match(new RegExp("(?<![\\d.])(" + NUM + ")(?:\\s*°\\s*([CF]))?\\s*(?:-|–|—|to)\\s*(" + NUM + ")\\s*°\\s*([CF])", "i"));
+        if (range) {
+          const unit2 = range[4].toUpperCase();
+          const unit1 = (range[2] || range[4]).toUpperCase();
+          const a = toC(parseFloat(range[1]), unit1);
+          const b = toC(parseFloat(range[3]), unit2);
+          return { lo: Math.min(a, b), hi: Math.max(a, b), range: Math.abs(a - b) > 1e-9 };
+        }
+        for (const unit of ["C", "F"]) {
+          const m = s.match(new RegExp(num + "\\s*°\\s*" + unit));
+          if (!m) continue;
+          let v = parseFloat(m[1]);
+          if (m[1].startsWith("-") && /\d\s*$/.test(s.slice(0, m.index))) v = Math.abs(v);
+          v = toC(v, unit);
+          return { lo: v, hi: v, range: false };
+        }
+        return null;
+      };
+
       if (kind === "temp" || kind === "flash") {
-        let best = null;
+        const cands = [];
+        let nonflammable = null;
+        let rejected = false;
         for (const s of vals) {
           const low = s.toLowerCase();
           if (/mm ?hg|kpa|torr/.test(low) && !/760 ?mm ?hg|101\.3 ?kpa/.test(low)) continue;
-          let m = s.match(new RegExp(num + "\\s*°\\s*C")); let v = null;
-          if (m) v = parseFloat(m[1]);
-          else { m = s.match(new RegExp(num + "\\s*°\\s*F")); if (m) v = (parseFloat(m[1]) - 32) * 5 / 9; }
-          if (v === null) { if (kind === "flash" && /non[- ]?flammable|not flammable|^none/i.test(s)) best = best || "불연성"; continue; }
-          let out = fmt(v) + " °C";
+          const t = parseTemp(s);
+          if (!t) { if (kind === "flash" && /non[- ]?flammable|not flammable|^none/i.test(s)) nonflammable = nonflammable || "불연성"; continue; }
+          const mid = (t.lo + t.hi) / 2;
+          const tempText = t.range ? `${fmt(t.lo)}~${fmt(t.hi)}` : fmt(t.lo);
+          const sublimes = kind === "temp" && opts.field === "boil" && /sublim/.test(low);
+          // 이상한 값 거르기: 끓는점이 -150 °C보다 낮거나, 고체(녹는점 > 0 °C)인데 끓는점이 녹는점보다 낮으면 버림
+          if (kind === "temp" && opts.field === "boil" && !sublimes) {
+            if (mid < -150 || (opts.meltC != null && opts.meltC > 0 && mid < opts.meltC)) { rejected = true; continue; }
+          }
+          if (sublimes) {
+            cands.push({ value: `약 ${tempText} °C에서 승화`, cond: "1기압에서 승화하는 온도", num: mid });
+            continue;
+          }
+          let out = tempText + " °C";
           if (/>|greater than|above|over/.test(low)) out += " 이상";
           else if (/<|less than|below/.test(low)) out += " 미만";
           if (kind !== "flash" && /decomp/.test(low)) out += " (분해)";
           if (kind === "flash") {
-            // 측정 방식은 값이 아니라 조건(cond)으로 따로 돌려줌
-            const method = /closed|c\.c\./.test(low) ? "밀폐식 측정" : /open|o\.c\./.test(low) ? "개방식 측정" : "측정 방식 정보 없음";
-            return { value: out, cond: method };
+            // 측정 방식은 값이 아니라 조건(cond)으로 따로 돌려줌. 밀폐식 → 개방식 → 방식 없음 순으로 고름
+            const closed = /closed|c\.c\./.test(low);
+            const open = !closed && /open|o\.c\./.test(low);
+            cands.push({ value: out, cond: closed ? "밀폐식 측정" : open ? "개방식 측정" : "측정 방식 정보 없음", rank: closed ? 0 : open ? 1 : 2 });
+          } else {
+            cands.push({ value: out, cond: "1기압 기준", num: mid });
           }
-          return { value: out, cond: "1기압 기준" };
         }
-        if (best) return { value: best, cond: "" };
-        if (kind !== "flash" && vals.some(s => /decomp/i.test(s))) return { value: "분해됨", cond: "" };
-        if (kind !== "flash" && vals.some(s => /sublim/i.test(s))) return { value: "승화함", cond: "" };
+        if (cands.length) {
+          if (kind === "flash") {
+            const best = cands.reduce((a, b) => (b.rank < a.rank ? b : a));
+            return { value: best.value, cond: best.cond };
+          }
+          return cands[0];
+        }
+        if (nonflammable) return { value: nonflammable, cond: "" };
+        if (!rejected) {
+          if (kind !== "flash" && vals.some(s => /decomp/i.test(s))) return { value: "분해됨", cond: "" };
+          if (kind !== "flash" && vals.some(s => /sublim/i.test(s))) return { value: "승화함", cond: "" };
+        }
         return { value: "정보 없음", cond: "" };
       }
       if (kind === "density") {
+        // 고르는 순서: ① g/cm³(g/mL) 단위와 측정 온도가 함께 적힌 값 → ② 단위만 있는 값 → ③ 비중만 있는 값
+        const unitRe = /g\s*\/\s*(?:cm\s*(?:3|³)|cu\.? ?cm|c\.?c\.?|ml)/i;
+        const cands = [];
         for (const s of vals) {
           const low = s.toLowerCase();
           if (/air|vapou?r|gas|concn|saturated|bulk|g\/l\b/.test(low)) continue;
@@ -6416,8 +6491,17 @@
           const v = parseFloat(m[1]); if (!(v > 0.3 && v < 25)) continue;
           // 비중(물과의 무게 비)도 g/cm³와 거의 같으므로 모두 "숫자 g/cm³" (소수점 둘째 자리)로 통일
           const t = s.match(new RegExp(num + "\\s*°\\s*C"));
-          const cond = t && parseFloat(t[1]) !== v ? `${fmt(parseFloat(t[1]))} °C 기준` : "측정 온도 정보 없음";
-          return { value: `${v.toFixed(2)} g/cm³`, cond };
+          const hasTemp = !!t && parseFloat(t[1]) !== v;
+          const hasUnit = unitRe.test(s);
+          cands.push({
+            rank: hasUnit && hasTemp ? 0 : hasUnit ? 1 : 2,
+            value: `${v.toFixed(2)} g/cm³`,
+            cond: hasTemp ? `${fmt(parseFloat(t[1]))} °C 기준` : "측정 온도 정보 없음"
+          });
+        }
+        if (cands.length) {
+          const best = cands.reduce((a, b) => (b.rank < a.rank ? b : a));
+          return { value: best.value, cond: best.cond };
         }
         return { value: "정보 없음", cond: "" };
       }
@@ -6425,11 +6509,14 @@
     }
 
     // kind: 끓는점·녹는점 "temp", 밀도 "density", 인화점 "flash"
-    async function getPhysicalProperty(cid, heading, kind) {
+    // field: 끓는점 "boil", 녹는점 "melt" / refPromise: 끓는점이 녹는점 값을 참고할 수 있게 기다릴 녹는점 결과
+    async function getPhysicalProperty(cid, heading, kind, field, refPromise) {
       const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/${cid}/JSON?heading=${encodeURIComponent(heading)}`;
       try {
         const data = await fetchJson(url);
-        return cleanPhys(collectPhysicalInfoValues(data?.Record || data), kind);
+        const ref = refPromise ? await refPromise : null;
+        const opts = { field, meltC: ref && typeof ref.num === "number" ? ref.num : null };
+        return cleanPhys(collectPhysicalInfoValues(data?.Record || data), kind, opts);
       } catch (error) {
         // 404는 "PubChem에 이 값이 없음", 그 밖의 오류(인터넷 끊김 등)는 "가져오지 못함"으로 구분
         if (error && error.status === 404) return { value: "정보 없음", cond: "" };
@@ -6438,9 +6525,10 @@
     }
 
     async function getPhysicalProperties(cid) {
+      const meltingPromise = getPhysicalProperty(cid, "Melting Point", "temp", "melt");
       const [boilingPoint, meltingPoint, density, flashPoint] = await Promise.all([
-        getPhysicalProperty(cid, "Boiling Point", "temp"),
-        getPhysicalProperty(cid, "Melting Point", "temp"),
+        getPhysicalProperty(cid, "Boiling Point", "temp", "boil", meltingPromise),
+        meltingPromise,
         getPhysicalProperty(cid, "Density", "density"),
         getPhysicalProperty(cid, "Flash Point", "flash")
       ]);
@@ -6682,9 +6770,10 @@
       return pubchemFormula || null;
     }
 
-    function renderSignalBadge(signalWord) {
-      if (signalWord === "Danger") return `<span class="signal-badge danger">위험</span>`;
-      if (signalWord === "Warning") return `<span class="signal-badge warning">경고</span>`;
+    function renderSignalBadge(signalWord, fromH) {
+      const note = fromH ? `<small class="signal-note">(H 코드로 판단)</small>` : "";
+      if (signalWord === "Danger") return `<span class="signal-badge danger">위험</span>${note}`;
+      if (signalWord === "Warning") return `<span class="signal-badge warning">경고</span>${note}`;
       return `<span class="signal-badge none">신호어 정보 없음</span>`;
     }
 
@@ -6991,7 +7080,7 @@
         <section class="glance-box" id="glance-section" aria-label="한눈에 보기">
           <div class="glance-label">한눈에 보기</div>
           <div class="glance-row">
-            ${failed.ghs ? `<span class="signal-badge none">신호어 정보 없음</span>` : renderSignalBadge(ghs.signalWord)}
+            ${failed.ghs ? `<span class="signal-badge none">신호어 정보 없음</span>` : renderSignalBadge(ghs.signalWord, ghs.signalFromH)}
             ${glancePics}
           </div>
           <div class="glance-row">${disposalBadge}</div>
@@ -7047,7 +7136,7 @@
         ? failNoteHtml()
         : (hasAnyGhs
           ? `
-            ${renderSignalBadge(ghs.signalWord)}
+            ${renderSignalBadge(ghs.signalWord, ghs.signalFromH)}
             ${hasPercent ? `<p class="ghs-note">괄호 안 %는 해당 분류를 신고한 업체 비율입니다</p>` : ""}
             <div class="subsection-title" style="margin-top:0;">주요 유해·위험 문구</div>
             ${renderPictograms(ghs.majorPictograms)}
@@ -8672,7 +8761,7 @@
     function formatElectronConfig(raw) {
       const text = String(raw || "").trim();
       if (!text) return "정보 없음";
-      return escapeHtml(text).replace(/\(predicted\)/gi, "(예측값)").replace(/\(calculated\)/gi, "(계산값)").replace(/(\d)([spdf])(\d+)/g, "$1$2<sup>$3</sup>");
+      return escapeHtml(text).replace(/\]\s*(?=\S)/g, "] ").replace(/\(predicted\)/gi, "(예측값)").replace(/\(calculated\)/gi, "(계산값)").replace(/(\d)([spdf])(\d+)/g, "$1$2<sup>$3</sup>");
     }
 
     function textOrNone(raw) {
@@ -8725,8 +8814,15 @@
       // 1기압에서는 녹지 않는(승화하는) 원소는 조건을 따로 표시
       const MELT_NOTE = { He: "약 25기압에서의 값 (1기압에서는 고체가 되지 않아요)", C: "고압에서의 값 (1기압에서는 승화해요)", As: "약 36기압에서의 값 (1기압에서는 승화해요)" };
       const meltCond = MELT_NOTE[symbol] || "1기압 기준";
-      const boilCond = symbol === "As" ? "1기압에서 승화하는 온도" : "1기압 기준";
-      const densityCond = /gas/i.test(String(info.state || "")) ? "기체는 0 °C, 1기압 기준" : "상온 기준";
+      const boilCond = (symbol === "As" || symbol === "C") ? "1기압에서 승화하는 온도" : "1기압 기준";
+      const isGasElement = /gas/i.test(String(info.state || ""));
+      const densityCond = isGasElement ? "기체는 0 °C, 1기압 기준" : "상온 기준";
+      // 기체는 g/L(값 × 1000, 소수 넷째 자리), 고체·액체는 g/cm³(소수 둘째 자리)로 통일
+      const densityNum = parseFloat(density);
+      const densityText = !density ? "정보 없음"
+        : !Number.isFinite(densityNum) ? `${escapeHtml(density)} g/cm³`
+        : isGasElement ? `${(densityNum * 1000).toFixed(4)} g/L`
+        : `${densityNum.toFixed(2)} g/cm³`;
       const meltingText = formatKelvinAsCelsius(info.melting);
       const boilingText = formatKelvinAsCelsius(info.boiling);
 
@@ -8764,7 +8860,7 @@
               <div class="info-item"><div class="label">상온 상태</div><div class="value">${escapeHtml(stateLabel)}</div></div>
               <div class="info-item"><div class="label">녹는점</div><div class="value">${escapeHtml(meltingText)}</div>${meltingText !== "정보 없음" ? `<div class="phys-cond">${meltCond}</div>` : ""}</div>
               <div class="info-item"><div class="label">끓는점</div><div class="value">${escapeHtml(boilingText)}</div>${boilingText !== "정보 없음" ? `<div class="phys-cond">${boilCond}</div>` : ""}</div>
-              <div class="info-item"><div class="label">밀도</div><div class="value">${density ? escapeHtml(density) + " g/cm³" : "정보 없음"}</div>${density ? `<div class="phys-cond">${densityCond}</div>` : ""}</div>
+              <div class="info-item"><div class="label">밀도</div><div class="value">${densityText}</div>${density ? `<div class="phys-cond">${densityCond}</div>` : ""}</div>
               <div class="info-item span-2"><div class="label">전자 배치</div><div class="value">${formatElectronConfig(info.config)}${z === 103 ? ` <span class="cfg-note">(PubChem 값)</span>` : ""}</div></div>
             </div>
           </div>
@@ -9605,7 +9701,7 @@
     const COMPARE_ROWS = [
       ["화학식", (p) => (p.formula ? `<span class="formula-value">${formulaToHtml(p.formula)}</span>` : (p.failed.props ? failNoteHtml() : "정보 없음"))],
       ["분자량", (p) => (p.weight ? `${escapeHtml(String(p.weight))} g/mol` : (p.failed.props ? failNoteHtml() : "정보 없음"))],
-      ["신호어", (p) => (p.failed.ghs ? failNoteHtml() : renderSignalBadge(p.ghs.signalWord))],
+      ["신호어", (p) => (p.failed.ghs ? failNoteHtml() : renderSignalBadge(p.ghs.signalWord, p.ghs.signalFromH))],
       ["그림문자", (p) => {
         if (p.failed.ghs) return failNoteHtml();
         return p.ghs.majorPictograms.length
